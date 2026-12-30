@@ -7,9 +7,9 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 
 | # | Module | Plan items covered | Status |
 |---|---|---|---|
-| 1 | Foundation, request intake and text engine | F1 input rules · Step 1 normalisation and span map · Source record · data contract (5.5) | ✅ |
-| 2 | Rule scanner and vague-term lexicon | F5 (rule half) · ISO/IEC/IEEE 29148 categories · hedge, negation and condition cues | ⬜ |
-| 3 | Verifier and interpretation guard | Rules 1, 2 · F4 · I1 guard · "Could not verify" list · contradictions | ⬜ |
+| 1 | Foundation, request intake and text engine | F1 input rules · Step 1 normalisation and span map · Source record · data contract (5.5) · **evidence units and citations** (redesign) | ✅ reworked |
+| 2 | Rule scanner and vague-term lexicon | F5 (rule half) · ISO/IEC/IEEE 29148 categories · ConText trigger lexicon (hedge, deferral, condition, negation, pseudo, terminate) | ⬜ |
+| 3 | Verifier and interpretation guard | Rules 1, 2 · F4 · I1 guard (ConText scope engine) · support check (added detail) · "Could not verify" list · slot contradictions | ⬜ |
 | 4 | Core-topic coverage and context packs | Rules 3, 4 · F6 · project type · I2 packs (first version) | ⬜ |
 | 5 | Rule-based extractor (local-only review) | F12 · F3 without AI · "No project request found" | ⬜ |
 | 6 | Masking | Privacy: emails, phones, token URLs, password-like strings → placeholders, restored on screen | ⬜ |
@@ -24,7 +24,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 ## Full checklist from the plan
 
 ### Seven rules (4.1)
-- [ ] R1 No quote, no Confirmed: code finds the quote character for character, ignoring spacing and case (M1 locate ✅, M3 applies it)
+- [ ] R1 No quote, no Confirmed: every point cites unit ids, so its quote is always the client's real text; the optional phrase is matched character for character, ignoring spacing and case (M1 units, citations and locate ✅; M3 applies it)
 - [ ] R2 A quote is necessary, not sufficient: hedge, negation and condition around the quote block Confirmed (M2 cues, M3 guard)
 - [ ] R3 Missing is computed, never generated: fixed core topics (M4)
 - [ ] R4 A confirmed feature does not confirm its details (M4)
@@ -62,7 +62,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [ ] what → when → who → done → constraints → style; ties keep order of appearance; related gaps merge; cap six; options where possible (M8)
 
 ### Contract (5.5)
-- [x] Zod `Item` and `ModelReview`; model cannot output "missing" (M1 ✅)
+- [x] Zod `ModelReview` with unit-id citations, per-request id enum and portable strict JSON Schema; model cannot output "missing" (M1 ✅)
 - [ ] Code-added fields: span, check (matched / not_found / guarded), origin (request / client_reply / user) (types ✅ in M1, filled by M3, M9, M12)
 
 ### Privacy, security, oversight (6)
@@ -89,6 +89,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [ ] < 15 s from paste to copyable questions
 
 ## Changes since the Round 1 plan
+- **Review redesign (see `docs/REVIEW_DESIGN.md`):** each review part rebuilt on an established method. Points cite numbered evidence units instead of copied quotes (grounded-citation pattern). The sentence splitter follows pragmatic_segmenter/pySBD and passes all 50 applicable Golden Rules. The guard follows ConText (trigger direction, scope to terminator, pseudo-triggers). Vague terms come from a code lexicon first. Missing, contradictions and questions stay deterministic. Every plan rule is kept.
 - **LLM provider:** the plan named the Gemini API as "planned" and said the final model would be chosen after a cost, speed and data-terms check. We now route through **OpenRouter** (Module 7). Its data policy will be verified from primary sources in Module 7, and the README disclosure updated to match.
 - **Runtime:** Node 24 LTS (Vitest 5 and fast-check 5 need Node 22.12 or newer).
 

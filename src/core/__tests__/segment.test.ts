@@ -52,7 +52,9 @@ describe("sentences", () => {
   });
 
   it("handles ellipses, ?! and closing quotes", () => {
-    expect(texts("I was thinking... maybe a blog. Done... Next part")).toEqual(["I was thinking... maybe a blog.", "Done...", "Next part"]);
+    expect(texts("I was thinking... maybe a blog. Done.... Next part")).toEqual(["I was thinking... maybe a blog.", "Done....", "Next part"]);
+    // A three-dot ellipsis is not a boundary (Golden Rule 50): when unsure, keep text together.
+    expect(texts("Done... Next part")).toEqual(["Done... Next part"]);
     expect(texts('Really?! Yes. He said "go." Then left.')).toEqual(["Really?!", "Yes.", 'He said "go."', "Then left."]);
   });
 

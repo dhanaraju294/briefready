@@ -7,15 +7,12 @@
  * modules (rule scanner, interpretation guard, highlight) never lose the link to the source.
  */
 import type { Span } from "../model";
+import type { Sentence } from "./sentences";
 
 export interface TextSegment extends Span {
   readonly text: string;
 }
 
-export interface Sentence extends TextSegment {
-  readonly index: number;
-  readonly paragraph: number;
-}
 
 export type ClauseBoundary = "start" | "comma" | "semicolon" | "colon" | "dash" | "paren" | "marker";
 
@@ -32,25 +29,12 @@ export interface Word extends TextSegment {
   readonly norm: string;
 }
 
-/** Abbreviations whose final "." never ends a sentence. */
-const ABBREVIATIONS = new Set([
-  "e.g", "eg", "i.e", "ie", "vs", "viz", "cf", "approx", "appx", "est", "dept", "govt",
-  "mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "mt", "co", "corp", "inc", "ltd", "pvt", "llc",
-  "fig", "ref", "min", "max", "avg", "qty", "nos", "sq", "ft",
-]);
-/** Abbreviations that are only abbreviations when a number or lower-case word follows. */
-const ABBREVIATIONS_BEFORE_NUMBER = new Set([
-  "no", "vol", "pg", "p", "pp", "ph", "tel", "mob", "rs", "inr", "usd", "ver", "v", "art", "sec", "ch",
-  "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
-]);
 const CONTRAST_MARKERS = ["but", "however", "although", "though", "whereas", "otherwise", "instead"] as const;
 
 const isSpace = (ch: string | undefined): boolean => ch !== undefined && /\s/u.test(ch);
-const isUpper = (ch: string | undefined): boolean => ch !== undefined && /\p{Lu}/u.test(ch);
-const isLower = (ch: string | undefined): boolean => ch !== undefined && /\p{Ll}/u.test(ch);
 const isDigit = (ch: string | undefined): boolean => ch !== undefined && /\p{Nd}/u.test(ch);
 
-function trimmed(text: string, start: number, end: number): TextSegment | null {
+export function trimmed(text: string, start: number, end: number): TextSegment | null {
   while (start < end && isSpace(text[start])) start++;
   while (end > start && isSpace(text[end - 1])) end--;
   return start < end ? { start, end, text: text.slice(start, end) } : null;
@@ -71,71 +55,8 @@ export function splitParagraphs(text: string): TextSegment[] {
   return out;
 }
 
-/** The word (letters and inner dots) that ends right before index i. */
-function wordBefore(text: string, i: number): string {
-  let j = i;
-  while (j > 0 && /[\p{L}\p{N}.]/u.test(text[j - 1] as string)) j--;
-  return text.slice(j, i).toLowerCase().replace(/^\.+/, "");
-}
-
-function nextVisible(text: string, i: number, end: number): string | undefined {
-  while (i < end && isSpace(text[i])) i++;
-  return i < end ? text[i] : undefined;
-}
-
-/** Is the terminator run text[i..j) a real sentence end? */
-function endsSentence(text: string, i: number, j: number, lineEnd: number): boolean {
-  if (j < lineEnd && !isSpace(text[j])) return false; // "example.com", "2.5", "a.b@c.in"
-  const run = text.slice(i, j);
-  const next = nextVisible(text, j, lineEnd);
-  if (next === undefined) return true;
-  if (/^[.…]{2,}|…/u.test(run) && !/[!?]/u.test(run)) return !isLower(next); // "wait... and then"
-  if (/[!?]/u.test(run)) return true;
-  // A single "." from here on.
-  const w = wordBefore(text, i);
-  if (ABBREVIATIONS.has(w)) return false;
-  if (ABBREVIATIONS_BEFORE_NUMBER.has(w) && (isDigit(next) || isLower(next))) return false;
-  if (w === "etc") return isUpper(next);
-  if (/^\p{Lu}$/u.test(text.slice(i - 1, i)) && w.length === 1 && isUpper(next)) return false; // initials "J. K."
-  return true;
-}
-
-/**
- * Split text into sentences. Line breaks always end a sentence: in chat messages and
- * bullet lists each line is its own statement.
- */
-export function splitSentences(text: string): Sentence[] {
-  const out: Sentence[] = [];
-  const paragraphs = splitParagraphs(text);
-  paragraphs.forEach((para, p) => {
-    const lineRe = /[^\n]+/gu;
-    for (const line of para.text.matchAll(lineRe)) {
-      const ls = para.start + line.index;
-      const le = ls + line[0].length;
-      let s = ls;
-      let i = ls;
-      while (i < le) {
-        const ch = text[i] as string;
-        if (ch === "." || ch === "!" || ch === "?" || ch === "…") {
-          let j = i;
-          while (j < le && /[.!?…]/u.test(text[j] as string)) j++;
-          while (j < le && /["'”’)\]»]/u.test(text[j] as string)) j++;
-          if (endsSentence(text, i, j, le)) {
-            const seg = trimmed(text, s, j);
-            if (seg) out.push({ ...seg, index: out.length, paragraph: p });
-            s = j;
-          }
-          i = j;
-          continue;
-        }
-        i++;
-      }
-      const seg = trimmed(text, s, le);
-      if (seg) out.push({ ...seg, index: out.length, paragraph: p });
-    }
-  });
-  return out;
-}
+export type { Sentence } from "./sentences";
+export { splitSentences } from "./sentences";
 
 /**
  * Split one sentence into clauses at commas (not inside numbers like 8,000),

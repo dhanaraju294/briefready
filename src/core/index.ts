@@ -5,3 +5,6 @@ export * from "./text/normalize";
 export * from "./text/locate";
 export * from "./text/segment";
 export * from "./text/highlight";
+export * from "./text/sentences";
+export * from "./text/units";
+export * from "./evidence/cite";

@@ -1,54 +1,76 @@
-import { ModelReview, ModelItem, modelReviewJsonSchema, LIMITS } from "../contracts";
+import { ModelReview, makeModelReview, modelReviewJsonSchema, LIMITS } from "../contracts";
 import { buildHighlightSegments, isValidSpan } from "../text/highlight";
 import { normalizeText } from "../text/normalize";
 import { locateQuote } from "../text/locate";
 import { BAKERY } from "./fixtures";
 
-describe("ModelReview contract (plan 5.5)", () => {
-  const good = {
-    projectType: "website",
-    items: [{ topic: "deliverable", value: "A website", label: "confirmed", quote: "website" }],
-    vagueTerms: [{ term: "modern", category: "subjective", quote: "modern" }],
-  };
+describe("ModelReview contract (plan 5.5, unit citations)", () => {
+  const item = { topic: "deliverable", value: "A website", label: "confirmed", units: ["S2"], phrase: "simple website", reason: "" };
+  const good = { projectType: "website", items: [item], vagueTerms: [{ term: "modern", category: "subjective", unit: "S7" }] };
+  const withItem = (patch: Record<string, unknown>) => ({ ...good, items: [{ ...item, ...patch }] });
+  const ok = (v: unknown, schema = ModelReview) => schema.safeParse(v).success;
 
   it("accepts a well-formed review", () => {
-    expect(ModelReview.safeParse(good).success).toBe(true);
+    expect(ok(good)).toBe(true);
   });
 
   it("does not let the model output Missing", () => {
-    const bad = { ...good, items: [{ ...good.items[0], label: "missing" }] };
-    expect(ModelReview.safeParse(bad).success).toBe(false);
+    expect(ok(withItem({ label: "missing" }))).toBe(false);
   });
 
-  it("rejects unknown topics and project types", () => {
-    expect(ModelReview.safeParse({ ...good, projectType: "blockchain" }).success).toBe(false);
-    expect(ModelItem.safeParse({ ...good.items[0], topic: "budget" }).success).toBe(false);
+  it("rejects unknown topics, project types and vague categories", () => {
+    expect(ok({ ...good, projectType: "blockchain" })).toBe(false);
+    expect(ok(withItem({ topic: "budget" }))).toBe(false);
+    expect(ok({ ...good, vagueTerms: [{ term: "nice", category: "vibes", unit: "S1" }] })).toBe(false);
   });
 
-  it("enforces quote and value lengths", () => {
-    expect(ModelItem.safeParse({ ...good.items[0], quote: "a" }).success).toBe(false);
-    expect(ModelItem.safeParse({ ...good.items[0], quote: "x".repeat(LIMITS.maxQuoteChars + 1) }).success).toBe(false);
-    expect(ModelItem.safeParse({ ...good.items[0], value: "x".repeat(LIMITS.maxValueChars + 1) }).success).toBe(false);
-    expect(ModelItem.safeParse({ ...good.items[0], value: "" }).success).toBe(false);
+  it("requires one to four well-formed unit ids", () => {
+    expect(ok(withItem({ units: [] }))).toBe(false);
+    expect(ok(withItem({ units: ["S1", "S2", "S3", "S4", "S5"] }))).toBe(false);
+    expect(ok(withItem({ units: ["the second sentence"] }))).toBe(false);
+    expect(ok(withItem({ units: ["S0"] }))).toBe(false);
+    expect(ok(withItem({ units: ["R3"] }))).toBe(true);
+  });
+
+  it("with the request's ids, rejects any id that does not exist", () => {
+    const strict = makeModelReview(["S1", "S2", "S3", "S7"]);
+    expect(ok(good, strict)).toBe(true);
+    expect(ok(withItem({ units: ["S4"] }), strict)).toBe(false);
+  });
+
+  it("enforces phrase, reason and value lengths; empty phrase and reason are allowed", () => {
+    expect(ok(withItem({ phrase: "", reason: "" }))).toBe(true);
+    expect(ok(withItem({ phrase: "x".repeat(LIMITS.maxQuoteChars + 1) }))).toBe(false);
+    expect(ok(withItem({ reason: "x".repeat(LIMITS.maxReasonChars + 1) }))).toBe(false);
+    expect(ok(withItem({ value: "x".repeat(LIMITS.maxValueChars + 1) }))).toBe(false);
+    expect(ok(withItem({ value: "" }))).toBe(false);
+  });
+
+  it("requires every field (strict structured output)", () => {
+    const { phrase: _p, ...noPhrase } = item;
+    expect(ok({ ...good, items: [noPhrase] })).toBe(false);
   });
 
   it("caps items at 40", () => {
-    const many = { ...good, items: Array.from({ length: 41 }, () => good.items[0]) };
-    expect(ModelReview.safeParse(many).success).toBe(false);
+    expect(ok({ ...good, items: Array.from({ length: 41 }, () => item) })).toBe(false);
   });
 
   it("strips fields the model has no right to set, such as spans or check results", () => {
-    const sneaky = { ...good, items: [{ ...good.items[0], check: "matched", span: { start: 0, end: 5 } }] };
-    const r = ModelReview.safeParse(sneaky);
+    const r = ModelReview.safeParse(withItem({ check: "matched", span: { start: 0, end: 5 } }));
     expect(r.success).toBe(true);
     if (r.success) expect(Object.keys(r.data.items[0]!)).not.toContain("check");
   });
 
-  it("exports a JSON Schema whose label enum has no 'missing'", () => {
-    const schema = JSON.stringify(modelReviewJsonSchema());
-    expect(schema).toContain('"enum":["confirmed","unclear"]');
-    expect(schema).not.toContain('"missing"');
-    expect(schema).toContain('"not_a_request"');
+  it("exports a portable strict JSON Schema: no 'missing', ids as an enum, all fields required", () => {
+    const schema = modelReviewJsonSchema(["S1", "S2"]);
+    const text = JSON.stringify(schema);
+    expect(text).toContain('"enum":["confirmed","unclear"]');
+    expect(text).not.toContain('"missing"');
+    expect(text).toContain('"enum":["S1","S2"]');
+    expect(text).not.toMatch(/"\$schema"|"maxLength"|"minItems"|"pattern"/);
+    const itemSchema = (schema as any).properties.items.items;
+    expect(itemSchema.additionalProperties).toBe(false);
+    expect([...itemSchema.required].sort()).toEqual(["label", "phrase", "reason", "topic", "units", "value"]);
   });
 });
 
