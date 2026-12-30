@@ -14,7 +14,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 5 | Rule-based extractor (local-only review) | F12 · F3 without AI · "No project request found" | ✅ |
 | 6 | Masking | Privacy: emails, phones, token URLs, password-like strings → placeholders, restored on screen | ✅ |
 | 7 | AI service through OpenRouter | `/api/review` · F3 · F5 (model half) · Zod + 1 retry · rate limit · timeout · no logging · fallback | ✅ |
-| 8 | Question engine | Rule 7 · F8 · ranking ladder 5.4 · merge · cap 6 · options · ranking notes | ⬜ |
+| 8 | Question engine | Rule 7 · F8 · ranking ladder 5.4 · merge · cap 6 · options · ranking notes | ✅ |
 | 9 | Brief, checklist and provenance | Rules 5, 6 · F7 · F10 · relabel and dismiss with reason | ⬜ |
 | 10 | State, storage and copy | F9 · F11 · Clear all · plain text and Markdown · Clipboard API + fallback | ⬜ |
 | 11 | Interface | F1 · F2 · I1 highlight · labels and counts · tabs · notices · responsive · WCAG 2.2 AA | ⬜ |
@@ -30,7 +30,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [x] R4 A confirmed feature does not confirm its details (M4 ✅: 18 features, 20 key details)
 - [ ] R5 Suggestions never enter the brief: template from Confirmed only (M9)
 - [ ] R6 The user edits, the client decides: ✎ Added by you / ✎ Edited by you (M9)
-- [ ] R7 At most six questions, ranked by rework, merged, answerable in one message (M8)
+- [x] R7 At most six questions, ranked by rework, merged, answerable in one message (M8 ✅: `buildQuestions`, overflow kept, never more than six shown)
 
 ### Labels (4.2)
 - [x] ✓ Confirmed: quote found, no hedge/negation/condition, adds no detail (M3 ✅)
@@ -66,7 +66,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [ ] ≥ 90% of annotated vague terms found, rules plus model, on the held-out test set (M13)
 
 ### Ranking (5.4)
-- [ ] what → when → who → done → constraints → style; ties keep order of appearance; related gaps merge; cap six; options where possible (M8)
+- [x] what → when → who → done → constraints → style; ties keep order of appearance; related gaps merge; cap six; options where possible (M8 ✅: one date question, one style question, merges in `questions.json`, `options` read from each question)
 
 ### Contract (5.5)
 - [x] Zod `ModelReview` with unit-id citations, per-request id enum and portable strict JSON Schema; model cannot output "missing" (M1 ✅)

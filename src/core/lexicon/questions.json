@@ -1,0 +1,146 @@
+{
+  "version": "1.0.0",
+  "basis": "Plan Rule 7, F8 and 5.4 (ranking ladder, merge, cap six, options); walkthrough A and B question lists (Figures 4-5). Templates only: a question contains template words and the client's own verified words, never model text.",
+  "maxQuestions": 6,
+  "opening": "Thanks! Before I send a quote, a few quick questions so we build exactly what you want:",
+  "maxQuoteChars": 80,
+  "live": {
+    "website": "live",
+    "ecommerce": "live",
+    "mobile_app": "in the app stores",
+    "other": "ready",
+    "not_a_request": "ready"
+  },
+  "examples": {
+    "website": "websites",
+    "ecommerce": "online stores",
+    "mobile_app": "apps",
+    "other": "examples",
+    "not_a_request": "examples"
+  },
+  "topicRung": {
+    "deliverable": "what",
+    "page": "what",
+    "feature": "what",
+    "exclusion": "what",
+    "date": "when",
+    "content": "who",
+    "responsibility": "who",
+    "acceptance": "done",
+    "constraint": "constraints",
+    "style": "style",
+    "other": "style"
+  },
+  "topicCore": {
+    "deliverable": "deliverables",
+    "page": "pages_features",
+    "feature": "pages_features",
+    "content": "content",
+    "date": "dates",
+    "responsibility": "responsibilities",
+    "constraint": "constraints",
+    "acceptance": "definition_of_done"
+  },
+  "rungNotes": {
+    "what": "decides what is built and the price",
+    "when": "decides the schedule",
+    "who": "decides what you will be waiting for",
+    "done": "decides when the work counts as finished",
+    "constraints": "decides cost and setup",
+    "style": "decides the look"
+  },
+  "merges": [
+    {
+      "id": "menu_updates",
+      "members": [
+        "menu_content",
+        "site_updates"
+      ],
+      "why": "How often the menu changes already answers who updates the site."
+    },
+    {
+      "id": "content_updates",
+      "members": [
+        "content",
+        "site_updates"
+      ],
+      "ask": "Who will provide the text, photos and logo, when can we have them, and who will keep the {thing} up to date after launch?"
+    },
+    {
+      "id": "signoff",
+      "members": [
+        "definition_of_done",
+        "responsibilities"
+      ],
+      "ask": "What should we check together before you call the {thing} finished, and who on your side gives the final approval?"
+    }
+  ],
+  "templates": {
+    "date_vague": {
+      "text": "You mentioned {term}. By what date does the {thing} need to be {live}, and is there an event behind that date?",
+      "note": "a time word with no date"
+    },
+    "date_asked": {
+      "text": "Is {date} the date the {thing} must be {live}, or the date for a first look?",
+      "note": "the date was asked about, not agreed"
+    },
+    "date_asked_nodate": {
+      "text": "Is the date you mentioned the date the {thing} must be {live}, or the date for a first look?",
+      "note": "the date was asked about, not agreed"
+    },
+    "date_unsettled": {
+      "text": "You wrote {quote}. Is that date fixed, or could it move?",
+      "note": "the date is not settled"
+    },
+    "style_reference": {
+      "text": "What do you like about the {ref}: the colours, the photos, the layout?",
+      "note": "decides the look"
+    },
+    "style_vague": {
+      "text": "You mentioned {terms}. Could you share one or two {examples} whose look you like?",
+      "note": "taste words mean different things to different people"
+    },
+    "style_open": {
+      "text": "Could you share one or two {examples} whose look you like?",
+      "note": "decides the look"
+    },
+    "unsettled": {
+      "text": "You wrote {quote}. Should this be part of this project, or can it wait for a later phase?",
+      "note": "decides whether it is in this quote"
+    },
+    "uncertain_exclusion": {
+      "text": "You wrote {quote}. Should we leave this out of the project, or include it?",
+      "note": "decides whether it is in this quote"
+    },
+    "contradiction": {
+      "text": "You wrote {quote} and also {other}. Which one should we go with?",
+      "note": "the request says both"
+    },
+    "follow_up": {
+      "text": "You wrote {quote}. {ask}",
+      "note": "this point is not settled yet"
+    },
+    "follow_up_open": {
+      "text": "You wrote {quote}. Could you tell us a little more about what you have in mind?",
+      "note": "this point is not settled yet"
+    }
+  },
+  "vague": {
+    "subjective": "You mentioned {term}. Could you share an example of what you have in mind?",
+    "time": "You mentioned {term}. Do you have a date or deadline in mind?",
+    "quantity": "You mentioned {term}. Could you give a number or a target?",
+    "open_ended": "You mentioned {term}. Could you list everything it should include?",
+    "loophole": "You mentioned {term}. Is that required, and who decides?",
+    "comparative": "You mentioned {term}. Compared with what, and by how much?",
+    "totality": "You mentioned {term}. Which items exactly should it cover?"
+  },
+  "vagueInPoint": {
+    "subjective": "You wrote {quote}. Could you share an example of what {term} means to you?",
+    "time": "You wrote {quote}. Do you have a date or deadline in mind?",
+    "quantity": "You wrote {quote}. Could you give an exact number or target for {term}?",
+    "open_ended": "You wrote {quote}. Could you list everything it should include?",
+    "loophole": "You wrote {quote}. Is that required, and who decides?",
+    "comparative": "You wrote {quote}. Compared with what, and by how much?",
+    "totality": "You wrote {quote}. Which items exactly does {term} cover?"
+  }
+}

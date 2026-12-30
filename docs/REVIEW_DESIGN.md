@@ -4,7 +4,7 @@ The review is the product: every point it shows must be traceable to the client'
 
 Nothing from the Round 1 plan is dropped. The seven rules, the five labels, the guard, Missing computed by code, the six-question cap, masking and the fallback all stay. What changes is *how* they are done: simpler mechanisms that are harder to get wrong.
 
-Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). Part 8 is built and tested (Module 4). Part 10 is built and tested (Module 5). Part 11b is built and tested (Module 6). Part 4 is built and tested (Module 7). The rest is the design that Modules 8–9 implement.
+Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). Part 8 is built and tested (Module 4). Part 10 is built and tested (Module 5). Part 11b is built and tested (Module 6). Part 4 is built and tested (Module 7). Part 11 is built and tested (Module 8). The rest is the design that Module 9 implements.
 
 ---
 
@@ -346,9 +346,30 @@ The output has exactly the model's schema and is parsed by the same per-request 
 - UNSEEN misses: "No need for a web version" and "Maybe loyalty points later" are not shown at all, and nothing is invented. Extras: a bare "Track", and "Blog" taken from "write the blog posts". Deferred to Module 13.
 - Safety holds on every set and in a 150-run property test: every rule proposal verifies, no Confirmed point sits under a hedge or negation, the output always fits the schema, and the same input gives the same output. Walkthrough B gives the plan's table and the plan's four Missing items without AI. An 8,000-character request takes under 10 ms.
 
-## 11. Questions (Module 8)
+## 11. Questions (Module 8, built)
 
-Questions come from templates, with no model. Each Missing topic, Unclear reason and vague term maps to a question template with options from the context pack. The plan's ladder ranks them: what → when → who → done → constraints → style, with ties kept in order of appearance. Related gaps merge, and the list is capped at six. Templates cannot hallucinate, cost nothing, and give the same output for the same input. Suggestions appear only here (Rule 5).
+**Problem.** The client should get at most six questions they can answer in one message, asking first about what changes the work most (Rule 7, 5.4). A question must never carry a model's idea as if it were the client's (Rule 5). The user can edit or remove each question, and the grey ranking note never goes to the client.
+
+**How professionals do it.** Requirements interviews and freelancer intake forms follow the same pattern. Ask about scope before schedule, and schedule before people. Ask about one topic per question. Quote the client's own word when it is vague ("You mentioned “quickly”…"). Give two to four examples so the client can answer with one word. Never ask about something the client already settled or ruled out. Template-based generation, as used in form builders and clinical intake, gives the same wording each time and cannot invent anything.
+
+**What BriefReady does** (`src/core/questions/`, `src/core/lexicon/questions.json` v1.0.0). `buildQuestions` is a pure function of the review: verified points, the coverage report, and the vague flags after the model merge.
+
+- **Sources:** each Missing item (its `ask`, with per-type wording); each Unclear point, keyed on its reason (hedge, deferral, condition, uncertain exclusion, vague word, contradiction, or a plain follow-up from its topic's core question); a date the client asked about rather than agreed ("Can you finish by 15 January?"); and vague words in sentences that hold a point but are not already inside an Unclear point.
+- **Never asked:** out-of-scope or "not now" items, "Could not verify" items, dismissed ("Not needed") items, and sentences with no point (greetings, injected instructions). Their vague words stay flagged on screen.
+- **One date question,** in priority order: contradiction ("You wrote “Launch by 10 March” and also “launch by 20 March”. Which one should we go with?"), then time word, then unsettled, then asked, then missing. A time word sitting inside another point ("website for our school ASAP") also goes here, so it is asked once.
+- **One style question:** a reference ("What do you like about the Starbucks site: the colours, the photos, the layout?") beats taste words ("You mentioned “sleek” and “elegant”…"). The logo and colours question is appended.
+- **Quotes** use the clause that makes the point unclear ("You wrote “Maybe a blog later”…"), not the bare value. Every quoted fragment comes from the client's text; a property test checks this.
+- **Merges** (`questions.json`): menu content absorbs site updates (B's note "decides whether you need to edit the menu yourself"); content plus site updates; done plus approver. A merge happens only when every member is missing. Identical texts collapse into one.
+- **Ranking:** the ladder rung, then whole missing topics before points tied to the client's words, then pack decisions, then order of appearance. Six are shown; the rest are kept as `overflow`, so removing one lets the next move up, and no Missing item is ever lost.
+- **Edits (Rule 6):** `applyQuestionEdits` handles rewording (tagged ✎), removal (clearing the text also removes), and user-added questions, which are kept within the cap. `composeQuestionMessage` builds the numbered message with an editable opening line (default from plan L905) and never includes the notes.
+
+**Conflicts in the plan, and how they were settled.**
+- *B lists menu (who) before contact (what), and style (5) before hosting (6).* 5.4 is the normative rule and the figure is an illustration, so the ladder wins: contact, date, menu, done, hosting, style. The six topics match the figure exactly.
+- *A's done question says "sign off … as finished"; the M4 test pins "call the site finished".* The shorter wording is kept. A adds the approver ("who on your side gives the final approval?") because responsibilities is Missing in A and a merge keeps it inside six.
+- *A's walkthrough shows five questions but lists constraints as Missing.* Rule 3 says every Missing item is asked, so A gets six questions, with budget and hosting in fifth place.
+- *Content question wording:* the A wording ("…and when can we have them?") becomes the core `content` ask (coverage.json 1.3.0). Pages use A's wording for websites; core topics now accept per-type wording (`askByType`), giving "screens" for apps and "shoppers" for stores.
+
+**Result.** Walkthrough A gives the plan's questions in the plan's order. Walkthrough B gives Figure 5's six topics with the plan's wording and grey note. The ranking, merge, edit and copy rules all have tests. Invariants hold over all 44 corpus requests and in a 300-run property test with random "Not needed" choices: at most six shown, ladder order, every question ends with "?", no jargon, no duplicates, every quote verbatim, nothing out of scope or dismissed, every Missing item asked or in overflow, and the same input gives the same output. Model text never reaches a question.
 
 ## 11b. Masking before the AI call (Module 6, built)
 
