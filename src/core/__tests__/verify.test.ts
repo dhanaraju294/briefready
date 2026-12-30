@@ -219,6 +219,12 @@ describe("Step 2: guard scope (ConText)", () => {
     expect(labelOf("A blog is not needed.", "exclusion", "Blog", "A blog is not needed").label).toBe("out_of_scope");
   });
 
+  it("'just', 'only' and 'rather' end a negation's reach ('Not an app, just a website')", () => {
+    expect(labelOf("Not an app, just a simple website.", "deliverable", "Website", "a simple website").label).toBe("confirmed");
+    expect(labelOf("No blog, only a gallery.", "page", "Gallery", "a gallery").label).toBe("confirmed");
+    expect(labelOf("No blog, only a gallery.", "exclusion", "Blog", "No blog").label).toBe("out_of_scope");
+  });
+
   it("phase 2 is a deferral", () => {
     expect(labelOf("Payments in phase 2.", "feature", "Payments", "Payments in phase 2").label).toBe("unclear");
   });

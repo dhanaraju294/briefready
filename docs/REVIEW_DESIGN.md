@@ -4,7 +4,7 @@ The review is the product: every point it shows must be traceable to the client'
 
 Nothing from the Round 1 plan is dropped. The seven rules, the five labels, the guard, Missing computed by code, the six-question cap, masking and the fallback all stay. What changes is *how* they are done: simpler mechanisms that are harder to get wrong.
 
-Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). The rest is the design that Modules 4–9 implement.
+Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). Part 8 is built and tested (Module 4). The rest is the design that Modules 5–9 implement.
 
 ---
 
@@ -188,16 +188,71 @@ The unseen row is the honest estimate for rules alone on new text. Its misses ("
 
 A full 8,000-character request is scanned in well under 60 ms.
 
-## 8. Coverage and Missing (Module 4)
+## 8. Coverage and Missing (Module 4, built)
 
-**Problem.** A model cannot reliably notice what is *absent*, and Rule 3 forbids it from trying.
+**Problem.** A model cannot reliably notice what is *absent*, and Rule 3 forbids it from trying. A flat checklist fails the other way: it asks a portfolio site about payments (strategy 3.3: "missing does not mean mandatory").
 
-**What BriefReady does.** A pure function over verified points only:
-- the fixed core topics: deliverables, pages and features, content and who supplies it, deadline and dates, other responsibilities, constraints, definition of done
-- plus the active context pack (website, e-commerce or app, each topic with "Not needed")
-- plus a **feature → key details table** (Rule 4). For example, online ordering needs a payment provider, delivery area and order handling; a contact form needs a recipient and fields.
+**How it is done professionally.** Requirement reviews use templates and checklists (ISO/IEC/IEEE 29148 content items, Volere's template) with conditional relevance. Strategy 5.6 describes the same hierarchy: project type → requirement dimensions → conditional decisions, with "Not applicable" and the knowledge-base version recorded.
 
-A topic with no Confirmed or Unclear point is Missing. This is the same checklist method professional requirement reviews use: a template, not a judgement call.
+**What BriefReady does** (`src/core/coverage/`, `src/core/lexicon/coverage.json` v1.2.0). A pure function over **verified points only**; the "Could not verify" list never fills a topic.
+1. **Core topics.** The problem statement's seven, checked for every request whatever its type:
+   - deliverables
+   - pages and features
+   - content and who supplies it
+   - deadline and dates
+   - other responsibilities
+   - constraints, checked part by part: hosting and domain, then budget. A budget alone leaves "Constraints: hosting and domain".
+   - definition of done
+
+   Core topics cannot be dismissed.
+2. **Key details (Rule 4).** 18 features carry 20 key details. A **Confirmed** feature raises its details, for example "Payment integration" → payment method and provider, and a menu page → who sends the items and prices. An Unclear or excluded feature raises none: the feature itself is the open question. A detail is covered by any verified point that answers it, anywhere in the request ("We will send the menu next week").
+3. **Context packs (I2).**
+   - **Packs:**
+     - website: updates after launch; logo and brand colours
+     - e-commerce: payment, delivery, catalogue, order handling, store policies
+     - mobile app: platforms, store accounts, backend
+   - Every pack item can be dismissed as "Not needed".
+   - Some are conditional: there is no delivery question when the store sells e-books or courses.
+   - Changing the type changes only the pack, never the core topics.
+4. **Project type.** The user's choice wins. Otherwise it comes from the request's own words. The guard's scopes apply, so "Maybe an app later" and "Not an app, just a website" both give a website. The AI's guess is used only when the words give no signal; otherwise the type is "other". If there are several signals, an app beats a shop, which beats a plain site.
+
+**Matching.**
+- Terms are whole-token phrases compared **by stem** on both sides: "publishes it under" = "publish under", "photos" = "photo".
+- `{any}` slots handle phrases broken up by a word ("order cakes online").
+- Exceptions use the Module 2 mechanism: "!sign up form" is a form, not user accounts.
+- A `with` rule needs two words in the same point: "email" answers where orders go only next to "order".
+
+**Status per topic:**
+- Confirmed or Unclear: covered.
+- partial
+- Missing
+- excluded: only an Out-of-scope point touches it.
+- Not needed: dismissed by the user.
+- not relevant: ruled out by context.
+
+**Each Missing item carries:**
+- a one-line reason: the plan's own wording for walkthroughs A and B
+- a client-ready question seed: Figure 5's questions for walkthrough B
+- a grey ranking note
+- the parent point
+- whether it can be dismissed
+- the brief field that shows "To be confirmed"
+
+Missing items are ordered what → when → who → done → constraints → style.
+
+**Walkthroughs.**
+- **B** gives the plan's four Missing items exactly: menu content, contact page contents, definition of done, and hosting and domain. The website pack adds two decisions.
+- **A** gives the plan's four Missing items plus "other responsibilities", which is on the plan's core list but left out of its abridged table.
+
+**Measured** (scenario sets with expected Missing lists; labels are ours):
+
+| Set | When written | Requests | Gaps raised | Raised items expected | Type right |
+|---|---|---|---|---|---|
+| Development | after v1.0.0; scored once at 40/43 and 40/41, then informed v1.1.0 | 8 | 42/42 | 42/42 | 8/8 |
+| Second | after v1.1.0; scored once at 40/45 and 40/44 (type 7/8), then informed v1.2.0 | 8 | 43/45 | 43/43 | 8/8 |
+| **Unseen** | after v1.2.0 was frozen; never used for tuning | **6** | **32/32** | **32/39 (82%)** | **6/6** |
+
+All the unseen misses are extra questions, not missed gaps. Sign-in "with their phone number" was not seen as answering how people log in. "Teachers will post the updates" was not seen as supplying content. A request to *add to an existing site* still asked what to deliver and for logo and brand colours. Over-asking is the safer side: each item can be dismissed, and Module 8 caps questions at six. The plan's I2 target (at least 80% of added questions judged relevant by both annotators) is measured by people in Module 13.
 
 ## 9. Contradictions (Module 3, built)
 

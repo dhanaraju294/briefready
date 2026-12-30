@@ -1,5 +1,5 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "basis": "ConText (Harkema et al., J Biomed Inform 2009) as implemented by medspaCy: each trigger has a category and a direction; scope runs to the end of the sentence or the first terminating term; pseudo-triggers block false matches; the longest match wins. Categories adapted from clinical text to client requests. Team-written.",
   "categories": {
     "HEDGE": {
@@ -380,7 +380,10 @@
         "and please",
         "so",
         "because",
-        "as well as"
+        "as well as",
+        "just",
+        "only",
+        "rather"
       ]
     }
   ]

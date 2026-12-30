@@ -15,3 +15,5 @@ export * from "./scan/scan";
 export * from "./verify/guard";
 export * from "./verify/support";
 export * from "./verify/verify";
+export * from "./coverage/knowledge";
+export * from "./coverage/coverage";

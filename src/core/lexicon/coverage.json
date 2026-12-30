@@ -1,0 +1,1279 @@
+{
+  "version": "1.2.0",
+  "basis": "Core topics: the problem statement's own list (deliverables, pages and features, content and who supplies it, deadline and dates, other responsibilities, constraints, definition of done). Feature key details: Rule 4 of the plan. Context packs: plan improvement I2 and strategy 5.6 (website, e-commerce, mobile app), written by our team as discovery prompts, never requirements.",
+  "nouns": {
+    "website": "site",
+    "ecommerce": "store",
+    "mobile_app": "app",
+    "other": "work",
+    "not_a_request": "work"
+  },
+  "core": [
+    {
+      "id": "deliverables",
+      "label": "Deliverables",
+      "rank": "what",
+      "why": "What you are asked to deliver is not stated.",
+      "ask": "What exactly would you like us to deliver: a website, an app, designs, or something else?",
+      "field": "Deliverables",
+      "satisfiedBy": [
+        {
+          "topics": [
+            "deliverable"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages_features",
+      "label": "Pages and features",
+      "rank": "what",
+      "why": "Not mentioned. Decides scope and price.",
+      "ask": "Which pages and features should the {thing} have?",
+      "field": "Pages and features",
+      "satisfiedBy": [
+        {
+          "topics": [
+            "page",
+            "feature"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "label": "Content and who supplies it",
+      "rank": "who",
+      "why": "Text, images and logo not mentioned.",
+      "ask": "Who will provide the text, photos and logo?",
+      "field": "Content and who supplies it",
+      "satisfiedBy": [
+        {
+          "topics": [
+            "content",
+            "responsibility",
+            "deliverable",
+            "other"
+          ],
+          "terms": [
+            "content",
+            "text",
+            "copy",
+            "copywriting",
+            "wording",
+            "photo",
+            "picture",
+            "image",
+            "logo",
+            "video",
+            "menu item",
+            "product detail",
+            "description",
+            "write up",
+            "brochure",
+            "catalogue",
+            "catalog"
+          ]
+        },
+        {
+          "topics": [
+            "responsibility"
+          ],
+          "terms": [
+            "product",
+            "catalogue",
+            "catalog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "label": "Deadline and dates",
+      "rank": "when",
+      "why": "No date or milestone given.",
+      "ask": "When do you need the {thing} ready, and is that date fixed?",
+      "field": "Deadline",
+      "satisfiedBy": [
+        {
+          "topics": [
+            "date"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "responsibilities",
+      "label": "Other responsibilities",
+      "rank": "who",
+      "why": "Who reviews, approves and provides access on the client's side is not stated.",
+      "ask": "Who on your side will review the work and give the final approval?",
+      "field": "Responsibilities",
+      "satisfiedBy": [
+        {
+          "topics": [
+            "responsibility"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "constraints",
+      "label": "Constraints",
+      "rank": "constraints",
+      "why": "Budget, hosting and domain not mentioned.",
+      "ask": "Do you have a budget range in mind, and do you already have a domain name and hosting?",
+      "field": "Constraints",
+      "satisfiedBy": [
+        {
+          "topics": [
+            "constraint"
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "hosting",
+          "label": "Hosting and domain",
+          "why": "Who owns the domain and hosting decides setup work and yearly costs.",
+          "ask": "Do you already have a domain name and hosting, or should we arrange them?",
+          "askByType": {
+            "mobile_app": "Do you already have a server or backend for the app, or should we arrange one?"
+          },
+          "topics": [
+            "constraint",
+            "responsibility",
+            "other",
+            "deliverable"
+          ],
+          "terms": [
+            "hosting",
+            "host",
+            "hosted",
+            "domain",
+            "domain name",
+            "server",
+            "platform",
+            "wordpress",
+            "shopify",
+            "wix",
+            "squarespace",
+            "webflow",
+            "godaddy",
+            "hostinger",
+            "bluehost",
+            "vercel",
+            "netlify",
+            "aws",
+            "firebase",
+            "cloud",
+            "cms",
+            "website builder",
+            "backend",
+            "back end"
+          ]
+        },
+        {
+          "id": "budget",
+          "label": "Budget",
+          "why": "Not stated; it decides how much can be built.",
+          "ask": "Do you have a budget range in mind for this?",
+          "topics": [
+            "constraint",
+            "other"
+          ],
+          "terms": [
+            "budget",
+            "cost",
+            "spend",
+            "afford",
+            "rupee",
+            "rs",
+            "inr",
+            "₹",
+            "lakh",
+            "quote",
+            "quotation",
+            "fee",
+            "price range",
+            "affordable",
+            "cheap"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "definition_of_done",
+      "label": "Definition of done",
+      "rank": "done",
+      "why": "No way yet to agree the work is finished.",
+      "ask": "What should we check together before you call the {thing} finished?",
+      "field": "Definition of done",
+      "satisfiedBy": [
+        {
+          "topics": [
+            "acceptance"
+          ]
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "menu",
+      "label": "Menu",
+      "terms": [
+        "menu",
+        "menu page",
+        "food menu",
+        "menu card"
+      ],
+      "details": [
+        {
+          "id": "menu_content",
+          "label": "Menu content and who sends it",
+          "rank": "who",
+          "why": "Menu page confirmed; who supplies items and prices, and how often they change, is not.",
+          "ask": "Who will send the menu items and prices, and how often do they change?",
+          "note": "decides whether you need to edit the menu yourself",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "menu item",
+                "price list",
+                "rate card",
+                "dish",
+                "items and price",
+                "menu prices"
+              ]
+            },
+            {
+              "topics": [
+                "content",
+                "responsibility"
+              ],
+              "terms": [
+                "$feature"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "label": "Contact page",
+      "terms": [
+        "contact",
+        "contact page",
+        "contact us",
+        "contact section",
+        "contact details"
+      ],
+      "details": [
+        {
+          "id": "contact_contents",
+          "label": "Contact page contents",
+          "rank": "what",
+          "why": "Page confirmed; its contents (phone, map, form) are not.",
+          "ask": "What should the Contact page show: phone, WhatsApp, map, opening hours, a message form?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "phone",
+                "phone number",
+                "mobile number",
+                "whatsapp",
+                "map",
+                "google map",
+                "address",
+                "email",
+                "mail id",
+                "opening hours",
+                "timings",
+                "hours",
+                "form",
+                "location",
+                "call button",
+                "directions"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contact_form",
+      "label": "Contact form",
+      "terms": [
+        "form",
+        "contact form",
+        "enquiry form",
+        "inquiry form"
+      ],
+      "details": [
+        {
+          "id": "form_recipient",
+          "label": "Where form messages go",
+          "rank": "what",
+          "why": "Form confirmed; where its entries are sent is not.",
+          "ask": "Where should entries from the form go: an email address, WhatsApp, a Google Sheet?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "sent to",
+                "forwarded",
+                "google sheet",
+                "inbox",
+                "go to",
+                "google sheet",
+                "spreadsheet",
+                "sheet"
+              ]
+            },
+            {
+              "terms": [
+                "email",
+                "mail id",
+                "whatsapp",
+                "dashboard"
+              ],
+              "with": [
+                "form",
+                "message",
+                "enquiry",
+                "inquiry",
+                "query",
+                "lead",
+                "registration",
+                "entries",
+                "entry",
+                "submission",
+                "sign up",
+                "signup",
+                "response"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordering",
+      "label": "Online ordering",
+      "terms": [
+        "online ordering",
+        "order online",
+        "online order",
+        "place order",
+        "cart",
+        "shopping cart",
+        "checkout",
+        "online shop",
+        "online store",
+        "e commerce",
+        "ecommerce",
+        "sell online",
+        "buy online",
+        "shop page",
+        "online sales",
+        "ordering system",
+        "take order",
+        "accept order",
+        "orders online",
+        "order system",
+        "order {any} online",
+        "sell {any} online",
+        "buy {any} online"
+      ],
+      "details": [
+        {
+          "id": "payment_provider",
+          "label": "Payment method and provider",
+          "rank": "what",
+          "why": "Online payment confirmed; how customers pay and through which provider is not.",
+          "ask": "How should customers pay online: UPI, cards, cash on delivery? Do you already use a payment provider such as Razorpay?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "payment provider",
+                "payment gateway",
+                "razorpay",
+                "paytm",
+                "phonepe",
+                "cashfree",
+                "stripe",
+                "paypal",
+                "upi",
+                "gpay",
+                "google pay",
+                "instamojo",
+                "ccavenue",
+                "payu",
+                "cash on delivery",
+                "cod",
+                "card payment",
+                "credit card",
+                "debit card",
+                "net banking",
+                "cash only"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "delivery",
+          "label": "Delivery area and charges",
+          "rank": "what",
+          "why": "Ordering confirmed; where you deliver and what delivery costs is not.",
+          "ask": "Where do you deliver, and how are delivery charges worked out?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "delivery",
+                "deliver",
+                "shipping",
+                "ship",
+                "pickup",
+                "pick up",
+                "takeaway",
+                "take away",
+                "courier",
+                "pincode",
+                "pin code",
+                "dunzo",
+                "swiggy",
+                "zomato",
+                "shiprocket",
+                "delhivery"
+              ]
+            }
+          ],
+          "notRelevantIf": [
+            "digital product",
+            "download",
+            "ebook",
+            "e book",
+            "online course",
+            "course",
+            "subscription",
+            "software",
+            "licence",
+            "license",
+            "consultation",
+            "appointment"
+          ]
+        },
+        {
+          "id": "order_handling",
+          "label": "Who receives orders and how",
+          "rank": "who",
+          "why": "Ordering confirmed; who receives new orders, and how, is not.",
+          "ask": "When an order comes in, who should receive it and how: email, WhatsApp, or a dashboard?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "order notification",
+                "order alert",
+                "orders go to",
+                "receive order",
+                "receive the order",
+                "orders come to"
+              ]
+            },
+            {
+              "terms": [
+                "whatsapp",
+                "email",
+                "dashboard",
+                "admin panel",
+                "sms",
+                "notify",
+                "notified",
+                "notification",
+                "call"
+              ],
+              "with": [
+                "order"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payments",
+      "label": "Online payments",
+      "terms": [
+        "payment",
+        "online payment",
+        "payment integration",
+        "payment gateway",
+        "accept payment",
+        "pay online",
+        "online payments"
+      ],
+      "details": [
+        {
+          "ref": "payment_provider"
+        }
+      ]
+    },
+    {
+      "id": "booking",
+      "label": "Booking",
+      "terms": [
+        "booking",
+        "appointment",
+        "reservation",
+        "book a table",
+        "table booking",
+        "book online",
+        "online booking",
+        "slot booking",
+        "book appointment",
+        "book class",
+        "book a class",
+        "class booking",
+        "book session",
+        "book a session",
+        "book a slot",
+        "book slot",
+        "book a call"
+      ],
+      "details": [
+        {
+          "id": "booking_rules",
+          "label": "How bookings work",
+          "rank": "what",
+          "why": "Booking confirmed; available slots and how a booking is confirmed are not.",
+          "ask": "How should booking work: which times can people book, and how is a booking confirmed?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "slot",
+                "time slot",
+                "calendar",
+                "google calendar",
+                "calendly",
+                "working hours",
+                "advance payment"
+              ]
+            },
+            {
+              "terms": [
+                "confirmation",
+                "confirm",
+                "sms",
+                "email",
+                "whatsapp",
+                "timing"
+              ],
+              "with": [
+                "book",
+                "booking",
+                "appointment",
+                "reservation"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "label": "Gallery",
+      "terms": [
+        "gallery",
+        "photo gallery",
+        "image gallery",
+        "portfolio",
+        "portfolio section",
+        "showcase"
+      ],
+      "details": [
+        {
+          "id": "gallery_photos",
+          "label": "Gallery photos and who supplies them",
+          "rank": "who",
+          "why": "Gallery confirmed; who supplies its photos, and how many, is not.",
+          "ask": "Who will supply the gallery photos, and roughly how many will there be?",
+          "satisfiedBy": [
+            {
+              "topics": [
+                "content",
+                "responsibility"
+              ],
+              "terms": [
+                "photo",
+                "picture",
+                "image",
+                "pic",
+                "$feature"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blog",
+      "label": "Blog",
+      "terms": [
+        "blog",
+        "blog section",
+        "news section",
+        "articles",
+        "news page"
+      ],
+      "details": [
+        {
+          "id": "blog_authors",
+          "label": "Who writes the blog",
+          "rank": "who",
+          "why": "Blog confirmed; who writes the posts, and how often, is not.",
+          "ask": "Who will write the blog posts, and how often will new ones go up?",
+          "satisfiedBy": [
+            {
+              "topics": [
+                "content",
+                "responsibility"
+              ],
+              "terms": [
+                "write",
+                "writer",
+                "post",
+                "article",
+                "$feature"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "login",
+      "label": "User accounts",
+      "terms": [
+        "login",
+        "log in",
+        "sign in",
+        "sign up",
+        "signup",
+        "user account",
+        "account",
+        "member area",
+        "members area",
+        "customer account",
+        "!sign up form",
+        "!signup form",
+        "!sign up for"
+      ],
+      "details": [
+        {
+          "id": "account_scope",
+          "label": "What accounts are for",
+          "rank": "what",
+          "why": "Accounts confirmed; what people do after logging in, and how they sign in, is not.",
+          "ask": "What should people be able to do after they log in, and how should they sign in: phone OTP, email, or Google?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "otp",
+                "google login",
+                "google sign in",
+                "email login",
+                "password",
+                "profile",
+                "order history",
+                "dashboard",
+                "sign in with",
+                "wishlist",
+                "saved"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "label": "Languages",
+      "terms": [
+        "multilingual",
+        "multi language",
+        "language",
+        "bilingual",
+        "translation",
+        "hindi version",
+        "telugu version",
+        "tamil version",
+        "regional language"
+      ],
+      "details": [
+        {
+          "id": "languages_content",
+          "label": "Languages and translated text",
+          "rank": "who",
+          "why": "More than one language confirmed; which ones, and who translates, is not.",
+          "ask": "Which languages exactly, and who will provide the translated text?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "translate",
+                "translated",
+                "translator",
+                "translation by"
+              ]
+            },
+            {
+              "topics": [
+                "content",
+                "responsibility"
+              ],
+              "terms": [
+                "$feature",
+                "hindi",
+                "telugu",
+                "tamil",
+                "kannada",
+                "malayalam",
+                "marathi",
+                "bengali",
+                "gujarati",
+                "odia",
+                "punjabi",
+                "urdu"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whatsapp",
+      "label": "WhatsApp button",
+      "terms": [
+        "whatsapp button",
+        "whatsapp chat",
+        "whatsapp link",
+        "chat on whatsapp",
+        "whatsapp icon",
+        "whatsapp integration"
+      ],
+      "details": [
+        {
+          "id": "whatsapp_number",
+          "label": "Which WhatsApp number",
+          "rank": "what",
+          "why": "WhatsApp button confirmed; the number it opens is not.",
+          "ask": "Which WhatsApp number should the button open?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "number",
+                "phone number",
+                "mobile number",
+                "business number",
+                "whatsapp business"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newsletter",
+      "label": "Newsletter",
+      "terms": [
+        "newsletter",
+        "mailing list",
+        "email list",
+        "subscribe",
+        "subscription form",
+        "email updates"
+      ],
+      "details": [
+        {
+          "id": "newsletter_tool",
+          "label": "Who sends the newsletter",
+          "rank": "who",
+          "why": "Newsletter confirmed; who sends it, and with which tool, is not.",
+          "ask": "Who will send the newsletter, and do you already use a tool such as Mailchimp or Brevo?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "mailchimp",
+                "brevo",
+                "sendinblue",
+                "zoho",
+                "convertkit",
+                "mailerlite",
+                "tool",
+                "we will send",
+                "we send"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reviews",
+      "label": "Reviews",
+      "terms": [
+        "review",
+        "testimonial",
+        "customer review",
+        "google review",
+        "rating",
+        "feedback section"
+      ],
+      "details": [
+        {
+          "id": "reviews_source",
+          "label": "Where reviews come from",
+          "rank": "who",
+          "why": "Reviews confirmed; where they come from is not.",
+          "ask": "Where will the reviews come from: your Google reviews, or quotes you send us?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "google review",
+                "google",
+                "we will send",
+                "we send",
+                "collect",
+                "existing review",
+                "from customers",
+                "justdial",
+                "zomato"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_chat",
+      "label": "Live chat",
+      "terms": [
+        "live chat",
+        "chat support",
+        "chatbot",
+        "chat bot",
+        "chat widget",
+        "support chat"
+      ],
+      "details": [
+        {
+          "id": "chat_staff",
+          "label": "Who answers chat",
+          "rank": "who",
+          "why": "Chat confirmed; who answers, and when, is not.",
+          "ask": "Who will answer chat messages, and during which hours?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "hours",
+                "staff",
+                "team",
+                "answer",
+                "reply",
+                "respond",
+                "tawk",
+                "intercom",
+                "crisp",
+                "automated",
+                "ai bot"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "admin",
+      "label": "Admin panel",
+      "terms": [
+        "admin panel",
+        "admin",
+        "dashboard",
+        "admin dashboard",
+        "back office",
+        "control panel",
+        "cms"
+      ],
+      "details": [
+        {
+          "id": "admin_users",
+          "label": "Who uses the admin panel",
+          "rank": "who",
+          "why": "Admin panel confirmed; who uses it, and what they can change, is not.",
+          "ask": "Who will use the admin panel, and what should they be able to change?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "staff",
+                "owner",
+                "manager",
+                "team",
+                "role",
+                "permission",
+                "edit",
+                "update",
+                "add product",
+                "change price",
+                "manage order",
+                "admin panel for {any}",
+                "dashboard for {any}",
+                "admin for {any}"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "label": "Search and filters",
+      "terms": [
+        "search",
+        "search bar",
+        "filter",
+        "search and filter",
+        "sort"
+      ],
+      "details": [
+        {
+          "id": "search_scope",
+          "label": "What search covers",
+          "rank": "what",
+          "why": "Search confirmed; what people search or filter by is not.",
+          "ask": "What should people be able to search or filter by: category, price, size, location?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "by price",
+                "by category",
+                "category",
+                "price",
+                "size",
+                "location",
+                "brand",
+                "colour",
+                "color",
+                "name"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "label": "Notifications",
+      "terms": [
+        "notification",
+        "push notification",
+        "alert",
+        "sms alert",
+        "reminder",
+        "email alert"
+      ],
+      "details": [
+        {
+          "id": "notification_triggers",
+          "label": "What sends a notification",
+          "rank": "what",
+          "why": "Notifications confirmed; which events send them, and by which channel, is not.",
+          "ask": "Which events should send a notification, and how: push, SMS, email, or WhatsApp?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "push",
+                "sms",
+                "email",
+                "whatsapp",
+                "when a",
+                "when an",
+                "after",
+                "reminder before"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalogue",
+      "label": "Product catalogue",
+      "terms": [
+        "product",
+        "product catalogue",
+        "product catalog",
+        "catalogue",
+        "catalog",
+        "product page",
+        "product listing",
+        "collection"
+      ],
+      "details": [
+        {
+          "id": "catalogue_content",
+          "label": "Products and who adds them",
+          "rank": "who",
+          "why": "Products confirmed; how many, and who adds photos, prices and descriptions, is not.",
+          "ask": "Roughly how many products are there, and who will add their photos, prices and descriptions?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "{num} product",
+                "{num} item",
+                "around {num}"
+              ]
+            },
+            {
+              "topics": [
+                "content",
+                "responsibility"
+              ],
+              "terms": [
+                "$feature",
+                "photo",
+                "price",
+                "description"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "packs": {
+    "website": {
+      "label": "Website",
+      "items": [
+        {
+          "id": "site_updates",
+          "label": "Updates after launch",
+          "rank": "who",
+          "why": "Decides whether the site needs an editing panel (CMS) and ongoing support.",
+          "ask": "After launch, who will update the {thing}: you or us? Do you want to edit text and photos yourselves?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "update",
+                "edit",
+                "cms",
+                "wordpress",
+                "maintain",
+                "maintenance",
+                "admin panel",
+                "change content",
+                "self manage",
+                "manage it ourselves",
+                "support"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "brand_assets",
+          "label": "Logo and brand colours",
+          "rank": "style",
+          "why": "Existing branding shapes the design; a new logo is extra work.",
+          "ask": "Do you have a logo and brand colours we should use?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "logo",
+                "brand",
+                "branding",
+                "colour",
+                "color",
+                "theme colour",
+                "font",
+                "brand guideline",
+                "brand kit"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ecommerce": {
+      "label": "E-commerce",
+      "items": [
+        {
+          "ref": "payment_provider"
+        },
+        {
+          "ref": "delivery"
+        },
+        {
+          "ref": "catalogue_content"
+        },
+        {
+          "ref": "order_handling"
+        },
+        {
+          "id": "store_policies",
+          "label": "Returns, refunds and cancellations",
+          "rank": "constraints",
+          "why": "Online payment providers usually require published refund and cancellation pages before they approve a store.",
+          "ask": "What is your policy for returns, refunds and cancellations?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "return",
+                "refund",
+                "cancellation",
+                "cancel",
+                "exchange",
+                "no returns",
+                "policy"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "mobile_app": {
+      "label": "Mobile app",
+      "items": [
+        {
+          "id": "app_platforms",
+          "label": "Android, iPhone or both",
+          "rank": "what",
+          "why": "Each platform adds build and testing work.",
+          "ask": "Should the app run on Android, iPhone, or both?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "android",
+                "ios",
+                "iphone",
+                "ipad",
+                "play store",
+                "app store",
+                "both platform",
+                "cross platform",
+                "flutter",
+                "react native",
+                "apple"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "store_accounts",
+          "label": "App store accounts",
+          "rank": "who",
+          "why": "Publishing needs developer accounts in someone's name, with a yearly fee for Apple.",
+          "ask": "Will the app be published under your own Google Play and Apple developer accounts, or ours?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "developer account",
+                "play console",
+                "apple developer",
+                "google play account",
+                "app store account",
+                "publish under",
+                "published under",
+                "our account",
+                "your account",
+                "play store account",
+                "own account",
+                "publish it under",
+                "play console account"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "app_backend",
+          "label": "Backend and accounts",
+          "rank": "what",
+          "why": "User accounts, an admin panel or synced data need a server, which changes cost and timeline.",
+          "ask": "Does the app need user accounts, an admin panel, or data that syncs between phones?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "backend",
+                "back end",
+                "server",
+                "api",
+                "firebase",
+                "database",
+                "admin panel",
+                "sync",
+                "login",
+                "offline only",
+                "no login",
+                "user account",
+                "customer account",
+                "sign in",
+                "sign up"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "typeSignals": {
+    "mobile_app": [
+      "mobile app",
+      "app",
+      "android app",
+      "ios app",
+      "iphone app",
+      "android",
+      "ios",
+      "play store",
+      "app store",
+      "apk",
+      "flutter",
+      "react native",
+      "mobile application"
+    ],
+    "ecommerce": [
+      "online store",
+      "online shop",
+      "e commerce",
+      "ecommerce",
+      "shopping cart",
+      "cart",
+      "checkout",
+      "sell online",
+      "sell our products",
+      "sell products",
+      "shopify",
+      "woocommerce",
+      "online ordering",
+      "order online",
+      "buy online",
+      "online sales",
+      "order {any} online",
+      "sell {any} online",
+      "buy {any} online"
+    ],
+    "website": [
+      "website",
+      "web site",
+      "site",
+      "landing page",
+      "web page",
+      "webpage",
+      "homepage",
+      "home page",
+      "web app",
+      "web application",
+      "web portal",
+      "portal",
+      "wordpress"
+    ]
+  }
+}

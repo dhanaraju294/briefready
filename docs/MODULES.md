@@ -10,7 +10,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 1 | Foundation, request intake and text engine | F1 input rules · Step 1 normalisation and span map · Source record · data contract (5.5) · **evidence units and citations** (redesign) | ✅ reworked |
 | 2 | Rule scanner and vague-term lexicon | F5 (rule half, plus model-flag merge) · ISO/IEC/IEEE 29148 categories · ConText trigger lexicon (hedge, deferral, condition, negation, pseudo, terminate) | ✅ |
 | 3 | Verifier and interpretation guard | Rules 1, 2 · F4 · I1 guard (ConText scope engine) · support check (added detail) · "Could not verify" list · slot contradictions | ✅ |
-| 4 | Core-topic coverage and context packs | Rules 3, 4 · F6 · project type · I2 packs (first version) | ⬜ |
+| 4 | Core-topic coverage and context packs | Rules 3, 4 · F6 · project type · I2 packs (first version) | ✅ |
 | 5 | Rule-based extractor (local-only review) | F12 · F3 without AI · "No project request found" | ⬜ |
 | 6 | Masking | Privacy: emails, phones, token URLs, password-like strings → placeholders, restored on screen | ⬜ |
 | 7 | AI service through OpenRouter | `/api/review` · F3 · F5 (model half) · Zod + 1 retry · rate limit · timeout · no logging · fallback | ⬜ |
@@ -26,8 +26,8 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 ### Seven rules (4.1)
 - [x] R1 No quote, no Confirmed: every point cites unit ids, so its quote is always the client's real text; the optional phrase is matched character for character, ignoring spacing and case (M1 units, citations and locate ✅; M3 verifier ✅)
 - [x] R2 A quote is necessary, not sufficient: hedge, negation and condition around the quote block Confirmed (M2 cues ✅, M3 guard ✅)
-- [ ] R3 Missing is computed, never generated: fixed core topics (M4)
-- [ ] R4 A confirmed feature does not confirm its details (M4)
+- [x] R3 Missing is computed, never generated: fixed core topics (M4 ✅)
+- [x] R4 A confirmed feature does not confirm its details (M4 ✅: 18 features, 20 key details)
 - [ ] R5 Suggestions never enter the brief: template from Confirmed only (M9)
 - [ ] R6 The user edits, the client decides: ✎ Added by you / ✎ Edited by you (M9)
 - [ ] R7 At most six questions, ranked by rework, merged, answerable in one message (M8)
@@ -35,10 +35,10 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 ### Labels (4.2)
 - [x] ✓ Confirmed: quote found, no hedge/negation/condition, adds no detail (M3 ✅)
 - [ ] ? Unclear: quote found, reason shown, linked to a question (M3 reason ✅, M8 question link)
-- [ ] ○ Missing: no verified item for the topic, shows To be confirmed (M4)
+- [ ] ○ Missing: no verified item for the topic, shows To be confirmed (M4 computes items and fields ✅; M9 shows the field)
 - [x] ⊘ Out of scope: confirmed exclusion with quote (M3 ✅)
 - [ ] ✎ Added by you: kept in brief and copied text (M9, M10)
-- [ ] Core topics: deliverables · pages and features · content and who supplies it · deadline and dates · other responsibilities · constraints (budget, platform, hosting) · definition of done (M4)
+- [x] Core topics: deliverables · pages and features · content and who supplies it · deadline and dates · other responsibilities · constraints (budget, platform, hosting) · definition of done (M4 ✅)
 
 ### Workflow and input (4.3)
 - [x] One request, up to 8,000 characters, clear errors (M1 ✅; UI counter in M11)
@@ -55,7 +55,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [x] Step 2 conditions (if, unless, depending on) → Unclear (M2 lexicon ✅, M3 guard ✅)
 - [x] Step 2 added detail: numbers, dates and names in the item must appear in the quote (M3 ✅)
 - [x] Step 2 contradictions kept only if both quotes verify (M3 ✅)
-- [ ] Step 3 coverage for core topics and confirmed features' key details (M4)
+- [x] Step 3 coverage for core topics and confirmed features' key details (M4 ✅)
 - [ ] Step 4 template outputs; on failure, timeout or invalid JSON (after one retry): "AI review unavailable, showing rule-based review" (M7, M9)
 
 ### Vague terms (F5, 4.2 Unclear, 7.4 metric)
@@ -85,7 +85,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 
 ### Improvements (7.2)
 - [ ] I1 Proof-linked labels: click-to-highlight with Matched indicator, one-line downgrade reasons (M3 reasons and spans ✅, M11 interface)
-- [ ] I2 Context packs: website, e-commerce, mobile app; user can change type; "Not needed"; core topics always checked (M4)
+- [ ] I2 Context packs: website, e-commerce, mobile app; user can change type; "Not needed"; core topics always checked (M4 first version ✅; M11 type switch and dismiss buttons; 80% relevance judged in M13)
 - [ ] I3 Client-reply round: answered fields → ✓ Confirmed · client reply with quote; unanswered untouched; conflicts flagged (M12)
 
 ### Metrics (7.4), checked in M13
