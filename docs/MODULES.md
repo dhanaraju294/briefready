@@ -13,7 +13,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 4 | Core-topic coverage and context packs | Rules 3, 4 · F6 · project type · I2 packs (first version) | ✅ |
 | 5 | Rule-based extractor (local-only review) | F12 · F3 without AI · "No project request found" | ✅ |
 | 6 | Masking | Privacy: emails, phones, token URLs, password-like strings → placeholders, restored on screen | ✅ |
-| 7 | AI service through OpenRouter | `/api/review` · F3 · F5 (model half) · Zod + 1 retry · rate limit · timeout · no logging · fallback | ⬜ |
+| 7 | AI service through OpenRouter | `/api/review` · F3 · F5 (model half) · Zod + 1 retry · rate limit · timeout · no logging · fallback | ✅ |
 | 8 | Question engine | Rule 7 · F8 · ranking ladder 5.4 · merge · cap 6 · options · ranking notes | ⬜ |
 | 9 | Brief, checklist and provenance | Rules 5, 6 · F7 · F10 · relabel and dismiss with reason | ⬜ |
 | 10 | State, storage and copy | F9 · F11 · Clear all · plain text and Markdown · Clipboard API + fallback | ⬜ |
@@ -43,7 +43,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 ### Workflow and input (4.3)
 - [x] One request, up to 8,000 characters, clear errors (M1 ✅; UI counter in M11)
 - [ ] Built-in samples (M11)
-- [x] Non-project text gets "No project request found" (M5; M7 uses the same result when the model returns not_a_request)
+- [x] Non-project text gets "No project request found" (M5; M7 ✅ uses the same result when the model returns not_a_request and the rules agree)
 - [ ] Relabel with a short reason, dismiss a flag, edit any line; each change tagged (M9)
 - [ ] Plain text for WhatsApp, Markdown for email and docs; questions copy as a ready-to-send message (M10)
 
@@ -56,12 +56,12 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [x] Step 2 added detail: numbers, dates and names in the item must appear in the quote (M3 ✅)
 - [x] Step 2 contradictions kept only if both quotes verify (M3 ✅)
 - [x] Step 3 coverage for core topics and confirmed features' key details (M4 ✅)
-- [ ] Step 4 template outputs; on failure, timeout or invalid JSON (after one retry): "AI review unavailable, showing rule-based review" (M7, M9)
+- [ ] Step 4 template outputs; on failure, timeout or invalid JSON (after one retry): "AI review unavailable, showing rule-based review" (fallback M7 ✅; templates M9)
 
 ### Vague terms (F5, 4.2 Unclear, 7.4 metric)
 - [x] Rule lexicon in versioned JSON, seven ISO/IEC/IEEE 29148 categories, each flag with a reason and what to ask for (M2 ✅)
 - [x] Coordinated terms shown as one flag ("clean and modern") (M2 ✅)
-- [x] Model flags accepted only when found inside the cited unit; rule flag wins an overlap (M2 ✅, called from M7)
+- [x] Model flags accepted only when found inside the cited unit; rule flag wins an overlap (M2 ✅, called from M7 ✅)
 - [ ] Dismiss a flag with a reason (M9)
 - [ ] ≥ 90% of annotated vague terms found, rules plus model, on the held-out test set (M13)
 
@@ -74,11 +74,11 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 
 ### Privacy, security, oversight (6)
 - [ ] No accounts, no database; drafts in browser storage with visible Clear all (M10)
-- [ ] Stateless server, bodies not logged (M7)
+- [x] Stateless server, bodies not logged (M7 ✅: no storage, no console output in any path, error bodies carry only a code)
 - [x] Masking with placeholders, restored on screen (M6: `maskText`, `renderMaskedUnits`, `restoreReview`, `maskSummary`; M7 sends only masked units; M11 shows the summary)
 - [x] Local-only switch (M5 engine: `reviewWithRules` with its notice; M11 adds the toggle)
-- [ ] API key only server-side; 8,000-character cap; per-IP rate limit; timeout (M7)
-- [ ] Prompt injection: delimited data, no tools, schema + verifier (M3 verifier ✅, M7)
+- [x] API key only server-side; 8,000-character cap; per-IP rate limit; timeout (M7 ✅: key read only by the server, separation test; per-IP and global token buckets; 14 s deadline)
+- [x] Prompt injection: delimited data, no tools, schema + verifier (M3 verifier ✅, M7 ✅; "not a request" needs the rules to agree)
 - [ ] Model output rendered as text, never HTML; strict CSP (M11, M13)
 - [ ] Nothing sent automatically; brief opens "Draft, not yet confirmed by client"; no confidence numbers (M9, M11)
 - [ ] Not colour alone; WCAG 2.2 AA with axe-core; announcements; text equivalent of highlight; plain polite questions (M11, M8)

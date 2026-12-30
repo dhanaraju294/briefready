@@ -16,5 +16,7 @@ npm run check   # typecheck + unit and property tests
 npm run dev     # local app
 ```
 
+AI review needs an OpenRouter key on the server: copy `.env.example` to `.env` and set `OPENROUTER_API_KEY`. Without a key the app shows the rule-based review. In production the same endpoint runs as the Vercel function `api/review.ts`, with the key set as an environment variable.
+
 ## Disclosures
-Open-source libraries: React, TypeScript, Vite, Tailwind CSS, Zod, Vitest, fast-check. LLM access will go through OpenRouter (Module 7). AI assistance was used while writing code and documents; all choices are reviewed and owned by the team. No real client data is stored in this repository.
+Open-source libraries: React, TypeScript, Vite, Tailwind CSS, Zod, Vitest, fast-check. AI review goes through OpenRouter. Only masked text is sent (contact details, IDs, links and secrets are replaced by placeholders before anything leaves the browser). Requests are routed only to zero-data-retention endpoints (`zdr: true`), and the OpenRouter account is set to "ZDR only". OpenRouter still screens all traffic in flight for child-safety abuse (CSAM) and may keep flagged content. The server stores nothing and logs no request text. Local-only mode sends nothing. AI assistance was used while writing code and documents; all choices are reviewed and owned by the team. No real client data is stored in this repository.

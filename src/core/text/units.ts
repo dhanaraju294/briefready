@@ -109,7 +109,7 @@ const FAKE_LABEL = /\[(?=\s*[SR]\d)/gu;
  * a full-width bracket, so a client message cannot pose as another unit. NFKC folds the
  * full-width bracket back, so phrases copied from the rendered text still match the source.
  */
-export function renderUnits(units: readonly Unit[]): string {
+export function renderUnits(units: ReadonlyArray<Pick<Unit, "id" | "text">>): string {
   return units.map((u) => `[${u.id}] ${u.text.replace(/\s+/gu, " ").replace(FAKE_LABEL, "［")}`).join("\n");
 }
 

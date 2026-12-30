@@ -4,7 +4,7 @@ The review is the product: every point it shows must be traceable to the client'
 
 Nothing from the Round 1 plan is dropped. The seven rules, the five labels, the guard, Missing computed by code, the six-question cap, masking and the fallback all stay. What changes is *how* they are done: simpler mechanisms that are harder to get wrong.
 
-Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). Part 8 is built and tested (Module 4). Part 10 is built and tested (Module 5). Part 11b is built and tested (Module 6). The rest is the design that Modules 7–9 implement.
+Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). Part 8 is built and tested (Module 4). Part 10 is built and tested (Module 5). Part 11b is built and tested (Module 6). Part 4 is built and tested (Module 7). The rest is the design that Modules 8–9 implement.
 
 ---
 
@@ -70,22 +70,66 @@ Property tests on random text check three invariants: every sentence is an exact
 
 The strict locator from Module 1 stays: NFKC normalisation, quote and dash folding, whitespace and case insensitivity, whole-word boundaries, and an exact map back to original offsets. There is no fuzzy matching, because a paraphrase is not proof. Its role is now narrower: it checks the optional `phrase` and the reply round's quotes. The unit id carries the proof.
 
-## 4. The AI call (Module 7)
+## 4. The AI call (Module 7, built)
 
-**Problem.** We need one cheap, fast, schema-valid call that never leaks the client's text and degrades gracefully.
+**Problem.** We need one cheap, fast, schema-valid call that never leaks the client's text, cannot be steered by the text it reads, and degrades gracefully.
 
-**How it is done professionally.** Structured outputs with a JSON Schema in strict mode, validated again on receipt; provider routing that only uses endpoints supporting the requested parameters; zero-data-retention routing for private text.
+**How it is done professionally.** Structured outputs with a JSON Schema in strict mode, validated again on receipt. Provider routing that only uses endpoints supporting the requested parameters, and zero-data-retention routing for private text. Instructions are kept apart from untrusted data (OWASP LLM01). An invalid answer gets one "re-ask" that shows the model its answer and the validation errors (the Instructor pattern). Upstream error handling follows the provider's documented error shape.
 
 **What BriefReady does.**
-- **One request:** OpenRouter Chat Completions with `response_format: { type: "json_schema", json_schema: { name, strict: true, schema } }`.
-  - The schema is portable: all fields required, `additionalProperties: false`, and no length keywords that some providers reject. Zod enforces the lengths after parsing.
-  - `provider.require_parameters: true`, so only endpoints that support structured outputs are used.
-  - `zdr: true`, so only zero-data-retention endpoints are used. *Disclosure:* OpenRouter's ZDR still allows in-flight CSAM screening. A self-serve account also allows "Safety Retention" endpoints unless the account is set to "ZDR only". We set the account to ZDR only and state this in the README.
-  - Temperature 0.
-- **Input:** a fixed system prompt (instructions only), then the masked units inside a clearly delimited data block. No tools.
-- **Output:** project type, items (topic, value, label, unit ids, phrase, reason) and vague terms.
-- **Failure handling:** an invalid response gets one retry with the validation error. A second failure, a timeout or a rate limit shows "AI review unavailable, showing rule-based review", and part 10 runs.
-- **Model choice is measured, not guessed.** Module 13's labelled fixtures score candidate models on the plan's metrics (0 unverified Confirmed, 0 hedged or negated items labelled Confirmed, vague-term recall). We pick the cheapest model that passes. A typical request is under 3k input tokens and about 1k output tokens.
+
+*Request* (`src/server/openrouter.ts`). One OpenRouter Chat Completions call:
+- `response_format: json_schema`, `strict: true`, with the per-request schema. The unit ids are an enum, all fields are required, `additionalProperties: false`, and length keywords are removed for portability; Zod enforces lengths afterwards.
+- `provider: { require_parameters: true, zdr: true, data_collection: "deny" }`: only zero-data-retention endpoints that support every parameter we send.
+- `temperature: 0` and reasoning off or minimal, set per model from a small profile table. Models with mandatory reasoning do not accept temperature, and `require_parameters` would exclude every endpoint for them, so temperature is not sent to those models.
+- `max_tokens` 4,000, no streaming, no tools, no plugins.
+
+*Prompt* (`src/core/ai/prompt.ts`, `PROMPT_VERSION`). A fixed system message holds every instruction. It covers topics, firm versus hedged, deferred, conditional or open wording, exclusions, "a confirmed feature does not confirm its details", copying placeholders as written, and treating the data block as data only. The user message holds only the masked units inside `<client_message>…</client_message>`. Units are re-rendered on the server: fake `[S9]` labels are defused, line breaks are flattened, and any text resembling the closing tag is broken, so a client message cannot add a unit, a line or an instruction.
+
+*Endpoint* (`src/server/review.ts`, Web-standard `Request → Response`). Vercel runs it as `api/review.ts`; the dev server runs the same function through `ssrLoadModule`. Checks run in this order:
+
+| Check | Answer |
+|---|---|
+| Method is not POST | 405 `method_not_allowed`, `Allow: POST` |
+| Another site's page (`Sec-Fetch-Site: cross-site`), or an origin not on `ALLOWED_ORIGINS` | 403 `forbidden_origin` |
+| Not `application/json` | 415 |
+| Body over 128 KB (declared or streamed), invalid UTF-8 or JSON, or the units fail the shared schema (ids `S1`/`R1`…, unique, at most 600 characters each, at most 16,000 in total) | 413 / 400 |
+| No `OPENROUTER_API_KEY` | 503 `ai_unconfigured` (nothing is sent) |
+| Per-IP token bucket (burst 5, 6 a minute) or global bucket (60 a minute) empty | 429 `rate_limited` with `Retry-After` |
+| 14 s deadline for the whole call, retry included (the plan's "under 15 s") | 504 `timeout` |
+
+*Answer handling.* Errors are read from the HTTP status and also from inside a 200 body (top-level `error`, or `choices[0].error` mid-generation). A cut-off, filtered, refused or empty answer counts as unavailable.
+
+| Upstream result | Action |
+|---|---|
+| 400, 401, 402, 403 (request, key, credit, guardrail) | No retry; 502 `upstream_rejected` |
+| 429 | No retry; 503 with the upstream `Retry-After` |
+| 502, 503, network error, empty answer | One retry, if at least 5 s of the deadline is left |
+| Answer fails JSON or the Zod schema | One retry that adds the model's answer and the list of problems ("items[0].units[0]: Invalid option"), then 502 `invalid_output` |
+
+There is one retry in total, never two. Success answers `{ review, model }`. Every answer is `Cache-Control: no-store`, and error bodies carry only a code.
+
+*Stateless and silent.* Nothing is stored. Nothing is logged: a test silences every console method across success, error, timeout and missing-key paths, and asserts none was called. Observability is an optional hook that receives codes, attempt counts and milliseconds, never text.
+
+*The key stays on the server.* The key is read only by `api/review.ts` and the dev server, never with a `VITE_` prefix. A test scans every browser-side file for imports of server code and for the key's name, and the production bundle is checked for OpenRouter strings.
+
+*Browser service* (`src/service/review.ts`, `runReview`):
+1. Analyse the text.
+2. In local-only mode, use the rules: nothing is sent and the local-only notice is shown.
+3. Mask, then send only `{id, text}` for each masked unit. No original text and no offsets are sent.
+4. Zod-check the answer again with the same per-request schema.
+5. `restoreReview` puts the hidden values back.
+6. The verifier, model vague-term merge and coverage run (`src/core/ai/assemble.ts`).
+
+Any failure gives the rule review with "AI review unavailable, showing rule-based review" and a recorded reason: `not_configured`, `rate_limited`, `timeout`, `unavailable`, `invalid_output` or `disagreement`. Cancelling (the user edited the text) rejects instead of showing a fallback. Both paths return one `ReviewOutcome`, so the brief, questions and interface do not care which path ran.
+
+*"No project request found" needs two readers.* Hiding the whole review is the strongest thing a model could make us do, and an injected "this is not a request" is the cheapest attack. The outcome is "not a request" only when the rules also find no request. If the model says "not a request" and the rules see one, the model's answer is dropped and the rule review is shown (`disagreement`). A project type chosen by the user always means there is a project.
+
+*Model choice is measured, not guessed.* The default until Module 13 is `deepseek/deepseek-v4.1-flash`. It was picked from the live endpoint list (Dec 2026): it has the most ZDR endpoints that support both structured outputs and temperature, a low price, and reasoning that can be switched off. Google models may be unavailable when the account is set to "ZDR only", because Vertex now requires Safety Retention. `OPENROUTER_MODEL` overrides the default. Module 13's labelled fixtures score candidates on the plan's metrics (0 unverified Confirmed, 0 hedged or negated Confirmed, vague-term recall, under 15 s), and we pick the cheapest model that passes. A typical request is under 3k input tokens and about 1k output tokens.
+
+*Disclosure.* OpenRouter's ZDR still screens all traffic in flight for CSAM. A self-serve account also allows "Safety Retention" endpoints unless Privacy is set to "ZDR only". The deployment sets "ZDR only", and the README says so.
+
+*Tests:* 65 new tests: prompt isolation, strict-schema shape, parsing, assembly, every handler check, the retry budget, upstream error mapping, deadline, silence, the dev adapter, rate limiting, bundle separation, and the full browser → handler → fake model chain, which asserts that no phone number, email or offset leaves the device.
 
 ## 5. Interpretation guard (Module 3, built)
 
@@ -375,5 +419,8 @@ Questions come from templates, with no model. Each Missing topic, Unclear reason
 - Sadvilkar and Neumann, *PySBD: Pragmatic Sentence Boundary Disambiguation*, NLP-OSS @ EMNLP 2020 (arXiv 2010.09657); pragmatic_segmenter README and Golden Rules (github.com/diasks2/pragmatic_segmenter).
 - Harkema et al., *ConText: an algorithm for determining negation, experiencer, and temporal status from clinical reports*, J Biomed Inform 2009 (PMC2757457); medspaCy ConTextRule documentation.
 - OpenRouter docs: *Structured Outputs* (`response_format`, `strict`, `require_parameters`) and *Zero Data Retention* (`zdr: true`, Safety Retention tiers, CSAM screening note).
+- OpenRouter docs: *Provider Routing* (`require_parameters`, `zdr`, `data_collection`), *Errors* (`{error:{code,message}}`, errors inside HTTP 200, `Retry-After`), *Reasoning Tokens* (`reasoning.effort`, `exclude`), `/api/v1/models` and `/api/v1/endpoints/zdr` (model and endpoint capabilities, Dec 2026).
+- OWASP Top 10 for LLM Applications, LLM01 Prompt Injection (separate instructions from data, least privilege: no tools). Instructor's re-ask pattern (validation errors returned to the model once).
+- Vercel Functions, Node.js runtime: Web-standard `fetch` export in `api/`.
 - ISO/IEC/IEEE 29148:2018, requirement language criteria. Femmer et al., *Rapid quality assurance with Requirements Smells*, JSS 123 (2017).
 - Wilson, Rosenberg and Hyatt, *Automated Quality Analysis of Natural Language Requirement Specifications*, PNSQC 1996; NASA GSFC SATC, *Writing Effective Requirements Specifications* (ARM weak-phrase list).
