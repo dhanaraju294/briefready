@@ -58,4 +58,11 @@ export interface Evidence {
   readonly sourceId: string;
   readonly quote: string;
   readonly spans: readonly Span[];
+  /** The numbered units the spans sit in ("S3"). */
+  readonly unitIds: readonly string[];
+  /** "phrase": the exact cited words; "unit": whole sentences (the phrase was missing or did not match). */
+  readonly precision: "phrase" | "unit";
 }
+
+/** Who proposed a point before verification: the AI review or the rule-based reviewer. */
+export type ProposedBy = "ai" | "rules";

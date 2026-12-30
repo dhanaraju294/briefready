@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.2",
   "basis": "ConText (Harkema et al., J Biomed Inform 2009) as implemented by medspaCy: each trigger has a category and a direction; scope runs to the end of the sentence or the first terminating term; pseudo-triggers block false matches; the longest match wins. Categories adapted from clinical text to client requests. Team-written.",
   "categories": {
     "HEDGE": {
@@ -59,7 +59,10 @@
         "not decided yet",
         "undecided",
         "not final",
-        "or not"
+        "or not",
+        "would be nice to have",
+        "would be good to have",
+        "would be great to have"
       ]
     },
     {
@@ -335,7 +338,20 @@
         "may ,",
         "and so on",
         "and so forth",
-        "so that"
+        "so that",
+        "don't forget",
+        "do not forget",
+        "dont forget",
+        "never forget",
+        "not forget",
+        "not to forget",
+        "don't miss",
+        "do not miss",
+        "without doubt",
+        "without a doubt",
+        "no wonder",
+        "cant wait",
+        "not to worry"
       ]
     },
     {

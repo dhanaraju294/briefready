@@ -12,3 +12,6 @@ export * from "./lexicon";
 export * from "./scan/tokens";
 export * from "./scan/matcher";
 export * from "./scan/scan";
+export * from "./verify/guard";
+export * from "./verify/support";
+export * from "./verify/verify";

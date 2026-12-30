@@ -9,7 +9,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 |---|---|---|---|
 | 1 | Foundation, request intake and text engine | F1 input rules · Step 1 normalisation and span map · Source record · data contract (5.5) · **evidence units and citations** (redesign) | ✅ reworked |
 | 2 | Rule scanner and vague-term lexicon | F5 (rule half, plus model-flag merge) · ISO/IEC/IEEE 29148 categories · ConText trigger lexicon (hedge, deferral, condition, negation, pseudo, terminate) | ✅ |
-| 3 | Verifier and interpretation guard | Rules 1, 2 · F4 · I1 guard (ConText scope engine) · support check (added detail) · "Could not verify" list · slot contradictions | ⬜ |
+| 3 | Verifier and interpretation guard | Rules 1, 2 · F4 · I1 guard (ConText scope engine) · support check (added detail) · "Could not verify" list · slot contradictions | ✅ |
 | 4 | Core-topic coverage and context packs | Rules 3, 4 · F6 · project type · I2 packs (first version) | ⬜ |
 | 5 | Rule-based extractor (local-only review) | F12 · F3 without AI · "No project request found" | ⬜ |
 | 6 | Masking | Privacy: emails, phones, token URLs, password-like strings → placeholders, restored on screen | ⬜ |
@@ -24,8 +24,8 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 ## Full checklist from the plan
 
 ### Seven rules (4.1)
-- [ ] R1 No quote, no Confirmed: every point cites unit ids, so its quote is always the client's real text; the optional phrase is matched character for character, ignoring spacing and case (M1 units, citations and locate ✅; M3 applies it)
-- [ ] R2 A quote is necessary, not sufficient: hedge, negation and condition around the quote block Confirmed (M2 cues, M3 guard)
+- [x] R1 No quote, no Confirmed: every point cites unit ids, so its quote is always the client's real text; the optional phrase is matched character for character, ignoring spacing and case (M1 units, citations and locate ✅; M3 verifier ✅)
+- [x] R2 A quote is necessary, not sufficient: hedge, negation and condition around the quote block Confirmed (M2 cues ✅, M3 guard ✅)
 - [ ] R3 Missing is computed, never generated: fixed core topics (M4)
 - [ ] R4 A confirmed feature does not confirm its details (M4)
 - [ ] R5 Suggestions never enter the brief: template from Confirmed only (M9)
@@ -33,10 +33,10 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [ ] R7 At most six questions, ranked by rework, merged, answerable in one message (M8)
 
 ### Labels (4.2)
-- [ ] ✓ Confirmed: quote found, no hedge/negation/condition, adds no detail (M3)
-- [ ] ? Unclear: quote found, reason shown, linked to a question (M3, M8)
+- [x] ✓ Confirmed: quote found, no hedge/negation/condition, adds no detail (M3 ✅)
+- [ ] ? Unclear: quote found, reason shown, linked to a question (M3 reason ✅, M8 question link)
 - [ ] ○ Missing: no verified item for the topic, shows To be confirmed (M4)
-- [ ] ⊘ Out of scope: confirmed exclusion with quote (M3)
+- [x] ⊘ Out of scope: confirmed exclusion with quote (M3 ✅)
 - [ ] ✎ Added by you: kept in brief and copied text (M9, M10)
 - [ ] Core topics: deliverables · pages and features · content and who supplies it · deadline and dates · other responsibilities · constraints (budget, platform, hosting) · definition of done (M4)
 
@@ -49,12 +49,12 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 
 ### Verifier steps (5.3)
 - [x] Step 1 normalisation: NFKC, curly quotes and dashes made plain, spaces collapsed, lower case, map back to original characters, exact start and end (M1 ✅)
-- [ ] Step 1 not found → no label, "Could not verify" list, out of brief and questions (M3)
-- [ ] Step 2 hedges (maybe, might, possibly, ideally, probably, if possible, later, not sure) → Unclear (M2 lexicon ✅, M3 guard)
-- [ ] Step 2 negations (no, not, don't, without, no need) → Out of scope (M2 lexicon ✅, M3 guard)
-- [ ] Step 2 conditions (if, unless, depending on) → Unclear (M2 lexicon ✅, M3 guard)
-- [ ] Step 2 added detail: numbers, dates and names in the item must appear in the quote (M3)
-- [ ] Step 2 contradictions kept only if both quotes verify (M3)
+- [x] Step 1 not found → no label, "Could not verify" list, out of brief and questions (M3 ✅)
+- [x] Step 2 hedges (maybe, might, possibly, ideally, probably, if possible, later, not sure) → Unclear (M2 lexicon ✅, M3 guard ✅)
+- [x] Step 2 negations (no, not, don't, without, no need) → Out of scope (M2 lexicon ✅, M3 guard ✅)
+- [x] Step 2 conditions (if, unless, depending on) → Unclear (M2 lexicon ✅, M3 guard ✅)
+- [x] Step 2 added detail: numbers, dates and names in the item must appear in the quote (M3 ✅)
+- [x] Step 2 contradictions kept only if both quotes verify (M3 ✅)
 - [ ] Step 3 coverage for core topics and confirmed features' key details (M4)
 - [ ] Step 4 template outputs; on failure, timeout or invalid JSON (after one retry): "AI review unavailable, showing rule-based review" (M7, M9)
 
@@ -70,7 +70,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 
 ### Contract (5.5)
 - [x] Zod `ModelReview` with unit-id citations, per-request id enum and portable strict JSON Schema; model cannot output "missing" (M1 ✅)
-- [ ] Code-added fields: span, check (matched / not_found / guarded), origin (request / client_reply / user) (types ✅ in M1, filled by M3, M9, M12)
+- [ ] Code-added fields: span, check (matched / not_found / guarded), origin (request / client_reply / user) (types ✅ in M1; span, check and origin filled by M3 ✅; user edits M9, replies M12)
 
 ### Privacy, security, oversight (6)
 - [ ] No accounts, no database; drafts in browser storage with visible Clear all (M10)
@@ -78,13 +78,13 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [ ] Masking with placeholders, restored on screen (M6)
 - [ ] Local-only switch (M5, M11)
 - [ ] API key only server-side; 8,000-character cap; per-IP rate limit; timeout (M7)
-- [ ] Prompt injection: delimited data, no tools, schema + verifier (M7, M3)
+- [ ] Prompt injection: delimited data, no tools, schema + verifier (M3 verifier ✅, M7)
 - [ ] Model output rendered as text, never HTML; strict CSP (M11, M13)
 - [ ] Nothing sent automatically; brief opens "Draft, not yet confirmed by client"; no confidence numbers (M9, M11)
 - [ ] Not colour alone; WCAG 2.2 AA with axe-core; announcements; text equivalent of highlight; plain polite questions (M11, M8)
 
 ### Improvements (7.2)
-- [ ] I1 Proof-linked labels: click-to-highlight with Matched indicator, one-line downgrade reasons (M3, M11)
+- [ ] I1 Proof-linked labels: click-to-highlight with Matched indicator, one-line downgrade reasons (M3 reasons and spans ✅, M11 interface)
 - [ ] I2 Context packs: website, e-commerce, mobile app; user can change type; "Not needed"; core topics always checked (M4)
 - [ ] I3 Client-reply round: answered fields → ✓ Confirmed · client reply with quote; unanswered untouched; conflicts flagged (M12)
 

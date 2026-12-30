@@ -4,7 +4,7 @@ The review is the product: every point it shows must be traceable to the client'
 
 Nothing from the Round 1 plan is dropped. The seven rules, the five labels, the guard, Missing computed by code, the six-question cap, masking and the fallback all stay. What changes is *how* they are done: simpler mechanisms that are harder to get wrong.
 
-Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon of part 5 are built and tested (Module 2). The rest is the design that Modules 3–9 implement.
+Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). The rest is the design that Modules 4–9 implement.
 
 ---
 
@@ -87,44 +87,68 @@ The strict locator from Module 1 stays: NFKC normalisation, quote and dash foldi
 - **Failure handling:** an invalid response gets one retry with the validation error. A second failure, a timeout or a rate limit shows "AI review unavailable, showing rule-based review", and part 10 runs.
 - **Model choice is measured, not guessed.** Module 13's labelled fixtures score candidate models on the plan's metrics (0 unverified Confirmed, 0 hedged or negated items labelled Confirmed, vague-term recall). We pick the cheapest model that passes. A typical request is under 3k input tokens and about 1k output tokens.
 
-## 5. Interpretation guard (Module 3)
+## 5. Interpretation guard (Module 3, built)
 
 **Problem.** A real quote is necessary, not sufficient (Rule 2). "Maybe online ordering later" contains "online ordering" but does not confirm it. Naive "is a hedge word in the same clause" checks fail both ways: "No later than 15 Jan" is a firm deadline, not a negation, and "not sure about the blog, but we need a menu" must not hedge the menu.
 
 **How it is done professionally.** NegEx and its successor ConText (clinical NLP; medspaCy is the maintained implementation) solve exactly this for "no evidence of pneumonia":
 - **Triggers** carry a category and a direction (forward, backward or both).
-- **Scope** runs from the trigger to the end of the sentence or to the first termination term ("but", "however", "except", …), not to a fixed word window.
-- **Pseudo-triggers** look like triggers but are not ("no change in", "not only"). The longest match wins ("no history of" beats "history of").
+- **Scope** runs from the trigger to the end of the sentence or to the first termination term ("but", "however", "except", …), not to a fixed word window. medspaCy adds `max_scope` for short triggers.
+- **Pseudo-triggers** look like triggers but are not ("no change in", "not only"). The longest match wins.
 - A second modifier of the same category limits the first one's scope.
 
-**What BriefReady does.** A small ConText engine over the cited unit's words. The target is the resolved phrase span, or the whole unit when there is no precise phrase.
+**What BriefReady does** (`src/core/verify/guard.ts`, `verify.ts`):
+- **Focus words.** The guard judges the point's own words inside the citation ("menu" in "We need a menu page, maybe a blog"), not the whole sentence, so a hedge on one item never spills onto another. With no point words in the citation (a citation of "not now" itself), it judges the cited words.
+- **Scope.**
+  - Forward triggers reach to the sentence end and stop at a terminator, a `;`, a contrast clause or the next trigger of the same category.
+  - Backward triggers stay in their clause. When the trigger stands alone (", not now"), they reach into the clause before, and over short verb-less list fragments ("Gallery, shop — up to you").
+  - Bare negators ("no", "not", "never", "without") reach only their noun phrase and stop at a preposition. So "no broken link on the gallery" says nothing against the gallery.
+  - A sentence that is only a hedge ("A shop? Maybe.") answers the sentence before it.
+- **Decision.**
+  - Hedge, deferral or condition → Unclear.
+  - Negation → Out of scope.
+  - Both → Unclear: "Maybe online ordering later, not now" makes future online ordering Unclear and online ordering *for now* Out of scope, exactly as in Walkthrough B.
+  - An exclusion point needs a negation that reaches it and is not itself hedged in its clause ("Maybe no blog" → Unclear).
+- **Reasons.** Every downgrade has one plain line and the trigger's span: "The client wrote “Maybe” before this, so it is not settled." The interface highlights both.
+- **Labels only go down.** The reviewer's own Unclear is kept, with its reason shown separately. Code never raises a label.
 
-| Category | Effect | Example triggers (lexicon lives in Module 2) |
+| Category | Effect | Example triggers (`context-triggers.json` v1.0.2) |
 |---|---|---|
-| HEDGE | → Unclear | maybe, might, possibly, perhaps, probably, ideally, hopefully, if possible, not sure, would be nice, nice to have, optional, we'll see, TBD |
-| DEFERRAL | → Unclear | later, in future, phase 2, next version, for now (on the excluded side) |
-| CONDITION | → Unclear | if, unless, depending on, provided that, as long as, subject to |
-| NEGATION | → Out of scope | no, not, don't, without, no need, skip, exclude, nothing like |
-| PSEUDO | ignored | no later than, not later than, no problem, no matter, not only, nothing else, if any |
-| TERMINATE | ends scope | but, however, except, although, though, whereas, apart from, aside from; `;` and a list break |
+| HEDGE | → Unclear | maybe, might, possibly, perhaps, probably, ideally, hopefully, if possible, not sure, would be nice to have, optional, we'll see, up to you, TBD |
+| DEFERRAL | → Unclear | later, in future, eventually, phase 2, v2, after launch, down the line |
+| CONDITION | → Unclear | if, unless, depending on, provided that, as long as, subject to, if budget allows |
+| NEGATION | → Out of scope | no, not, don't, without, no need for, skip, leave out, except, not needed, not now |
+| PSEUDO | ignored | no later than, no more than, not only, no problem, don't forget, without doubt, can't wait, if any |
+| TERMINATE | ends scope | but, however, although, though, whereas, apart from, also; `;` and a contrast clause |
 
-- Directions: forward by default; backward for post-triggers ("…, not now", "…, if possible", "…, maybe").
-- Longest match first, so "if possible" (HEDGE) beats "if" (CONDITION), and "no later than" (PSEUDO) beats "no".
-- If a hedge and a negation both cover the target ("maybe no blog"), the result is Unclear: an uncertain exclusion is not settled.
-- Every downgrade records the trigger's span, so the interface can say "Unclear · 'Maybe' makes this uncertain" and highlight both.
+**Measured** (labels are ours):
 
-**Cost.** None: deterministic code, tested trigger by trigger.
+| Set | When written | Cases | Result |
+|---|---|---|---|
+| I1 test set | with the code | 20 hedged or negated features | 20/20 not Confirmed, trigger highlighted |
+| Walkthroughs and scope cases | with the code | 46 | all pass |
+| **Held-out** | after the code and lexicon v1.0.1 were frozen | **30** (21 guarded, 9 plain controls) | **30/30**, 0 guarded points Confirmed, 0 controls downgraded |
+| Stress probes | after the held-out score, aimed at known ConText failure types | 12 | 8/12 at first; all 12 after three general fixes (idiom pseudo-triggers, bare-negator scope, hedge-only sentence) |
+| Property tests | generated | 300+ | a hedge or negation before any feature list never yields Confirmed |
 
-## 6. Support check: "the interpretation adds detail" (Module 3)
+The held-out score was taken before the stress fixes and re-checked after them, with no change. The plan's metric (0 hedged or negated features labelled Confirmed) is re-measured in Module 13 on the independent test set.
+
+**Cost.** None: deterministic code. Under 1 ms per point.
+
+## 6. Support check: "the interpretation adds detail" (Module 3, built)
 
 **Problem.** A model can cite the right sentence and still add a detail ("Deadline 15 January 2027", when the client never gave a year), or cite the wrong sentence.
 
 **How it is done professionally.** Attribution checking (the AIS framework; faithfulness checks in evaluation tools) asks whether the cited text supports the claim, usually with an NLI model. That costs a second model call per review.
 
-**What BriefReady does.** A deterministic, conservative check that needs no second call:
-1. Every **number, amount, date, URL, e-mail and proper name** in the point's value must also appear in the evidence, compared in canonical form. "₹50k" matches "Rs. 50,000"; "15 Jan" matches "15 January". Dates are read day-first (Indian convention), and a missing year stays missing.
-2. At least one **content word** of the value (after stop words, compared by stem) must appear in the evidence. This catches a citation of the wrong unit.
-- A failure lowers the point to Unclear ("The interpretation adds detail: '2027' is not in the client's words"). The point is never silently dropped.
+**What BriefReady does** (`src/core/verify/support.ts`). A deterministic, conservative check that needs no second call:
+1. Every **number, amount, date, month, e-mail, web address and name** in the point must appear in the client's words, compared in canonical form.
+   - "₹50k" = "Rs. 50,000" = 50000; "2 lakhs" = "₹2,00,000"; "three" = 3.
+   - "15/01/2027" = "15 January 2027": day first, the Indian convention. A missing year stays missing.
+   - "may" counts as the month only next to a number.
+   - Numbers and dates are checked against the cited phrase. Names are checked against the cited sentence.
+2. At least one **content word** of the point must appear in the cited words, compared by a light stem. Label words such as "Deadline" or "Pages" do not count. A failure means the wrong sentence was cited, so the point goes to "Could not verify".
+- An added detail lowers the point to Unclear: "The interpretation adds detail the client did not write: “2027”." The point is never silently dropped.
 
 ## 7. Vague terms (Module 2, built)
 
@@ -150,7 +174,7 @@ The strict locator from Module 1 stays: NFKC normalisation, quote and dash foldi
 - **Name check.** "Modern Bakery" and "Clean Cakes Pvt Ltd" are names, not styles.
 - **Flags.** Coordinated hits of one category in one unit become one flag: "clean and modern".
 - **Model half.** `mergeModelVagueTerms()` accepts a model term only if it is found exactly inside the unit it cites and no rule hit covers it. The rule hit wins any overlap, because its category and reason are tested.
-- **Triggers for the guard.** `src/core/lexicon/context-triggers.json` (v1.0.0) holds hedge, deferral, condition and negation triggers, each with a ConText direction, plus pseudo-triggers and terminating terms. `scanCues()` returns each cue with its exact span, direction, effect and unit. Module 3's guard applies the scope rules.
+- **Triggers for the guard.** `src/core/lexicon/context-triggers.json` (v1.0.0 at Module 2; v1.0.2 after Module 3 added pseudo-triggers and "would be nice to have") holds hedge, deferral, condition and negation triggers, each with a ConText direction, plus pseudo-triggers and terminating terms. `scanCues()` returns each cue with its exact span, direction, effect and unit. Module 3's guard applies the scope rules.
 
 **Measured** (labelled by our team; recall is counted by span overlap):
 
@@ -175,9 +199,14 @@ A full 8,000-character request is scanned in well under 60 ms.
 
 A topic with no Confirmed or Unclear point is Missing. This is the same checklist method professional requirement reviews use: a template, not a judgement call.
 
-## 9. Contradictions (Module 3)
+## 9. Contradictions (Module 3, built)
 
-Contradictions are found by code, on **slots**: two verified points that fill the same slot (deadline, budget, platform, payment provider) with different canonical values. Both quotes must verify (plan 5.3). There is no free-text "spot contradictions" prompt, so no invented conflicts.
+Contradictions are found by code between verified points from different sentences. Both quotes must verify (plan 5.3), so a point in "Could not verify" can never create one. There are three slots:
+- **Wanted and excluded.** One sentence excludes what another asks for ("No blog please." … "add a blog section").
+- **Two dates for the same thing.** For example, two different deadlines. A launch date and a content date are different things, not a conflict.
+- **Two budgets.**
+
+Both points become Unclear, and each names the other's words. There is no free-text "spot contradictions" prompt, so no invented conflicts.
 
 ## 10. Rule-based reviewer: fallback and local-only mode (Module 5)
 
