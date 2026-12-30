@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "basis": "Core topics: the problem statement's own list (deliverables, pages and features, content and who supplies it, deadline and dates, other responsibilities, constraints, definition of done). Feature key details: Rule 4 of the plan. Context packs: plan improvement I2 and strategy 5.6 (website, e-commerce, mobile app), written by our team as discovery prompts, never requirements.",
   "nouns": {
     "website": "site",
@@ -29,7 +29,12 @@
       "label": "Pages and features",
       "rank": "what",
       "why": "Not mentioned. Decides scope and price.",
-      "ask": "Which pages and features should the {thing} have?",
+      "ask": "Which pages do you need, and what should visitors be able to do on the {thing} (for example contact you, book, or buy)?",
+      "askByType": {
+        "ecommerce": "Besides the product pages, which pages do you need, and what should shoppers be able to do (for example track orders, save favourites, or leave reviews)?",
+        "mobile_app": "Which screens do you need, and what should people be able to do in the app (for example book, order, or chat)?",
+        "other": "What exactly should the work include, and what should people be able to do with it?"
+      },
       "field": "Pages and features",
       "satisfiedBy": [
         {
@@ -45,7 +50,7 @@
       "label": "Content and who supplies it",
       "rank": "who",
       "why": "Text, images and logo not mentioned.",
-      "ask": "Who will provide the text, photos and logo?",
+      "ask": "Who will provide the text, photos and logo, and when can we have them?",
       "field": "Content and who supplies it",
       "satisfiedBy": [
         {

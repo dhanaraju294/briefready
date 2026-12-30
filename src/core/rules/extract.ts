@@ -31,8 +31,8 @@
 import { z } from "zod";
 import { LIMITS, makeModelReview, type ModelItem, type ModelReview } from "../contracts";
 import type { Span, Topic } from "../model";
-import { StemMatcher } from "../coverage/knowledge";
-import { detectProjectType } from "../coverage/coverage";
+import { StemMatcher } from "../gaps/knowledge";
+import { detectProjectType } from "../gaps/coverage";
 import extractJson from "../lexicon/extract.json";
 import { tokenize, type Token } from "../scan/tokens";
 import { splitClauses, type Clause } from "../text/segment";

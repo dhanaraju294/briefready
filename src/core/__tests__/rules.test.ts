@@ -53,7 +53,7 @@ describe("Walkthrough B through the rules: the plan's table without AI", () => {
 
   it("every proposal verifies, and coverage gives the plan's four Missing items", async () => {
     expect(v.couldNotVerify).toEqual([]);
-    const { computeCoverage } = await import("../coverage/coverage");
+    const { computeCoverage } = await import("../gaps/coverage");
     const c = computeCoverage({ points: v.points, analysis: a });
     expect(c.missing.filter((m) => m.kind !== "pack").map((m) => m.id).sort()).toEqual(["constraints", "contact_contents", "definition_of_done", "menu_content"]);
     expect(r.review.projectType).toBe("website");

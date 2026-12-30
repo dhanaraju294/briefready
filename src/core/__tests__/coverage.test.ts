@@ -2,8 +2,8 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { PROJECT_TYPES, type ModelItem, type ProjectType } from "../contracts";
 import type { Topic } from "../model";
-import { computeCoverage, detectProjectType, type CoveragePoint, type CoverageReport } from "../coverage/coverage";
-import { COVERAGE_KNOWLEDGE_RAW, compileKnowledge, coverageKnowledge, RANKS, TermSet } from "../coverage/knowledge";
+import { computeCoverage, detectProjectType, type CoveragePoint, type CoverageReport } from "../gaps/coverage";
+import { COVERAGE_KNOWLEDGE_RAW, compileKnowledge, coverageKnowledge, RANKS, TermSet } from "../gaps/knowledge";
 import { analyseSource, verifyItems, type SourceAnalysis } from "../verify/verify";
 import { BAKERY, PS_EXAMPLE } from "./fixtures";
 

@@ -10,7 +10,7 @@
  * us do, so the model alone cannot do it. It needs the rules to agree. If the model says "not a
  * request" but the rules see one, the model's answer is not used: the rule review is shown.
  */
-import { computeCoverage, type CoverageReport } from "../coverage/coverage";
+import { computeCoverage, type CoverageReport } from "../gaps/coverage";
 import type { ModelReview, ProjectType } from "../contracts";
 import { FALLBACK_NOTICE, LOCAL_ONLY_NOTICE, type RuleReview } from "../rules/review";
 import { mergeModelVagueTerms, type ModelFlagMerge, type VagueFlag, type VagueHit } from "../scan/scan";

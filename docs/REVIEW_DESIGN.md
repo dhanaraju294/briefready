@@ -238,7 +238,7 @@ A full 8,000-character request is scanned in well under 60 ms.
 
 **How it is done professionally.** Requirement reviews use templates and checklists (ISO/IEC/IEEE 29148 content items, Volere's template) with conditional relevance. Strategy 5.6 describes the same hierarchy: project type → requirement dimensions → conditional decisions, with "Not applicable" and the knowledge-base version recorded.
 
-**What BriefReady does** (`src/core/coverage/`, `src/core/lexicon/coverage.json` v1.2.0). A pure function over **verified points only**; the "Could not verify" list never fills a topic.
+**What BriefReady does** (`src/core/gaps/`, `src/core/lexicon/coverage.json` v1.3.0). A pure function over **verified points only**; the "Could not verify" list never fills a topic.
 1. **Core topics.** The problem statement's seven, checked for every request whatever its type:
    - deliverables
    - pages and features

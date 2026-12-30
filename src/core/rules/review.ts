@@ -6,7 +6,7 @@
  * against the source (Rules 1–2), and coverage computes what is Missing (Rules 3–4). The brief,
  * checklist and questions are built from this result by the same templates.
  */
-import { computeCoverage, type CoverageReport } from "../coverage/coverage";
+import { computeCoverage, type CoverageReport } from "../gaps/coverage";
 import type { ProjectType } from "../contracts";
 import { verifyItems, type SourceAnalysis, type Verification } from "../verify/verify";
 import { extractWithRules, type RuleExtraction } from "./extract";
