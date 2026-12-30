@@ -1,0 +1,96 @@
+# BriefReady build roadmap
+
+Source of truth: `BriefReady_Round1_Plan_DAK_INNOVATORS.pdf` (Round 1 plan, 26 pages).
+Every item in that plan maps to exactly one module below. We build one module per step, each completely and with tests, before starting the next.
+
+Status: ✅ done · 🔨 in progress · ⬜ not started
+
+| # | Module | Plan items covered | Status |
+|---|---|---|---|
+| 1 | Foundation, request intake and text engine | F1 input rules · Step 1 normalisation and span map · Source record · data contract (5.5) | ✅ |
+| 2 | Rule scanner and vague-term lexicon | F5 (rule half) · ISO/IEC/IEEE 29148 categories · hedge, negation and condition cues | ⬜ |
+| 3 | Verifier and interpretation guard | Rules 1, 2 · F4 · I1 guard · "Could not verify" list · contradictions | ⬜ |
+| 4 | Core-topic coverage and context packs | Rules 3, 4 · F6 · project type · I2 packs (first version) | ⬜ |
+| 5 | Rule-based extractor (local-only review) | F12 · F3 without AI · "No project request found" | ⬜ |
+| 6 | Masking | Privacy: emails, phones, token URLs, password-like strings → placeholders, restored on screen | ⬜ |
+| 7 | AI service through OpenRouter | `/api/review` · F3 · F5 (model half) · Zod + 1 retry · rate limit · timeout · no logging · fallback | ⬜ |
+| 8 | Question engine | Rule 7 · F8 · ranking ladder 5.4 · merge · cap 6 · options · ranking notes | ⬜ |
+| 9 | Brief, checklist and provenance | Rules 5, 6 · F7 · F10 · relabel and dismiss with reason | ⬜ |
+| 10 | State, storage and copy | F9 · F11 · Clear all · plain text and Markdown · Clipboard API + fallback | ⬜ |
+| 11 | Interface | F1 · F2 · I1 highlight · labels and counts · tabs · notices · responsive · WCAG 2.2 AA | ⬜ |
+| 12 | Client-reply round | I3 | ⬜ |
+| 13 | Quality and delivery | ≥ 20 labelled fixtures · 7.4 metrics harness · Playwright e2e · axe-core · strict CSP · Vercel · README disclosures | ⬜ |
+
+## Full checklist from the plan
+
+### Seven rules (4.1)
+- [ ] R1 No quote, no Confirmed: code finds the quote character for character, ignoring spacing and case (M1 locate ✅, M3 applies it)
+- [ ] R2 A quote is necessary, not sufficient: hedge, negation and condition around the quote block Confirmed (M2 cues, M3 guard)
+- [ ] R3 Missing is computed, never generated: fixed core topics (M4)
+- [ ] R4 A confirmed feature does not confirm its details (M4)
+- [ ] R5 Suggestions never enter the brief: template from Confirmed only (M9)
+- [ ] R6 The user edits, the client decides: ✎ Added by you / ✎ Edited by you (M9)
+- [ ] R7 At most six questions, ranked by rework, merged, answerable in one message (M8)
+
+### Labels (4.2)
+- [ ] ✓ Confirmed: quote found, no hedge/negation/condition, adds no detail (M3)
+- [ ] ? Unclear: quote found, reason shown, linked to a question (M3, M8)
+- [ ] ○ Missing: no verified item for the topic, shows To be confirmed (M4)
+- [ ] ⊘ Out of scope: confirmed exclusion with quote (M3)
+- [ ] ✎ Added by you: kept in brief and copied text (M9, M10)
+- [ ] Core topics: deliverables · pages and features · content and who supplies it · deadline and dates · other responsibilities · constraints (budget, platform, hosting) · definition of done (M4)
+
+### Workflow and input (4.3)
+- [x] One request, up to 8,000 characters, clear errors (M1 ✅; UI counter in M11)
+- [ ] Built-in samples (M11)
+- [ ] Non-project text gets "No project request found" (M5, M7)
+- [ ] Relabel with a short reason, dismiss a flag, edit any line; each change tagged (M9)
+- [ ] Plain text for WhatsApp, Markdown for email and docs; questions copy as a ready-to-send message (M10)
+
+### Verifier steps (5.3)
+- [x] Step 1 normalisation: NFKC, curly quotes and dashes made plain, spaces collapsed, lower case, map back to original characters, exact start and end (M1 ✅)
+- [ ] Step 1 not found → no label, "Could not verify" list, out of brief and questions (M3)
+- [ ] Step 2 hedges (maybe, might, possibly, ideally, probably, if possible, later, not sure) → Unclear (M2, M3)
+- [ ] Step 2 negations (no, not, don't, without, no need) → Out of scope (M2, M3)
+- [ ] Step 2 conditions (if, unless, depending on) → Unclear (M2, M3)
+- [ ] Step 2 added detail: numbers, dates and names in the item must appear in the quote (M3)
+- [ ] Step 2 contradictions kept only if both quotes verify (M3)
+- [ ] Step 3 coverage for core topics and confirmed features' key details (M4)
+- [ ] Step 4 template outputs; on failure, timeout or invalid JSON (after one retry): "AI review unavailable, showing rule-based review" (M7, M9)
+
+### Ranking (5.4)
+- [ ] what → when → who → done → constraints → style; ties keep order of appearance; related gaps merge; cap six; options where possible (M8)
+
+### Contract (5.5)
+- [x] Zod `Item` and `ModelReview`; model cannot output "missing" (M1 ✅)
+- [ ] Code-added fields: span, check (matched / not_found / guarded), origin (request / client_reply / user) (types ✅ in M1, filled by M3, M9, M12)
+
+### Privacy, security, oversight (6)
+- [ ] No accounts, no database; drafts in browser storage with visible Clear all (M10)
+- [ ] Stateless server, bodies not logged (M7)
+- [ ] Masking with placeholders, restored on screen (M6)
+- [ ] Local-only switch (M5, M11)
+- [ ] API key only server-side; 8,000-character cap; per-IP rate limit; timeout (M7)
+- [ ] Prompt injection: delimited data, no tools, schema + verifier (M7, M3)
+- [ ] Model output rendered as text, never HTML; strict CSP (M11, M13)
+- [ ] Nothing sent automatically; brief opens "Draft, not yet confirmed by client"; no confidence numbers (M9, M11)
+- [ ] Not colour alone; WCAG 2.2 AA with axe-core; announcements; text equivalent of highlight; plain polite questions (M11, M8)
+
+### Improvements (7.2)
+- [ ] I1 Proof-linked labels: click-to-highlight with Matched indicator, one-line downgrade reasons (M3, M11)
+- [ ] I2 Context packs: website, e-commerce, mobile app; user can change type; "Not needed"; core topics always checked (M4)
+- [ ] I3 Client-reply round: answered fields → ✓ Confirmed · client reply with quote; unanswered untouched; conflicts flagged (M12)
+
+### Metrics (7.4), checked in M13
+- [ ] 0 Confirmed items without a verified quote
+- [ ] 0 hedged or negated features labelled Confirmed
+- [ ] 0 core topics absent but not shown as Missing
+- [ ] ≥ 90% of annotated vague terms found
+- [ ] < 15 s from paste to copyable questions
+
+## Changes since the Round 1 plan
+- **LLM provider:** the plan named the Gemini API as "planned" and said the final model would be chosen after a cost, speed and data-terms check. We now route through **OpenRouter** (Module 7). Its data policy will be verified from primary sources in Module 7, and the README disclosure updated to match.
+- **Runtime:** Node 24 LTS (Vitest 5 and fast-check 5 need Node 22.12 or newer).
+
+## Strategy-document modules kept on the roadmap, not built
+The plan (3.1) cut the earlier 17-module strategy down to what the problem statement asks for. These stay out of scope on purpose: approval workflows, version history, scope-change tracking, feasibility and effort estimates, dependency graphs, risk scoring, multi-message import, document uploads, multilingual input.
