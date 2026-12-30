@@ -8,3 +8,7 @@ export * from "./text/highlight";
 export * from "./text/sentences";
 export * from "./text/units";
 export * from "./evidence/cite";
+export * from "./lexicon";
+export * from "./scan/tokens";
+export * from "./scan/matcher";
+export * from "./scan/scan";

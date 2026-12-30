@@ -8,7 +8,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | # | Module | Plan items covered | Status |
 |---|---|---|---|
 | 1 | Foundation, request intake and text engine | F1 input rules · Step 1 normalisation and span map · Source record · data contract (5.5) · **evidence units and citations** (redesign) | ✅ reworked |
-| 2 | Rule scanner and vague-term lexicon | F5 (rule half) · ISO/IEC/IEEE 29148 categories · ConText trigger lexicon (hedge, deferral, condition, negation, pseudo, terminate) | ⬜ |
+| 2 | Rule scanner and vague-term lexicon | F5 (rule half, plus model-flag merge) · ISO/IEC/IEEE 29148 categories · ConText trigger lexicon (hedge, deferral, condition, negation, pseudo, terminate) | ✅ |
 | 3 | Verifier and interpretation guard | Rules 1, 2 · F4 · I1 guard (ConText scope engine) · support check (added detail) · "Could not verify" list · slot contradictions | ⬜ |
 | 4 | Core-topic coverage and context packs | Rules 3, 4 · F6 · project type · I2 packs (first version) | ⬜ |
 | 5 | Rule-based extractor (local-only review) | F12 · F3 without AI · "No project request found" | ⬜ |
@@ -50,13 +50,20 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 ### Verifier steps (5.3)
 - [x] Step 1 normalisation: NFKC, curly quotes and dashes made plain, spaces collapsed, lower case, map back to original characters, exact start and end (M1 ✅)
 - [ ] Step 1 not found → no label, "Could not verify" list, out of brief and questions (M3)
-- [ ] Step 2 hedges (maybe, might, possibly, ideally, probably, if possible, later, not sure) → Unclear (M2, M3)
-- [ ] Step 2 negations (no, not, don't, without, no need) → Out of scope (M2, M3)
-- [ ] Step 2 conditions (if, unless, depending on) → Unclear (M2, M3)
+- [ ] Step 2 hedges (maybe, might, possibly, ideally, probably, if possible, later, not sure) → Unclear (M2 lexicon ✅, M3 guard)
+- [ ] Step 2 negations (no, not, don't, without, no need) → Out of scope (M2 lexicon ✅, M3 guard)
+- [ ] Step 2 conditions (if, unless, depending on) → Unclear (M2 lexicon ✅, M3 guard)
 - [ ] Step 2 added detail: numbers, dates and names in the item must appear in the quote (M3)
 - [ ] Step 2 contradictions kept only if both quotes verify (M3)
 - [ ] Step 3 coverage for core topics and confirmed features' key details (M4)
 - [ ] Step 4 template outputs; on failure, timeout or invalid JSON (after one retry): "AI review unavailable, showing rule-based review" (M7, M9)
+
+### Vague terms (F5, 4.2 Unclear, 7.4 metric)
+- [x] Rule lexicon in versioned JSON, seven ISO/IEC/IEEE 29148 categories, each flag with a reason and what to ask for (M2 ✅)
+- [x] Coordinated terms shown as one flag ("clean and modern") (M2 ✅)
+- [x] Model flags accepted only when found inside the cited unit; rule flag wins an overlap (M2 ✅, called from M7)
+- [ ] Dismiss a flag with a reason (M9)
+- [ ] ≥ 90% of annotated vague terms found, rules plus model, on the held-out test set (M13)
 
 ### Ranking (5.4)
 - [ ] what → when → who → done → constraints → style; ties keep order of appearance; related gaps merge; cap six; options where possible (M8)

@@ -4,7 +4,7 @@ The review is the product: every point it shows must be traceable to the client'
 
 Nothing from the Round 1 plan is dropped. The seven rules, the five labels, the guard, Missing computed by code, the six-question cap, masking and the fallback all stay. What changes is *how* they are done: simpler mechanisms that are harder to get wrong.
 
-Status: parts 1–3 are built and tested (Module 1, reworked). Parts 4–12 are the design that Modules 2–9 implement.
+Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon of part 5 are built and tested (Module 2). The rest is the design that Modules 3–9 implement.
 
 ---
 
@@ -126,18 +126,43 @@ The strict locator from Module 1 stays: NFKC normalisation, quote and dash foldi
 2. At least one **content word** of the value (after stop words, compared by stem) must appear in the evidence. This catches a citation of the wrong unit.
 - A failure lowers the point to Unclear ("The interpretation adds detail: '2027' is not in the client's words"). The point is never silently dropped.
 
-## 7. Vague terms (Module 2)
+## 7. Vague terms (Module 2, built)
 
 **Problem.** Find "modern", "quickly", "user-friendly", "etc.", "best" with at least 90% recall, and place each in an ISO/IEC/IEEE 29148 category.
 
-**How it is done professionally.** Requirements-smell tools such as Femmer et al.'s Smella use dictionaries per smell category plus part-of-speech patterns for comparatives and superlatives. The published precision is 59% and recall 82%: dictionaries catch most terms but over-flag.
+**How it is done professionally.**
+- **Requirements-quality tools.** NASA's ARM tool (Wilson, Rosenberg and Hyatt, 1996–97) and its successors scan for published weak-phrase lists: adequate, as appropriate, timely, but not limited to, and so on. Femmer et al.'s Smella adds smell dictionaries and comparative and superlative patterns. The trade-off is well known: Femmer reports 59% precision and 82% recall.
+- **Matching.** Production NLP uses a token-trie phrase matcher (spaCy's PhraseMatcher) with longest-match-wins overlap pruning.
 
 **What BriefReady does.**
-- **Code first:** a lexicon per ISO category. Comparatives and superlatives come from "more/most X", "-er/-est" adjectives and "better/best".
-  - Exception lists cut false alarms: "fast food", "best before", brand and product names inside quotes.
-  - Every hit has an exact span. The scan is deterministic and free, and it works without AI.
-- **AI second:** the model's `vagueTerms` are added only if the term is found inside the cited unit, and only if the code scan has not already found it.
-- Recall is measured on the labelled set in Module 13. Lexicon gaps found there become lexicon entries, with tests.
+- **Lexicon.** `src/core/lexicon/vague-terms.json`, versioned (v1.1.0) and validated with Zod when it loads. It covers:
+  - the seven ISO categories, each with a "why" and an "ask"
+  - the ARM weak phrases
+  - client and design-brief vocabulary
+  - exception phrases
+- **Matcher.** `src/core/scan/matcher.ts`, a token trie.
+  - Whole tokens, case-insensitive. A match never crosses punctuation or a line break.
+  - `{num}` and `{any}` slots ("around {num}", "more {any}").
+  - The longest match wins. Exceptions take part in the contest and are then removed, which handles "all the best", "best before", "at the latest" and "no more than".
+- **General rules** instead of word-by-word growth:
+  - **Adverb forms** are derived by English spelling rules: smooth → smoothly, easy → easily. Discourse adverbs such as "simply" and "usually" are excluded.
+  - **Degree words.** Linguistically, vagueness lives in gradable words, and "very" or "too" only fits a gradable word. So "very/too/extremely X" widens a known term or flags an unknown X. A stop list keeps "really need" and "very much" quiet.
+- **Name check.** "Modern Bakery" and "Clean Cakes Pvt Ltd" are names, not styles.
+- **Flags.** Coordinated hits of one category in one unit become one flag: "clean and modern".
+- **Model half.** `mergeModelVagueTerms()` accepts a model term only if it is found exactly inside the unit it cites and no rule hit covers it. The rule hit wins any overlap, because its category and reason are tested.
+- **Triggers for the guard.** `src/core/lexicon/context-triggers.json` (v1.0.0) holds hedge, deferral, condition and negation triggers, each with a ConText direction, plus pseudo-triggers and terminating terms. `scanCues()` returns each cue with its exact span, direction, effect and unit. Module 3's guard applies the scope rules.
+
+**Measured** (labelled by our team; recall is counted by span overlap):
+
+| Set | When written | Terms | Recall | Category right | Precision |
+|---|---|---|---|---|---|
+| Development | used to build the lexicon | 76 | 98.7% | 100% | 100% |
+| Second | after v1.0.0; scored once at **57.8%**, then partly informed v1.1.0 | 45 | 88.9% | 87.5% | 100% |
+| **Unseen** | after v1.1.0 was frozen; never used for tuning | **35** | **65.7%** | **100%** | **100%** |
+
+The unseen row is the honest estimate for rules alone on new text. Its misses ("approachable", "flawlessly", "peak hours", "hard to fake") are context words that no list anticipates. That is why the plan pairs the lexicon with model flags. The plan's ≥ 90% target is measured on rules plus model, on the held-out test set that Module 13 labels independently. Precision is high because the lexicon is deliberately conservative, and every flag can still be dismissed by the user.
+
+A full 8,000-character request is scanned in well under 60 ms.
 
 ## 8. Coverage and Missing (Module 4)
 
@@ -192,3 +217,4 @@ Questions come from templates, with no model. Each Missing topic, Unclear reason
 - Harkema et al., *ConText: an algorithm for determining negation, experiencer, and temporal status from clinical reports*, J Biomed Inform 2009 (PMC2757457); medspaCy ConTextRule documentation.
 - OpenRouter docs: *Structured Outputs* (`response_format`, `strict`, `require_parameters`) and *Zero Data Retention* (`zdr: true`, Safety Retention tiers, CSAM screening note).
 - ISO/IEC/IEEE 29148:2018, requirement language criteria. Femmer et al., *Rapid quality assurance with Requirements Smells*, JSS 123 (2017).
+- Wilson, Rosenberg and Hyatt, *Automated Quality Analysis of Natural Language Requirement Specifications*, PNSQC 1996; NASA GSFC SATC, *Writing Effective Requirements Specifications* (ARM weak-phrase list).
