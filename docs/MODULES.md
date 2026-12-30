@@ -11,7 +11,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 2 | Rule scanner and vague-term lexicon | F5 (rule half, plus model-flag merge) · ISO/IEC/IEEE 29148 categories · ConText trigger lexicon (hedge, deferral, condition, negation, pseudo, terminate) | ✅ |
 | 3 | Verifier and interpretation guard | Rules 1, 2 · F4 · I1 guard (ConText scope engine) · support check (added detail) · "Could not verify" list · slot contradictions | ✅ |
 | 4 | Core-topic coverage and context packs | Rules 3, 4 · F6 · project type · I2 packs (first version) | ✅ |
-| 5 | Rule-based extractor (local-only review) | F12 · F3 without AI · "No project request found" | ⬜ |
+| 5 | Rule-based extractor (local-only review) | F12 · F3 without AI · "No project request found" | ✅ |
 | 6 | Masking | Privacy: emails, phones, token URLs, password-like strings → placeholders, restored on screen | ⬜ |
 | 7 | AI service through OpenRouter | `/api/review` · F3 · F5 (model half) · Zod + 1 retry · rate limit · timeout · no logging · fallback | ⬜ |
 | 8 | Question engine | Rule 7 · F8 · ranking ladder 5.4 · merge · cap 6 · options · ranking notes | ⬜ |
@@ -43,7 +43,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 ### Workflow and input (4.3)
 - [x] One request, up to 8,000 characters, clear errors (M1 ✅; UI counter in M11)
 - [ ] Built-in samples (M11)
-- [ ] Non-project text gets "No project request found" (M5, M7)
+- [x] Non-project text gets "No project request found" (M5; M7 uses the same result when the model returns not_a_request)
 - [ ] Relabel with a short reason, dismiss a flag, edit any line; each change tagged (M9)
 - [ ] Plain text for WhatsApp, Markdown for email and docs; questions copy as a ready-to-send message (M10)
 
@@ -76,7 +76,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [ ] No accounts, no database; drafts in browser storage with visible Clear all (M10)
 - [ ] Stateless server, bodies not logged (M7)
 - [ ] Masking with placeholders, restored on screen (M6)
-- [ ] Local-only switch (M5, M11)
+- [x] Local-only switch (M5 engine: `reviewWithRules` with its notice; M11 adds the toggle)
 - [ ] API key only server-side; 8,000-character cap; per-IP rate limit; timeout (M7)
 - [ ] Prompt injection: delimited data, no tools, schema + verifier (M3 verifier ✅, M7)
 - [ ] Model output rendered as text, never HTML; strict CSP (M11, M13)

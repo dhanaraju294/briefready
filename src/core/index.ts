@@ -17,3 +17,5 @@ export * from "./verify/support";
 export * from "./verify/verify";
 export * from "./coverage/knowledge";
 export * from "./coverage/coverage";
+export * from "./rules/extract";
+export * from "./rules/review";

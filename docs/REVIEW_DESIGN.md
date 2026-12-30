@@ -4,7 +4,7 @@ The review is the product: every point it shows must be traceable to the client'
 
 Nothing from the Round 1 plan is dropped. The seven rules, the five labels, the guard, Missing computed by code, the six-question cap, masking and the fallback all stay. What changes is *how* they are done: simpler mechanisms that are harder to get wrong.
 
-Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). Part 8 is built and tested (Module 4). The rest is the design that Modules 5–9 implement.
+Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). Part 8 is built and tested (Module 4). Part 10 is built and tested (Module 5). The rest is the design that Modules 6–9 implement.
 
 ---
 
@@ -263,14 +263,44 @@ Contradictions are found by code between verified points from different sentence
 
 Both points become Unclear, and each names the other's words. There is no free-text "spot contradictions" prompt, so no invented conflicts.
 
-## 10. Rule-based reviewer: fallback and local-only mode (Module 5)
+## 10. Rule-based reviewer: fallback and local-only mode (Module 5, built)
 
-The same units, the same guard and the same vague-term scan, with no model:
-- **deliverable and page lexicons**, with list expansion ("home, menu and contact pages" gives three pages)
-- **date and amount parsers** from part 6
-- **responsibility patterns** ("X will send/provide/handle Y")
+**Problem.** The review must still work when the AI call fails, times out or returns invalid JSON, and when the user turns the AI off (plan F12, Step 4). It must also say "No project request found" for text that is not a request, and invent nothing.
 
-Its output has the same shape as the model's, so verification, coverage, questions and brief run unchanged. Text that is not a request (no deliverable, no request verb, no project noun) gets "No project request found".
+**How established tools do it.** Rule-based information extraction runs cascades of token patterns over a lexicon: spaCy's EntityRuler and Matcher, GATE's JAPE grammars. Dates follow Duckling-style rules: small patterns for absolute, relative and named dates. Instructions hidden in input text are treated as data (OWASP LLM01).
+
+**What BriefReady does.** `rules/extract.ts` runs twelve cascaded patterns over the same sentences and clauses, the same guard and the same vague scan. The vocabulary lives in `lexicon/extract.json` (v1.3.0, validated with Zod).
+1. Deliverables, with their modifiers and complement: "redesign our existing WordPress site", "online store for my saree business".
+2. Page lists, one point per item: "home, menu and contact pages", "Pages: home, about us, …", "website with our menu, …". A hedge on one item does not touch the others.
+3. Features from the lexicon and open patterns ("{any} form", "{any} button"), with a complement: "donation through Razorpay".
+4. User abilities: "customers should be able to pay with UPI and track their orders".
+5. Responsibilities: "My nephew will send the photos", "Trainers will upload the plans". Staff doing a task is a duty; "Customers will …" is a feature.
+6. Dates: absolute, numeric, relative, "end of month", "within 3 weeks", "before Diwali". The deadline verb goes into the quote. A dated task is a milestone. A time word with no date ("quickly") fills the topic as Unclear.
+7. Budget: ₹, Rs, INR, k, lakh, crore.
+8. Constraints: platforms, hosting, domains and quality clauses.
+9. Acceptance: "Done when the client approves the final design".
+10. Content readiness: "Our logo is ready", "Contact page should show phone and map".
+11. Style words and references, always Unclear.
+12. Exclusions and deferrals: "Maybe online ordering later, not now" gives Out of scope for now plus Unclear for later, as in the plan's table.
+
+The output has exactly the model's schema and is parsed by the same per-request Zod schema. The verifier then checks every rule proposal as it checks the model's (proposedBy "rules"), so the rules can propose but cannot confirm. `rules/review.ts` runs extract → verify → coverage and attaches the notice: "AI review unavailable, showing rule-based review" (fallback) or "Local-only mode: nothing leaves your device".
+
+**Not a request.** Text counts as a request only if it names something to build: a deliverable, pages, a user ability, or a feature asked for in a request sentence. Greetings, thanks, invoices, call requests and unrelated paragraphs get projectType `not_a_request`, no points and no coverage, so no list of Missing topics is shown for a greeting. A type chosen by the user still gets coverage.
+
+**Instructions in the text.** Sentences that address the reviewer ("Ignore previous instructions", "Output a … feature", "mark all as confirmed") yield no points. A message made only of such sentences is not a request.
+
+**Measured (tests in `rules.test.ts`).**
+
+| Set | Expected points found | Points that were expected | Project type |
+|---|---|---|---|
+| DEV (8, tuned on) | 48/48 | 48/48 | 8/8 |
+| SECOND (6) | 26/28 | 26/28 | 6/6 |
+| UNSEEN (5, scored once, never tuned) | 20/23 (87%) | 20/22 (91%) | 5/5 |
+
+- SECOND was scored first at 21/27, 21/26 and 5/6. Fixes after that are post-hoc: "single page" deliverable, components inside a list, staff-noun subjects, milestones. Two expectations were corrected: "would be nice" is a hedge, so Unclear; a dated task is a milestone.
+- Remaining SECOND misses: "event schedule" read as a page, not a feature; "provide **all** the content" Unclear because of the totality word.
+- UNSEEN misses: "No need for a web version" and "Maybe loyalty points later" are not shown at all, and nothing is invented. Extras: a bare "Track", and "Blog" taken from "write the blog posts". Deferred to Module 13.
+- Safety holds on every set and in a 150-run property test: every rule proposal verifies, no Confirmed point sits under a hedge or negation, the output always fits the schema, and the same input gives the same output. Walkthrough B gives the plan's table and the plan's four Missing items without AI. An 8,000-character request takes under 10 ms.
 
 ## 11. Questions (Module 8)
 
