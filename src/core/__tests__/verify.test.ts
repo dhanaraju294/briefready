@@ -388,10 +388,10 @@ describe("I1: no hedged or negated feature is Confirmed, and the right words are
     expect(text.slice(trigger?.start, trigger?.end).length).toBeGreaterThan(0);
   });
 
-  it("property: a hedge in front of any feature list never yields Confirmed", () => {
+  it("property: a hedge in front of any feature list never yields Confirmed", async () => {
     const words = ["gallery", "shop", "blog", "menu", "booking", "chat", "newsletter", "map", "login", "reviews"];
     const hedges = ["Maybe", "Perhaps", "Possibly", "Ideally", "Probably", "No need for", "We don't want", "Hopefully"];
-    fc.assert(
+    await fc.assert(
       fc.property(fc.constantFrom(...hedges), fc.uniqueArray(fc.constantFrom(...words), { minLength: 1, maxLength: 4 }), fc.nat(), (h, list, pick) => {
         const joined = list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list.at(-1)}` : (list[0] as string);
         const text = `${h} ${joined}.`;
@@ -404,9 +404,9 @@ describe("I1: no hedged or negated feature is Confirmed, and the right words are
     );
   });
 
-  it("property: a confirmed statement with no trigger stays Confirmed", () => {
+  it("property: a confirmed statement with no trigger stays Confirmed", async () => {
     const words = ["gallery", "shop", "blog", "menu", "booking page", "contact page"];
-    fc.assert(
+    await fc.assert(
       fc.property(fc.constantFrom(...words), (w) => {
         const a = analyse(`We need a ${w}.`);
         const v = verifyItems(a, [{ topic: "page", value: w, label: "confirmed", units: ["S1"], phrase: w, reason: "" }], "ai");

@@ -4,7 +4,7 @@ The review is the product: every point it shows must be traceable to the client'
 
 Nothing from the Round 1 plan is dropped. The seven rules, the five labels, the guard, Missing computed by code, the six-question cap, masking and the fallback all stay. What changes is *how* they are done: simpler mechanisms that are harder to get wrong.
 
-Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). Part 8 is built and tested (Module 4). Part 10 is built and tested (Module 5). The rest is the design that Modules 6–9 implement.
+Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). Part 8 is built and tested (Module 4). Part 10 is built and tested (Module 5). Part 11b is built and tested (Module 6). The rest is the design that Modules 7–9 implement.
 
 ---
 
@@ -306,10 +306,55 @@ The output has exactly the model's schema and is parsed by the same per-request 
 
 Questions come from templates, with no model. Each Missing topic, Unclear reason and vague term maps to a question template with options from the context pack. The plan's ladder ranks them: what → when → who → done → constraints → style, with ties kept in order of appearance. Related gaps merge, and the list is capped at six. Templates cannot hallucinate, cost nothing, and give the same output for the same input. Suggestions appear only here (Rule 5).
 
-## 12. Brief, masking and reply round (Modules 6, 9, 12)
+## 11b. Masking before the AI call (Module 6, built)
+
+**Problem.** Client messages hold phone numbers, e-mails, private links and sometimes passwords. The plan says these become `[PHONE-1]`-style placeholders before the AI call and are restored on screen afterwards. Masking must not break citations, must not hide what the review needs (prices, dates, plain links), and must never be wrong when restored.
+
+**How established tools do it.**
+- **Microsoft Presidio:** one recogniser per entity, built from a pattern, a validator and context words. Examples: Luhn for cards, Verhoeff for Aadhaar, the PAN pattern, and libphonenumber for phones. Anonymize and deanonymize are separate steps.
+- **Yelp detect-secrets and gitleaks:** known key formats, a keyword detector, and high-entropy strings.
+- **LLM Guard:** Anonymize, then a vault, then Deanonymize on the model output.
+
+**What BriefReady does** (`privacy/detect.ts`, `privacy/mask.ts`, no dependencies):
+
+| Kind | Recogniser |
+|---|---|
+| SECRET | private-key blocks; AWS, GitHub, GitLab, Slack, Google, Stripe, Razorpay, OpenAI/OpenRouter, SendGrid, Telegram, npm and JWT formats; the value after password, pwd, OTP, token or API-key words (the keyword stays visible; "the password is required" is left alone); strings of 24+ characters with entropy of at least 3.8 bits per character |
+| LINK | URLs with credentials, token-like parameters, capability ids (Drive, Docs, Dropbox, Figma, WhatsApp links) or personal data inside; masked whole |
+| EMAIL | WHATWG valid-e-mail shape with a dotted domain |
+| PHONE | +CC (E.164, 8–15 digits); Indian mobiles (10 digits starting 6–9, with +91, 91 or 0); landlines (0 + STD code with a separator); 1800 numbers |
+| CARD · AADHAAR · PAN · GSTIN · UPI · ACCOUNT | IIN prefix + Luhn · 12 digits + Verhoeff (or next to the word "Aadhaar") · holder-type letter · state code + PAN + Z · handle@psp · digits after an account keyword |
+
+**Deliberately not masked:** names, places, plain links, prices, dates, PIN codes and IFSC codes. The review needs them, and they are not secrets.
+
+**Why libphonenumber-js was not used.** By its own README, the default metadata checks only number length, and digit validation costs another 65 KB. An India-first recogniser is stricter and free.
+
+**Masking without breaking evidence.** Units are built on the original text, and only the rendered unit text sent to the model is masked. Citations by unit id therefore need no translation.
+- **Consistent placeholders:** the same value gets the same placeholder in every spelling. "98480 22338", "+91-98480-22338" and "09848022338" are all `[PHONE-1]`, so the model can still tell one number from two.
+- **No collisions:** a placeholder the client already wrote is never issued.
+- **Restoring:** after the Zod check and before the verifier, model strings are restored using the spelling inside the units each item cites. A phrase like "Call [PHONE-1] after 6" becomes the client's exact words and verifies at phrase precision.
+- **Vault:** it lives only in the browser, for one review.
+
+**Measured (`privacy.test.ts`).**
+
+| Set | Values found | Masked values that were right |
+|---|---|---|
+| DEV (9 messages, tuned on) | 20/20 | 20/20 |
+| SECOND (6, scored before any fix) | 11/11 | 11/11 |
+| UNSEEN (6, scored once) | 10/10 | 10/10 |
+
+- **False positives:** zero across every request text in the repository (150+ messages, including the 52 Golden Rules). The five flagged texts really contain an e-mail or phone number and are pinned in the test.
+- **Caveat:** the labelled sets were written by the same team that wrote the recognisers. The stronger evidence is the zero false positives and the stress test.
+- **Stress test:** a 20,000-run property test mixes 19 kinds of values with prices, dates, PIN codes and numbers under four separators. It found three real bugs after the sets were scored, all fixed and kept as regression tests:
+  - a phone run starting inside a password
+  - a money word on the next line blocking a phone
+  - "Rs 5000" after a phone number
+- **Properties checked:** masking is exact and reversible, no planted value survives, and 8,000 characters take well under 50 ms.
+- **Test-suite fix found on the way:** fast-check 5's `fc.assert` returns a promise. Property tests that did not `await` it could only fail through the run's exit code, not as a failed test. All 15 are now awaited.
+
+## 12. Brief and reply round (Modules 9, 12)
 
 - **Brief:** a template filled only from Confirmed points. Everything else reads "To be confirmed". It opens "Draft, not yet confirmed by client". User edits are tagged ✎.
-- **Masking:** e-mails, Indian and international phone numbers, URLs with tokens, and key-like strings are replaced in the *rendered unit text*, as ⟨EMAIL_1⟩ and so on. Units are built on the original, so a citation by id needs no unmasking. The phrase check runs against the masked unit text and maps back through the masking offsets.
 - **Reply round:** the client's reply becomes a new source with `R` units. It goes through the same citation, guard and support path. "Razorpay" confirms the provider slot only. A conflicting value is flagged through the slot comparison in part 9.
 
 ---

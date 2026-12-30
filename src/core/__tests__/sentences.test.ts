@@ -38,8 +38,8 @@ describe("invariants on random text", () => {
   ];
   const arbText = fc.array(fc.constantFrom(...pieces), { maxLength: 60 }).map((a) => a.join(" "));
 
-  it("every sentence is an exact, trimmed, non-empty slice of the original", () => {
-    fc.assert(
+  it("every sentence is an exact, trimmed, non-empty slice of the original", async () => {
+    await fc.assert(
       fc.property(arbText, (t) => {
         for (const s of splitSentences(t)) {
           expect(t.slice(s.start, s.end)).toBe(s.text);
@@ -51,8 +51,8 @@ describe("invariants on random text", () => {
     );
   });
 
-  it("sentences are ordered, never overlap, and cover every visible character exactly once", () => {
-    fc.assert(
+  it("sentences are ordered, never overlap, and cover every visible character exactly once", async () => {
+    await fc.assert(
       fc.property(arbText, (t) => {
         const ss = splitSentences(t);
         let last = 0;
@@ -71,8 +71,8 @@ describe("invariants on random text", () => {
     );
   });
 
-  it("never splits a surrogate pair", () => {
-    fc.assert(
+  it("never splits a surrogate pair", async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: "grapheme", maxLength: 80 }), (t) => {
         for (const s of splitSentences(t)) {
           const a = t.charCodeAt(s.start);

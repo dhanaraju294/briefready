@@ -354,7 +354,7 @@ describe("ordering and invariants", () => {
     expect(run()).toEqual(run());
   });
 
-  it("property: core topics are always checked, nothing covered is Missing, ids are unique", () => {
+  it("property: core topics are always checked, nothing covered is Missing, ids are unique", async () => {
     const topics: Topic[] = ["deliverable", "page", "feature", "content", "date", "responsibility", "constraint", "acceptance", "style", "exclusion"];
     const values = ["Website", "Menu page", "Online ordering", "Photos by client", "15 January", "Budget 50k", "Hosting by us", "Contact form", "Gallery", "Login"];
     const point = fc.record({
@@ -362,7 +362,7 @@ describe("ordering and invariants", () => {
       value: fc.constantFrom(...values),
       label: fc.constantFrom("confirmed" as const, "unclear" as const, "out_of_scope" as const),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(point, { maxLength: 8 }), fc.constantFrom(...PROJECT_TYPES), fc.subarray(["payment_provider", "brand_assets", "content"]), (ps, type, dismissed) => {
         const points = ps.map((p, i) => ({ ...p, id: `q${i}` }));
         const c = computeCoverage({ points, userType: type, dismissed });

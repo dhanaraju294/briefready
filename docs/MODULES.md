@@ -12,7 +12,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 3 | Verifier and interpretation guard | Rules 1, 2 · F4 · I1 guard (ConText scope engine) · support check (added detail) · "Could not verify" list · slot contradictions | ✅ |
 | 4 | Core-topic coverage and context packs | Rules 3, 4 · F6 · project type · I2 packs (first version) | ✅ |
 | 5 | Rule-based extractor (local-only review) | F12 · F3 without AI · "No project request found" | ✅ |
-| 6 | Masking | Privacy: emails, phones, token URLs, password-like strings → placeholders, restored on screen | ⬜ |
+| 6 | Masking | Privacy: emails, phones, token URLs, password-like strings → placeholders, restored on screen | ✅ |
 | 7 | AI service through OpenRouter | `/api/review` · F3 · F5 (model half) · Zod + 1 retry · rate limit · timeout · no logging · fallback | ⬜ |
 | 8 | Question engine | Rule 7 · F8 · ranking ladder 5.4 · merge · cap 6 · options · ranking notes | ⬜ |
 | 9 | Brief, checklist and provenance | Rules 5, 6 · F7 · F10 · relabel and dismiss with reason | ⬜ |
@@ -75,7 +75,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 ### Privacy, security, oversight (6)
 - [ ] No accounts, no database; drafts in browser storage with visible Clear all (M10)
 - [ ] Stateless server, bodies not logged (M7)
-- [ ] Masking with placeholders, restored on screen (M6)
+- [x] Masking with placeholders, restored on screen (M6: `maskText`, `renderMaskedUnits`, `restoreReview`, `maskSummary`; M7 sends only masked units; M11 shows the summary)
 - [x] Local-only switch (M5 engine: `reviewWithRules` with its notice; M11 adds the toggle)
 - [ ] API key only server-side; 8,000-character cap; per-IP rate limit; timeout (M7)
 - [ ] Prompt injection: delimited data, no tools, schema + verifier (M3 verifier ✅, M7)

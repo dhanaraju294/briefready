@@ -103,12 +103,12 @@ describe("normalizeText: the map back to the original", () => {
     expect(() => toOriginalSpan(n, 0, 4)).toThrow(RangeError);
   });
 
-  it("property: maps are monotonic and every mapped slice normalises to what it produced", () => {
+  it("property: maps are monotonic and every mapped slice normalises to what it produced", async () => {
     const alphabet = fc.constantFrom(
       "a", "B", "z", " ", "  ", "\n", "\t", "\u00A0", ",", ".", "(", ")", "\u2019", "\u201C", "\u2014",
       "\u200B", "e\u0301", "\uFB01", "🚀", "İ", "\uFF41", "-", "'", "1", "\r\n", "\u2026",
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(alphabet, { maxLength: 60 }), (parts) => {
         const original = parts.join("");
         const n = normalizeText(original);

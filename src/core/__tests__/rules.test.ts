@@ -137,14 +137,14 @@ describe("safety", () => {
     }
   });
 
-  it("output always fits the model's schema, within the limits, deterministically (property)", () => {
+  it("output always fits the model's schema, within the limits, deterministically (property)", async () => {
     const parts = [
       "We need a website for our salon.", "Home, services and contact pages.", "Maybe a blog later.", "No app needed.",
       "Customers should be able to book online.", "My sister will send the photos.", "Finish by 10 March.",
       "Budget is ₹30,000.", "Make it modern and premium.", "Hi!", "Thanks.", "Not sure about payments.",
       "We already have a domain on Hostinger.", "Done when all pages work on mobile.", "Our logo is ready.",
     ];
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(fc.constantFrom(...parts), { minLength: 1, maxLength: 10 }), (picked) => {
         const text = picked.join(" ");
         const a = analyse(text);

@@ -19,3 +19,5 @@ export * from "./coverage/knowledge";
 export * from "./coverage/coverage";
 export * from "./rules/extract";
 export * from "./rules/review";
+export * from "./privacy/detect";
+export * from "./privacy/mask";

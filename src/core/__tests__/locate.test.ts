@@ -149,8 +149,8 @@ describe("properties (thousands of random requests)", () => {
   );
   const sep = fc.constantFrom(" ", "  ", "\n", "\t", "\u00A0", " \u200B", "\r\n");
 
-  it("any run of whole words from the request is found, with any case and spacing, and maps back exactly", () => {
-    fc.assert(
+  it("any run of whole words from the request is found, with any case and spacing, and maps back exactly", async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.tuple(word, sep), { minLength: 1, maxLength: 25 }),
         fc.nat(),
@@ -179,8 +179,8 @@ describe("properties (thousands of random requests)", () => {
     );
   });
 
-  it("a word that is not in the request is never found", () => {
-    fc.assert(
+  it("a word that is not in the request is never found", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.tuple(word, sep), { minLength: 1, maxLength: 25 }), (pairs) => {
         const original = pairs.map(([w, s]) => w + s).join("");
         const m = locateQuote(normalizeText(original), "dashboard");

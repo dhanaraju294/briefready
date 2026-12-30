@@ -66,9 +66,9 @@ describe("evidence units", () => {
     expect(out).toContain("［S9]");
   });
 
-  it("every unit is an exact slice, in order, on random text", () => {
+  it("every unit is an exact slice, in order, on random text", async () => {
     const words = fc.constantFrom("we", "need", "a", "site", "Dr.", "pages,", "home;", "menu", "5.", "No", "U.S.", "!", "?", "\n", "—");
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(words, { maxLength: 200 }), fc.integer({ min: 20, max: 300 }), (ws, max) => {
         const t = ws.join(" ");
         let last = 0;

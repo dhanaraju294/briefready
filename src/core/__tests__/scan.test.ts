@@ -58,10 +58,10 @@ describe("phrase matcher", () => {
     expect(m.match(tokenize("Easy  to   use"))).toHaveLength(1);
   });
 
-  it("returns non-overlapping matches in order, on random input", () => {
+  it("returns non-overlapping matches in order, on random input", async () => {
     const m = new PhraseMatcher<number>();
     ["a", "a b", "b c", "a b c d", "c", "{num} b"].forEach((p, i) => m.add(p, i));
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(fc.constantFrom("a", "b", "c", "d", "5", ",", "\n"), { maxLength: 40 }), (ws) => {
         const ms = m.match(tokenize(ws.join(" ")));
         for (let k = 1; k < ms.length; k++) expect(ms[k]!.first).toBeGreaterThanOrEqual(ms[k - 1]!.last);
@@ -393,8 +393,8 @@ describe("model flags (F5, model half)", () => {
 });
 
 describe("robustness", () => {
-  it("never throws and keeps exact spans on random text", () => {
-    fc.assert(
+  it("never throws and keeps exact spans on random text", async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: "grapheme", maxLength: 200 }), (t) => {
         const r = scanSource(t);
         for (const h of [...r.vague, ...r.cues]) expect(t.slice(h.start, h.end)).toBe(h.text);
