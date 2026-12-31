@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "basis": "Plan Rule 7, F8 and 5.4 (ranking ladder, merge, cap six, options); walkthrough A and B question lists (Figures 4-5). Templates only: a question contains template words and the client's own verified words, never model text.",
   "maxQuestions": 6,
   "opening": "Thanks! Before I send a quote, a few quick questions so we build exactly what you want:",
@@ -50,6 +50,15 @@
     "style": "decides the look"
   },
   "merges": [
+    {
+      "id": "payments",
+      "members": [
+        "payment_methods",
+        "payment_provider"
+      ],
+      "ask": "How should customers pay online: UPI, cards, cash on delivery? Do you already use a payment provider such as Razorpay?",
+      "why": "One answer usually settles both: how customers pay and which provider takes the money."
+    },
     {
       "id": "menu_updates",
       "members": [
@@ -123,6 +132,10 @@
     "follow_up_open": {
       "text": "You wrote {quote}. Could you tell us a little more about what you have in mind?",
       "note": "this point is not settled yet"
+    },
+    "reply_conflict": {
+      "text": "You wrote {quote} at first and {other} in your reply. Which one should we go with?",
+      "note": "the reply says something different from the request"
     }
   },
   "vague": {

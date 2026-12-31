@@ -5,7 +5,8 @@
  *   - the pasted text (with its fingerprint),
  *   - the model's review after placeholders were restored, or which fallback ran,
  *   - what was hidden from the AI (the one-line summary),
- *   - the user's edits (Module 9, plain data).
+ *   - the user's edits (Module 9, plain data),
+ *   - the client's reply, with the questions it answers as they were sent (Module 12).
  * Everything else (analysis, verification, coverage, questions, brief, checklist) is rebuilt by
  * the same deterministic code on load. A saved draft therefore never shows a stale label, and an
  * app update simply re-verifies the stored review: anything that no longer verifies goes to
@@ -22,6 +23,10 @@ import { LIMITS, PROJECT_TYPES, TOPICS, VAGUE_CATEGORIES, type ModelReview } fro
 import { fingerprint, validateRequestText } from "../core/intake/intake";
 import { reviewWithRules } from "../core/rules/review";
 import { analyseSource, type SourceAnalysis } from "../core/verify/verify";
+import { QUESTION_FRAMES } from "../core/questions/questions";
+import type { SentQuestion } from "../core/reply/answers";
+import type { ReplyRoundInput } from "../core/reply/merge";
+import { prepareReply, validateReplyText } from "../core/reply/round";
 
 export const DRAFT_VERSION = 1;
 /** Drafts not saved for this long are removed on the next load (storage limitation). */
@@ -69,8 +74,31 @@ export const DraftSchema = z.object({
   masking: z.object({ summary: z.string().max(300), count: z.number().int().min(0).max(1000) }).nullable(),
   /** Validated separately: a bad edit is dropped, the draft is kept. */
   edits: z.unknown(),
+  /** Validated separately too: a bad reply is dropped, the request and edits are kept. Optional, so older drafts still load. */
+  reply: z.unknown().optional(),
 });
-export type Draft = Omit<z.infer<typeof DraftSchema>, "edits"> & { readonly edits: ReviewEdits };
+
+const Ids = z.array(z.string().min(1).max(80)).max(20);
+export const StoredReplySchema = z.object({
+  text: z.string().min(1).max(LIMITS.maxRequestChars * 2),
+  receivedAt: z.iso.datetime(),
+  fingerprint: z.string().regex(/^[0-9a-f]{14}$/u),
+  sent: z
+    .array(
+      z.object({
+        n: z.number().int().min(1).max(20),
+        id: z.string().min(1).max(80),
+        text: z.string().min(1).max(600),
+        frame: z.enum(QUESTION_FRAMES),
+        source: z.enum(["missing", "clarify", "vague", "user"]),
+        covers: z.object({ missing: Ids, points: Ids, flags: Ids }),
+      }),
+    )
+    .min(1)
+    .max(10),
+});
+export type StoredReply = z.infer<typeof StoredReplySchema>;
+export type Draft = Omit<z.infer<typeof DraftSchema>, "edits" | "reply"> & { readonly edits: ReviewEdits; readonly reply?: StoredReply };
 
 /* ------------------------------------------------------------------ make */
 
@@ -110,12 +138,20 @@ export function withEdits(d: Draft, edits: ReviewEdits, now: Date = new Date()):
   return { ...d, edits: ReviewEditsSchema.parse(edits), savedAt: now.toISOString() };
 }
 
+/** The same draft with the client's reply (or without it, for `null`). */
+export function withReply(d: Draft, reply: { readonly text: string; readonly sent: readonly SentQuestion[] } | null, now: Date = new Date()): Draft {
+  const { reply: _old, ...rest } = d;
+  if (!reply) return { ...rest, savedAt: now.toISOString() };
+  const stored = StoredReplySchema.parse({ text: reply.text, receivedAt: now.toISOString(), fingerprint: fingerprint(reply.text), sent: reply.sent });
+  return { ...rest, reply: stored, savedAt: now.toISOString() };
+}
+
 /* ------------------------------------------------------------------ read */
 
 export type DraftProblem = "corrupt" | "version" | "expired" | "tampered" | "invalid_text";
 
 export type ParsedDraft =
-  | { readonly ok: true; readonly draft: Draft; readonly editsDropped: boolean }
+  | { readonly ok: true; readonly draft: Draft; readonly editsDropped: boolean; readonly replyDropped?: boolean }
   | { readonly ok: false; readonly problem: DraftProblem };
 
 export function parseDraft(raw: string | null, now: Date = new Date()): ParsedDraft | null {
@@ -136,7 +172,21 @@ export function parseDraft(raw: string | null, now: Date = new Date()): ParsedDr
   if (fingerprint(d.source.text) !== d.source.fingerprint) return { ok: false, problem: "tampered" };
   if (!validateRequestText(d.source.text).ok) return { ok: false, problem: "invalid_text" };
   const edits = ReviewEditsSchema.safeParse(d.edits ?? {});
-  return { ok: true, draft: { ...d, edits: edits.success ? edits.data : {} }, editsDropped: !edits.success };
+  const { reply: rawReply, ...rest } = d;
+  let reply: StoredReply | undefined;
+  let replyDropped = false;
+  if (rawReply !== undefined) {
+    const r = StoredReplySchema.safeParse(rawReply);
+    const ok = r.success && fingerprint(r.data.text) === r.data.fingerprint && validateReplyText(r.data.text).ok;
+    if (ok) reply = r.data;
+    else replyDropped = true;
+  }
+  return {
+    ok: true,
+    draft: { ...rest, edits: edits.success ? edits.data : {}, ...(reply ? { reply } : {}) },
+    editsDropped: !edits.success,
+    ...(replyDropped ? { replyDropped } : {}),
+  };
 }
 
 export function serializeDraft(d: Draft): string {
@@ -150,6 +200,7 @@ export interface RebuiltDraft {
   readonly outcome: ReviewOutcome;
   readonly revised: RevisedReview;
   readonly masking: Draft["masking"];
+  readonly reply: ReplyRoundInput | null;
 }
 
 /** Re-derive the whole review from what was saved. No network: the model is not called again. */
@@ -165,5 +216,6 @@ export function rebuildDraft(d: Draft): RebuiltDraft {
     const fallback = d.review.fallback;
     outcome = outcomeFromRules(analysis, reviewWithRules(analysis, { reason: fallback === "local_only" ? "local_only" : "ai_failed", ...opts }), fallback);
   }
-  return { analysis, outcome, revised: reviseReview({ analysis, outcome }, d.edits), masking: d.masking };
+  const reply = d.reply ? prepareReply(d.reply.text, d.reply.sent) : undefined;
+  return { analysis, outcome, revised: reviseReview({ analysis, outcome, ...(reply ? { reply } : {}) }, d.edits), masking: d.masking, reply: reply ?? null };
 }

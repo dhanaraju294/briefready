@@ -3,7 +3,7 @@ import { Undo2 } from "lucide-react";
 import { relabelOptions, type ReviewEdits, type RevisedReview } from "../../core/brief/revise";
 import type { PointLabel } from "../../core/verify/verify";
 import { dismissFlag, markNotNeeded, reasonProblem, relabel, setUserType, undoChange } from "../edits";
-import { changeText, flagViews, highlightAnnouncement, LABELS, pointReason, reviewItems, TOPIC_WORDS, TYPE_ORDER, TYPE_WORDS, type LabelKey, type ReviewItem, type UserProjectType } from "../view";
+import { changeText, flagViews, highlightAnnouncement, LABELS, pointReason, replyNote, reviewItems, TOPIC_WORDS, TYPE_ORDER, TYPE_WORDS, type LabelKey, type ReviewItem, type UserProjectType } from "../view";
 import { LabelTag, ReasonForm, RowAction, Tbc, useAnnounce } from "./primitives";
 
 interface Props {
@@ -248,6 +248,8 @@ function ItemRow({
     .concat(p.edit ? [p.edit.from] : [])
     .filter((l, i, a) => l !== p.label && a.indexOf(l) === i);
   const note = p.notes[0]?.text;
+  const fromReply = replyNote(p);
+  const where = p.origin === "client_reply" ? "the reply" : "the request";
   return (
     <li data-point={p.id} className={`relative transition-colors duration-150 ease-soft ${selected ? "bg-accent-soft/50" : ""}`}>
       {selected ? <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] rounded-r bg-accent" /> : null}
@@ -265,7 +267,8 @@ function ItemRow({
             </span>
             {reason ? <span className="mt-1 block text-[14px] text-ink-2">{reason}</span> : null}
             {note ? <span className="mt-1 block text-[13px] text-ink-3">{note}</span> : null}
-            <span className="sr-only">{selected ? "Highlighted in the request." : "Show in the request and the actions for this point."}</span>
+            {fromReply ? <span className={`mt-1 block text-[13px] ${p.label === "confirmed" || p.label === "out_of_scope" ? "text-ok-ink" : "text-ink-3"}`}>{fromReply}</span> : null}
+            <span className="sr-only">{selected ? `Highlighted in ${where}.` : `Show in ${where} and the actions for this point.`}</span>
           </span>
         </button>
         {p.edit ? (

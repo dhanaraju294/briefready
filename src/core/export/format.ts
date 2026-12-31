@@ -8,7 +8,8 @@
  *   questions  the ready-to-send message: opening line + numbered questions, ranking notes left out.
  *              No ✎ tags: this is the user's own message to the client (plan Figure 5).
  *   brief      "Draft, not yet confirmed by client" first; To be confirmed fields with the client's
- *              words; every user line keeps "(✎ Edited by you)" or "(✎ Added by you)".
+ *              words; every user line keeps "(✎ Edited by you)" or "(✎ Added by you)", and a line the
+ *              client's reply confirmed reads "(✓ client reply)".
  *   checklist  one line per row, the same tags.
  *   all        brief, checklist, then the questions, for the user's own records: here an edited or
  *              added question keeps its ✎ tag like every other user line.
@@ -23,7 +24,7 @@ import type { RevisedChecklistRow, RevisedReview } from "../brief/revise";
 export type CopyFormat = "text" | "markdown";
 export type CopyTarget = "questions" | "brief" | "checklist" | "all";
 
-export const TAGS = { edited: "✎ Edited by you", added: "✎ Added by you" } as const;
+export const TAGS = { edited: "✎ Edited by you", added: "✎ Added by you", reply: "✓ client reply" } as const;
 export const QUESTIONS_HEADING = "Questions for the client";
 
 /** Bidi embeddings, overrides and isolates; C0/C1 controls except tab and newline; BOM. */
@@ -44,7 +45,7 @@ const inline = (s: string): string => cleanText(s).replace(/\s+/gu, " ").trim();
 /* ------------------------------------------------------------------ brief */
 
 function tagOf(l: Pick<BriefLine, "provenance">): string {
-  return l.provenance === "edited" ? TAGS.edited : l.provenance === "added" ? TAGS.added : "";
+  return l.provenance === "edited" ? TAGS.edited : l.provenance === "added" ? TAGS.added : l.provenance === "reply" ? TAGS.reply : "";
 }
 
 /** A field as one line of copied text, with tags on the user's lines. */

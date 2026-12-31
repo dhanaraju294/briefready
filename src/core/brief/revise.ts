@@ -17,7 +17,9 @@ import { z } from "zod";
 import { PROJECT_TYPES, type ProjectType } from "../contracts";
 import type { ReviewOutcome } from "../ai/assemble";
 import { computeCoverage, type CoverageEntry, type CoverageReport } from "../gaps/coverage";
-import { applyQuestionEdits, buildQuestions, composeQuestionMessage, QUESTION_OPENING, type ShownQuestions } from "../questions/questions";
+import { applyQuestionEdits, buildQuestions, composeQuestionMessage, MAX_QUESTIONS, QUESTION_OPENING, type QuestionSet, type ShownQuestions } from "../questions/questions";
+import type { AnswerBlock } from "../reply/answers";
+import { mergeReply, type ReplyRoundInput } from "../reply/merge";
 import type { VagueFlag } from "../scan/scan";
 import type { PointLabel, ReviewPoint, SourceAnalysis, Verification } from "../verify/verify";
 import { buildBrief, buildChecklist, type Brief, type BriefField, type BriefLine, type Checklist, type ChecklistRow } from "./brief";
@@ -122,6 +124,18 @@ export interface RevisedReview {
   readonly checklist: { readonly title: string; readonly rows: readonly RevisedChecklistRow[] } | null;
   readonly changes: readonly Change[];
   readonly ignored: readonly IgnoredEdit[];
+  /** The client-reply round, when a reply was pasted (Module 12). */
+  readonly reply: ReplyResult | null;
+}
+
+/** What the reply did, for the interface: one block per sent question, and the conflicts. */
+export interface ReplyResult {
+  readonly analysis: SourceAnalysis;
+  readonly blocks: readonly AnswerBlock[];
+  /** Point ids (request and reply) that now conflict. */
+  readonly conflicts: readonly string[];
+  /** Ids of points the reply added or settled. */
+  readonly updated: readonly string[];
 }
 
 /* ------------------------------------------------------------------ helpers */
@@ -141,9 +155,11 @@ export function relabelOptions(p: Pick<ReviewPoint, "topic" | "label">): PointLa
 export interface ReviseInput {
   readonly analysis: SourceAnalysis;
   readonly outcome: ReviewOutcome;
+  /** The client's reply to the questions that were sent (Module 12). */
+  readonly reply?: ReplyRoundInput;
 }
 
-export function reviseReview({ analysis: a, outcome }: ReviseInput, raw: ReviewEdits = {}): RevisedReview {
+export function reviseReview({ analysis: a, outcome, reply: round }: ReviseInput, raw: ReviewEdits = {}): RevisedReview {
   const edits = ReviewEditsSchema.parse(raw);
   const changes: Change[] = [];
   const ignored: IgnoredEdit[] = [];
@@ -177,36 +193,68 @@ export function reviseReview({ analysis: a, outcome }: ReviseInput, raw: ReviewE
     const reason = dismissedFlags.find((d) => gone.some((r) => r.spans.some((s) => overlaps(s, d.flag))))?.reason ?? "";
     return { ...p, label: "confirmed", reasons: [], edit: { from: "unclear", reason, via: "flag" } };
   });
-  const index = new Map(points.map((p, i) => [p.id, i]));
-  for (const [id, { label, reason }] of Object.entries(edits.relabels ?? {})) {
-    const i = index.get(id);
-    const p = i === undefined ? undefined : points[i];
-    if (i === undefined || !p) ignored.push({ kind: "relabel", id, why: "not_found" });
-    else if (!validReason(reason)) ignored.push({ kind: "relabel", id, why: "reason_required" });
-    else if (label === p.label && !p.edit) ignored.push({ kind: "relabel", id, why: "no_change" });
-    else if (!relabelOptions({ topic: p.topic, label: p.edit?.from ?? p.label }).concat(p.edit ? [p.label] : []).includes(label)) ignored.push({ kind: "relabel", id, why: "not_allowed" });
-    else {
-      const from = p.edit?.from ?? p.label;
-      points[i] = { ...p, label, reasons: label === "confirmed" ? [] : p.reasons, edit: { from, reason: ws(reason), via: "relabel" } };
-      changes.push({ kind: "relabel", id, reason: ws(reason) });
+  /* 2b. the client's reply: answers settle what they answer; conflicts with the request are marked.
+     The user's relabels are applied first to the request and again after the merge, so an explicit
+     relabel always wins and reply points can be relabelled too. */
+  const userType = edits.userType;
+  const wanted = Object.keys(edits.notNeeded ?? {});
+  const coverageOf = (ps: readonly RevisedPoint[], answers?: ReadonlyMap<string, readonly string[]>, answerIds: ReadonlySet<string> = new Set()): CoverageReport =>
+    computeCoverage({
+      points: ps.map((p) => (answerIds.has(p.id) ? { ...p, answerOnly: true } : p)),
+      analysis: a,
+      ...(outcome.mode === "ai" && outcome.proposedType !== "not_a_request" ? { modelType: outcome.proposedType } : {}),
+      ...(userType ? { userType } : {}),
+      dismissed: wanted,
+      ...(answers ? { answers } : {}),
+    });
+  const relabelled = new Set<string>();
+  const pre = new Map<string, RevisedPoint>();
+  const handled = new Set<string>();
+  let replyRound: { merged: ReturnType<typeof mergeReply>; analysis: SourceAnalysis } | null = null;
+  const relabel = (list: RevisedPoint[], final: boolean): void => {
+    const index = new Map(list.map((p, i) => [p.id, i]));
+    for (const [id, { label, reason }] of Object.entries(edits.relabels ?? {})) {
+      const i = index.get(id);
+      const p = i === undefined ? undefined : list[i];
+      if (handled.has(id)) {
+        // Re-apply after the merge (a conflict may have changed the point); no second change entry.
+        const first = relabelled.has(id) ? pre.get(id) : undefined;
+        if (first && i !== undefined) list[i] = first;
+        continue;
+      }
+      if (p) handled.add(id);
+      if (i === undefined || !p) {
+        if (final) ignored.push({ kind: "relabel", id, why: "not_found" });
+      } else if (!validReason(reason)) ignored.push({ kind: "relabel", id, why: "reason_required" });
+      else if (label === p.label && !p.edit) ignored.push({ kind: "relabel", id, why: "no_change" });
+      else if (!relabelOptions({ topic: p.topic, label: p.edit?.from ?? p.label }).concat(p.edit ? [p.label] : []).includes(label)) ignored.push({ kind: "relabel", id, why: "not_allowed" });
+      else {
+        const from = p.edit?.from ?? p.label;
+        list[i] = { ...p, label, reasons: label === "confirmed" ? [] : p.reasons, edit: { from, reason: ws(reason), via: "relabel" } };
+        relabelled.add(id);
+        changes.push({ kind: "relabel", id, reason: ws(reason) });
+      }
     }
+  };
+  if (!round) {
+    relabel(points, true);
+  } else {
+    relabel(points, false);
+    for (const p of points) if (relabelled.has(p.id)) pre.set(p.id, p);
+    const before = outcome.notARequest && userType === undefined ? null : coverageOf(points);
+    const merged = mergeReply({ points, coverage: before, flags, locked: relabelled }, round);
+    const all: RevisedPoint[] = [...merged.points];
+    relabel(all, true);
+    points.splice(0, points.length, ...all);
+    replyRound = { merged, analysis: round.reply };
   }
   const verification = { points, couldNotVerify: outcome.verification.couldNotVerify };
 
-  /* 3. coverage, recomputed from the corrected points */
-  const userType = edits.userType;
+  /* 3. coverage, recomputed from the corrected points (and the reply's answers) */
   if (userType && userType !== outcome.coverage?.projectType.type) changes.push({ kind: "type", id: userType });
   const notARequest = outcome.notARequest && userType === undefined;
-  const wanted = Object.keys(edits.notNeeded ?? {});
-  const coverage = notARequest
-    ? null
-    : computeCoverage({
-        points,
-        analysis: a,
-        ...(outcome.mode === "ai" && outcome.proposedType !== "not_a_request" ? { modelType: outcome.proposedType } : {}),
-        ...(userType ? { userType } : {}),
-        dismissed: wanted,
-      });
+  const answerIds = new Set(replyRound?.merged.answers.answerPoints.map((p) => p.id) ?? []);
+  const coverage = notARequest ? null : coverageOf(points, replyRound?.merged.answers.answers, answerIds);
   const notNeeded: { entry: CoverageEntry; reason: string }[] = [];
   for (const id of wanted) {
     const entry = coverage?.entries.find((e) => e.id === id);
@@ -223,9 +271,13 @@ export function reviseReview({ analysis: a, outcome }: ReviseInput, raw: ReviewE
   const opening = edits.opening !== undefined ? ws(edits.opening) : QUESTION_OPENING;
   if (edits.opening !== undefined && opening !== QUESTION_OPENING) changes.push({ kind: "opening_edited", id: "opening" });
   // A vague word inside a point the user has labelled is settled by that label.
-  const settled = points.filter((p) => p.edit).flatMap((p) => p.evidence.spans);
-  const askFlags = flags.filter((f) => !settled.some((s) => overlaps(s, f)));
-  const set = coverage ? buildQuestions({ analysis: a, verification, coverage, flags: askFlags }) : { questions: [], overflow: [], version: "" };
+  const fromRequest = (p: RevisedPoint): boolean => p.evidence.sourceId === a.source.id;
+  const settled = points.filter((p) => p.edit && fromRequest(p)).flatMap((p) => p.evidence.spans);
+  const answeredFlags = replyRound?.merged.answers.answeredFlags ?? new Set<string>();
+  const askFlags = flags.filter((f) => !settled.some((s) => overlaps(s, f)) && !answeredFlags.has(f.id));
+  // A point the reply has spoken to is not asked again; the request's questions come from the request.
+  const asked = { points: points.filter((p) => fromRequest(p) && !p.reply), couldNotVerify: verification.couldNotVerify };
+  const set = coverage ? withReplyQuestions(buildQuestions({ analysis: a, verification: asked, coverage, flags: askFlags }), replyRound, points, coverage) : { questions: [], overflow: [], version: "" };
   const known = new Set([...set.questions, ...set.overflow].map((q) => q.id));
   const qe = edits.questions ?? {};
   for (const id of Object.keys(qe.text ?? {})) if (!known.has(id)) ignored.push({ kind: "question_edited", id, why: "not_found" });
@@ -245,11 +297,19 @@ export function reviseReview({ analysis: a, outcome }: ReviseInput, raw: ReviewE
   for (const [id, text] of Object.entries(qe.text ?? {})) if (known.has(id) && ws(text) === "") changes.push({ kind: "question_removed", id });
 
   /* 5. brief and checklist */
+  const reply: ReplyResult | null = replyRound
+    ? {
+        analysis: replyRound.analysis,
+        blocks: replyRound.merged.answers.blocks,
+        conflicts: replyRound.merged.conflicts,
+        updated: points.filter((p) => !fromRequest(p) || p.reply).map((p) => p.id),
+      }
+    : null;
   if (!coverage) {
-    return { notARequest, projectType: null, verification, coverage, flags, dismissedFlags, notNeeded, questions, message: "", opening, brief: null, checklist: null, changes, ignored };
+    return { notARequest, projectType: null, verification, coverage, flags, dismissedFlags, notNeeded, questions, message: "", opening, brief: null, checklist: null, changes, ignored, reply };
   }
   const relabelReasons = new Map(points.filter((p) => p.edit && p.label !== "unclear").map((p) => [p.id, p.edit?.reason ?? ""]));
-  const built = buildBrief({ analysis: a, verification, coverage, relabelReasons });
+  const built = buildBrief({ analysis: a, verification, coverage, relabelReasons, ...(replyRound ? { reply: replyRound.analysis } : {}) });
   const brief = applyBriefEdits(built, edits.brief ?? {}, changes, ignored);
   const checklist = applyChecklistEdits(buildChecklist(brief, coverage.projectType.type), edits.checklist ?? {}, changes, ignored);
 
@@ -268,7 +328,27 @@ export function reviseReview({ analysis: a, outcome }: ReviseInput, raw: ReviewE
     checklist,
     changes,
     ignored,
+    reply,
   };
+}
+
+/**
+ * Questions about what the reply itself leaves open (“maybe a blog later”), after the request's
+ * own questions and within the same cap. Reply questions quote the reply, so they carry no request
+ * highlights. A point in conflict is asked about once, from the request side.
+ */
+function withReplyQuestions(set: QuestionSet, round: { merged: ReturnType<typeof mergeReply>; analysis: SourceAnalysis } | null, points: readonly RevisedPoint[], coverage: CoverageReport): QuestionSet {
+  if (!round) return set;
+  const ids = new Set(round.merged.statements.map((p) => p.id));
+  const open = points.filter((p) => ids.has(p.id) && p.label === "unclear" && !p.reasons.some((r) => r.code === "contradiction"));
+  if (open.length === 0) return set;
+  const spans = open.flatMap((p) => p.evidence.spans);
+  const flags = round.analysis.scan.flags.filter((f) => spans.some((s) => overlaps(s, f)));
+  const extra = buildQuestions({ analysis: round.analysis, verification: { points: open, couldNotVerify: [] }, coverage: { ...coverage, missing: [] }, flags });
+  const taken = new Set([...set.questions, ...set.overflow].map((q) => q.text));
+  const more = [...extra.questions, ...extra.overflow].filter((q) => !taken.has(q.text)).map((q) => ({ ...q, id: `r:${q.id}`, quotes: [] }));
+  const all = [...set.questions, ...set.overflow, ...more];
+  return { questions: all.slice(0, MAX_QUESTIONS), overflow: all.slice(MAX_QUESTIONS), version: set.version };
 }
 
 /* ------------------------------------------------------------------ brief and checklist edits */
@@ -312,7 +392,7 @@ function applyChecklistEdits(list: Checklist, e: NonNullable<ReviewEdits["checkl
   const rows: RevisedChecklistRow[] = [];
   for (const r of list.rows) {
     const t = e.text?.[r.id];
-    const userLines = r.lines.some((l) => l.provenance !== "client");
+    const userLines = r.lines.some((l) => l.provenance === "edited" || l.provenance === "added");
     const base: RevisedChecklistRow = { ...r, state: r.state === "confirmed" && userLines ? "user" : r.state };
     if (removed.has(r.id) || (t !== undefined && ws(t) === "")) {
       changes.push({ kind: "checklist_removed", id: r.id });

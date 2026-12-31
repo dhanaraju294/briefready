@@ -28,4 +28,7 @@ export * from "./questions/questions";
 export * from "./evidence/clause";
 export * from "./brief/brief";
 export * from "./brief/revise";
+export * from "./reply/answers";
+export * from "./reply/merge";
+export * from "./reply/round";
 export * from "./export/format";

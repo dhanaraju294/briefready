@@ -47,11 +47,22 @@ export function LabelTag({ label, className = "" }: { label: LabelKey; className
   );
 }
 
-export function UserTag({ kind }: { kind: "edited" | "added" }) {
+export function UserTag({ kind }: { kind: "edited" | "added" | "reply" }) {
+  if (kind === "reply") return <ReplyTag />;
   return (
     <span className="inline-flex items-center gap-1 text-[13px] whitespace-nowrap text-user-ink">
       <span aria-hidden="true">✎</span>
       {kind === "edited" ? "Edited by you" : "Added by you"}
+    </span>
+  );
+}
+
+/** “✓ Confirmed · client reply” (plan I3): the client's reply settled this. */
+export function ReplyTag() {
+  return (
+    <span className="inline-flex items-center gap-1 text-[13px] whitespace-nowrap text-ok-ink">
+      <span aria-hidden="true">✓</span>
+      Confirmed · client reply
     </span>
   );
 }

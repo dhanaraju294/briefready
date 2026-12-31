@@ -35,6 +35,8 @@ export interface CoveragePoint {
   /** Out-of-scope points never cover a topic; they mark it "excluded". */
   readonly label: "confirmed" | "unclear" | "out_of_scope";
   readonly evidence?: { readonly quote: string; readonly precision: "phrase" | "unit" };
+  /** An answer to one sent question (Module 12): it covers only what `answers` assigns to it. */
+  readonly answerOnly?: boolean;
 }
 
 export interface CoverageInput {
@@ -47,6 +49,12 @@ export interface CoverageInput {
   readonly userType?: ProjectType;
   /** Ids of details and pack items the user marked "Not needed". Core topics cannot be dismissed. */
   readonly dismissed?: Iterable<string>;
+  /**
+   * Client-reply answers (Module 12): entry id, or `core.part` for a part, → the answer points that
+   * settle it. The question told the client what was asked, so the answer covers exactly that
+   * entry, whatever words it uses (“Phone and map” answers “What should the Contact page show?”).
+   */
+  readonly answers?: ReadonlyMap<string, readonly string[]>;
 }
 
 /* ------------------------------------------------------------------ outputs */
@@ -183,9 +191,9 @@ interface Judged {
   readonly pointIds: string[];
 }
 
-/** Status from the points that satisfy any of the rules. */
-function judge(rules: readonly CompiledRule[], points: readonly CoveragePoint[], texts: ReadonlyMap<string, string>): Judged {
-  const hits = points.filter((p) => rules.some((r) => ruleMatches(r, p, texts.get(p.id) ?? p.value)));
+/** Status from the points that satisfy any of the rules, plus the reply answers given for it. */
+function judge(rules: readonly CompiledRule[], points: readonly CoveragePoint[], texts: ReadonlyMap<string, string>, answered: readonly string[] = []): Judged {
+  const hits = points.filter((p) => answered.includes(p.id) || (!p.answerOnly && rules.some((r) => ruleMatches(r, p, texts.get(p.id) ?? p.value))));
   const open = hits.filter((p) => p.label !== "out_of_scope");
   if (open.some((p) => p.label === "confirmed")) return { status: "confirmed", pointIds: open.map((p) => p.id) };
   if (open.length > 0) return { status: "unclear", pointIds: open.map((p) => p.id) };
@@ -206,18 +214,19 @@ export function computeCoverage(input: CoverageInput, kb: CompiledKnowledge = co
   const projectType = detectProjectType(input.analysis, input, kb);
   const noun = kb.nouns[projectType.type];
   const dismissed = new Set(input.dismissed ?? []);
+  const answers = input.answers ?? new Map<string, readonly string[]>();
   const points = input.points;
   const texts = new Map(points.map((p) => [p.id, pointText(p)]));
-  const relevanceText = [input.analysis?.source.text ?? "", ...points.map((p) => p.value)].join("\n");
+  const relevanceText = [input.analysis?.source.text ?? "", ...points.filter((p) => !p.answerOnly).map((p) => p.value)].join("\n");
 
   const entries: CoverageEntry[] = [];
   const missing: MissingItem[] = [];
 
   /* 1. core topics */
   for (const c of kb.core) {
-    const base = judge(c.rules, points, texts);
+    const base = judge(c.rules, points, texts, answers.get(c.id));
     const parts: PartStatus[] = c.parts.map((part) => {
-      const j = judge([{ topics: part.topics, terms: part.terms }], points, texts);
+      const j = judge([{ topics: part.topics, terms: part.terms }], points, texts, answers.get(`${c.id}.${part.id}`));
       return { id: part.id, label: part.label, status: j.status, pointIds: j.pointIds };
     });
     const anyPartCovered = parts.some((p) => COVERED.has(p.status));
@@ -254,7 +263,8 @@ export function computeCoverage(input: CoverageInput, kb: CompiledKnowledge = co
   /* 2 and 3. key details of Confirmed features, then the context pack */
   const raised = new Map<string, { decision: CompiledDecision; kind: CoverageKind; parents: Set<string>; pack?: PackType }>();
   for (const p of points) {
-    if (p.label !== "confirmed" || !FEATURE_TOPICS.has(p.topic)) continue;
+    // An answer settles what it was asked about; it does not open new decisions.
+    if (p.label !== "confirmed" || !FEATURE_TOPICS.has(p.topic) || p.answerOnly) continue;
     const text = texts.get(p.id) ?? p.value;
     for (const f of kb.features) {
       if (!f.terms.test(text)) continue;
@@ -279,7 +289,7 @@ export function computeCoverage(input: CoverageInput, kb: CompiledKnowledge = co
     let pointIds: string[] = [];
     if (dismissed.has(d.id)) status = "not_needed";
     else if (d.notRelevantIf?.test(relevanceText)) status = "not_relevant";
-    else ({ status, pointIds } = judge(d.rules, points, texts));
+    else ({ status, pointIds } = judge(d.rules, points, texts, answers.get(d.id)));
     const parentPointIds = [...parents];
     entries.push({ id: d.id, kind, label: d.label, rank: d.rank, status, pointIds, parentPointIds, parts: [], ...(pack ? { pack } : {}) });
     if (status === "missing") {

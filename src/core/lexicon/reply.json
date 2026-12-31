@@ -1,0 +1,105 @@
+{
+  "version": "1.0.0",
+  "basis": "Plan I3 (client-reply round): answers update only the fields they address, every update carries a quote from the reply, conflicts are flagged. Answer frames follow the closed questions BriefReady asks (Module 8 templates); slot cues extend the coverage terms with the words people use when answering, not when requesting.",
+  "pleasantries": ["hi", "hello", "hey", "hii", "hi there", "hello sir", "hello madam", "hi sir", "dear sir", "dear madam", "namaste", "good morning", "good afternoon", "good evening", "thanks", "thank you", "thanks a lot", "thank you so much", "many thanks", "thanks again", "thanks for asking", "thanks for the questions", "thank you for the questions", "regards", "best regards", "kind regards", "warm regards", "best", "cheers", "sincerely", "yours sincerely", "yours truly", "take care", "here are my answers", "here are the answers", "please find my answers below", "answers below", "my answers", "see below", "let me know if you need anything else", "let me know if you have more questions", "hope this helps", "looking forward", "looking forward to it", "looking forward to working with you"],
+  "signOffs": ["regards", "best regards", "kind regards", "warm regards", "best", "cheers", "sincerely", "yours sincerely", "yours truly", "thanks", "thank you", "take care"],
+  "nonAnswers": ["not sure", "not sure yet", "i'm not sure", "im not sure", "don't know", "dont know", "do not know", "no idea", "not decided", "not decided yet", "haven't decided", "havent decided", "yet to decide", "undecided", "will let you know", "let you know", "will tell you", "will tell you later", "tell you later", "will confirm", "will confirm later", "confirm later", "will check", "need to check", "let me check", "let me ask", "will ask", "need to ask", "ask my", "get back to you", "will get back", "will discuss", "discuss later", "need to think", "thinking about it", "will think", "tbd", "to be decided", "to be confirmed", "not now sure", "can we discuss", "what do you suggest", "you decide", "up to you", "your call", "whatever you think"],
+  "yes": ["yes", "yeah", "yep", "yup", "ya", "haan", "correct", "right", "exactly", "that's right", "thats right", "sure", "ok", "okay", "fine", "confirmed", "definitely", "of course", "absolutely"],
+  "no": ["no", "nope", "nah", "not really", "not at all"],
+  "frames": {
+    "date_asked": {
+      "first": {
+        "effect": "confirm",
+        "cues": ["live", "go live", "launch", "launched", "final", "final date", "deadline", "must be ready", "ready", "open", "opening", "public", "inauguration", "hard date"]
+      },
+      "second": {
+        "effect": "keep",
+        "cues": ["first look", "look at", "preview", "draft", "demo", "first version", "see it", "review", "trial", "sample", "mock up", "mockup"]
+      },
+      "yes": "first",
+      "no": "second"
+    },
+    "date_fixed": {
+      "first": {
+        "effect": "confirm",
+        "cues": ["fixed", "firm", "final", "cannot move", "can't move", "cant move", "can not move", "strict", "hard deadline", "no later", "must", "not flexible", "non negotiable"]
+      },
+      "second": {
+        "effect": "keep",
+        "cues": ["move", "flexible", "can change", "can shift", "shift", "not fixed", "not strict", "few days", "some days", "a week", "adjust", "roughly", "approximately"]
+      },
+      "yes": "first",
+      "no": "second"
+    },
+    "unsettled": {
+      "first": {
+        "effect": "confirm",
+        "cues": ["this project", "part of", "include", "include it", "now", "right away", "first phase", "phase 1", "phase one", "in this", "add it", "need it", "want it", "go ahead"]
+      },
+      "second": {
+        "effect": "exclude",
+        "cues": ["later", "wait", "can wait", "next phase", "phase 2", "phase two", "second phase", "not now", "afterwards", "future", "skip", "leave it", "not needed", "don't need", "dont need", "no need"]
+      },
+      "yes": "first",
+      "no": "second"
+    },
+    "uncertain_exclusion": {
+      "first": {
+        "effect": "exclude",
+        "cues": ["leave out", "leave it out", "leave it", "skip", "exclude", "drop", "don't need", "dont need", "not needed", "no need", "not required", "remove"]
+      },
+      "second": {
+        "effect": "confirm",
+        "cues": ["include", "include it", "add", "add it", "keep", "keep it", "need it", "want it", "required"]
+      },
+      "yes": "first",
+      "no": "second"
+    }
+  },
+  "slotTopics": {
+    "deliverables": "deliverable",
+    "pages_features": "feature",
+    "content": "content",
+    "dates": "date",
+    "responsibilities": "responsibility",
+    "constraints": "constraint",
+    "constraints.hosting": "constraint",
+    "constraints.budget": "constraint",
+    "definition_of_done": "acceptance",
+    "menu_content": "content",
+    "contact_contents": "content",
+    "catalogue_content": "content",
+    "site_updates": "responsibility",
+    "brand_assets": "content",
+    "form_recipient": "feature",
+    "payment_methods": "feature",
+    "payment_provider": "feature",
+    "delivery": "feature",
+    "order_handling": "responsibility",
+    "store_policies": "constraint"
+  },
+  "slotCues": {
+    "content": ["photo", "picture", "logo", "content"],
+    "menu_content": ["menu", "price", "prices", "menu card", "rate list", "price list"],
+    "site_updates": ["change", "changes", "update", "updates", "edit", "often", "every", "daily", "weekly", "monthly", "season", "seasonal", "rarely", "never", "sometimes", "once", "twice", "festival"],
+    "responsibilities": ["approve", "approval", "approves", "sign off", "decide", "decides", "final say", "owner", "manager", "partner", "husband", "wife", "father", "mother", "brother", "sister", "son", "daughter"],
+    "definition_of_done": ["check", "test", "testing", "working", "works", "done", "finished", "complete", "go live", "phone", "mobile", "load", "every page", "links", "form works", "orders work"],
+    "constraints.budget": ["budget", "₹", "rs", "inr", "rupee", "rupees", "lakh", "lakhs", "thousand", "k", "cost", "price", "spend", "afford"],
+    "constraints.hosting": ["domain", "hosting", "host", "server", "godaddy", "hostinger", "bigrock", "wordpress", "url", ".com", ".in", "website address"],
+    "contact_contents": ["phone", "number", "whatsapp", "email", "map", "address", "hours", "timing", "timings", "form", "location", "instagram", "facebook"],
+    "brand_assets": ["logo", "brand", "colour", "colours", "color", "colors", "font", "theme"],
+    "payment_methods": ["upi", "gpay", "google pay", "phonepe", "card", "cards", "cash", "cod", "net banking", "wallet"],
+    "payment_provider": ["razorpay", "paytm", "cashfree", "stripe", "paypal", "instamojo", "ccavenue", "payu", "gateway", "provider", "account"],
+    "delivery": ["deliver", "delivery", "pickup", "pick up", "ship", "shipping", "courier", "km", "kms", "city", "area", "pincode", "charge", "charges", "free"],
+    "order_handling": ["whatsapp", "email", "sms", "call", "dashboard", "notification", "staff"],
+    "store_policies": ["return", "returns", "refund", "refunds", "cancel", "cancellation", "exchange", "policy"],
+    "topic:style": ["colour", "colours", "color", "colors", "photo", "photos", "picture", "layout", "font", "fonts", "look", "feel", "design", "style", "white", "black", "brown", "cream", "green", "blue", "red", "pink", "gold", "minimal", "bright", "dark", "light", "like", "similar", "example", "reference", "website", "site", ".com", "http", "www"],
+    "topic:date": ["date", "deadline", "week", "weeks", "month", "months", "day", "days", "before", "by", "festival", "diwali", "sankranti", "pongal", "ugadi", "dussehra", "christmas", "new year", "launch", "opening"],
+    "flag:subjective": ["like", "example", "reference", "similar", "colour", "colours", "photo", "photos", "layout", "font", "look", "feel", "website", "site", ".com", "http", "www"],
+    "flag:time": ["date", "deadline", "week", "weeks", "month", "months", "day", "days", "before", "by", "festival"],
+    "flag:quantity": ["about", "around", "approximately", "up to", "at least", "at most", "maximum", "minimum", "per", "items", "products", "pages", "users", "orders"],
+    "flag:open_ended": ["only", "just", "include", "list", "and", "also"]
+  },
+  "leadIns": ["i", "we", "i'm", "im", "we're", "were", "still", "honestly", "actually", "um", "hmm", "well", "sorry", "as of now", "right now", "for now"],
+  "softYes": ["yes", "yeah", "yep", "yup", "ya", "haan", "sure", "ok", "okay", "correct", "right"]
+}

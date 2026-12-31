@@ -56,6 +56,7 @@ const QuestionKnowledgeSchema = z.object({
     contradiction: Template,
     follow_up: Template,
     follow_up_open: Template,
+    reply_conflict: Template,
   }),
   vague: z.object({ subjective: Q, time: Q, quantity: Q, open_ended: Q, loophole: Q, comparative: Q, totality: Q }),
   vagueInPoint: z.object({ subjective: Q, time: Q, quantity: Q, open_ended: Q, loophole: Q, comparative: Q, totality: Q }),
@@ -69,6 +70,18 @@ export const QUESTION_OPENING = QUESTION_KNOWLEDGE.opening;
 /* ------------------------------------------------------------------ output */
 
 export type QuestionSource = "missing" | "clarify" | "vague" | "user";
+
+/**
+ * How an answer to the question is read in the reply round (Module 12):
+ *   open                 the answer is the value (“Phone and map”)
+ *   date_asked           “Is 15 January the date it must be live, or a first look?”
+ *   date_fixed           “Is that date fixed, or could it move?”
+ *   unsettled            “Should this be part of this project, or can it wait?”
+ *   uncertain_exclusion  “Should we leave this out of the project, or include it?”
+ *   contradiction        “You wrote A and also B. Which one should we go with?”
+ */
+export const QUESTION_FRAMES = ["open", "date_asked", "date_fixed", "unsettled", "uncertain_exclusion", "contradiction"] as const;
+export type QuestionFrame = (typeof QUESTION_FRAMES)[number];
 
 export interface Question {
   /** Stable for the same review, so edits survive a re-render. */
@@ -85,6 +98,7 @@ export interface Question {
   /** Client words quoted in the question, for highlighting. */
   readonly quotes: readonly Span[];
   readonly source: QuestionSource;
+  readonly frame: QuestionFrame;
 }
 
 export interface QuestionSet {
@@ -139,7 +153,7 @@ export function optionsOf(text: string): string[] {
 
 const MONTH = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
 const WEEKDAY = "(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)";
-const DATE_RE = new RegExp(
+export const DATE_RE = new RegExp(
   `\\b(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH}(?:,?\\s+\\d{4})?|${MONTH}\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+\\d{4})?|\\d{1,2}[/.-]\\d{1,2}(?:[/.-]\\d{2,4})?` +
     `|(?:next|this)\\s+(?:week|month|year|weekend|${WEEKDAY})|tomorrow|within\\s+\\d+\\s+(?:days?|weeks?|months?))\\b`,
   "iu",
@@ -173,6 +187,7 @@ interface Candidate {
   readonly flags: string[];
   readonly quotes: Span[];
   readonly source: QuestionSource;
+  readonly frame: QuestionFrame;
 }
 
 const startOf = (p: ReviewPoint): number => Math.min(...p.evidence.spans.map((s) => s.start));
@@ -205,13 +220,14 @@ export function buildQuestions(input: QuestionInput, kb: QuestionKnowledge = QUE
   const byPointId = new Map(v.points.map((p) => [p.id, p]));
 
   const out: Candidate[] = [];
-  const cand = (c: Omit<Candidate, "missing" | "points" | "flags" | "quotes"> & Partial<Pick<Candidate, "missing" | "points" | "flags" | "quotes">>): void => {
-    out.push({ missing: [], points: [], flags: [], quotes: [], ...c });
+  const cand = (c: Omit<Candidate, "missing" | "points" | "flags" | "quotes" | "frame"> & Partial<Pick<Candidate, "missing" | "points" | "flags" | "quotes" | "frame">>): void => {
+    out.push({ missing: [], points: [], flags: [], quotes: [], frame: "open", ...c });
   };
 
   /* --- buckets: one date question, one style question */
   const date = {
     contradiction: null as null | { p: ReviewPoint; other: Span },
+    replyConflict: null as null | { p: ReviewPoint; other: string },
     vague: null as null | { term: Span; anchor: number },
     unsettled: null as null | ReviewPoint,
     asked: null as null | ReviewPoint,
@@ -250,11 +266,14 @@ export function buildQuestions(input: QuestionInput, kb: QuestionKnowledge = QUE
     const quote = p.evidence.quote;
     const vagueSpans = p.reasons.filter((r) => r.code === "vague").flatMap((r) => r.spans);
     const contradiction = p.reasons.find((r) => r.code === "contradiction" && r.spans.length > 0);
+    // The client's reply says something else (Module 12): the other words live in the reply.
+    const replyConflict = p.reasons.find((r) => r.code === "contradiction" && r.other && r.other.sourceId !== p.evidence.sourceId);
 
     if (p.topic === "date") {
       date.points.push(p.id);
       date.anchor = Math.min(date.anchor, anchor);
-      if (contradiction && !date.contradiction) date.contradiction = { p, other: contradiction.spans[0] as Span };
+      if (replyConflict?.other && !date.replyConflict) date.replyConflict = { p, other: replyConflict.other.quote };
+      else if (contradiction && !date.contradiction) date.contradiction = { p, other: contradiction.spans[0] as Span };
       else if (vagueSpans.length > 0 && !date.vague) date.vague = { term: vagueSpans[0] as Span, anchor };
       else if ((codes.has("hedge") || codes.has("deferral") || codes.has("condition")) && !date.unsettled) date.unsettled = p;
       // Unclear for another reason (the reviewer's doubt, or the user's relabel): ask if it is fixed.
@@ -287,13 +306,24 @@ export function buildQuestions(input: QuestionInput, kb: QuestionKnowledge = QUE
 
     const rung = rungOf(p.topic);
     const qSpan = p.evidence.spans[0] as Span;
+    if (replyConflict?.other) {
+      const key = `c:r${qSpan.start}-${qSpan.end}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      cand({
+        id: key, rung, tier: 1, anchor, source: "clarify", frame: "contradiction", note: T.reply_conflict.note,
+        text: fill(T.reply_conflict.text, { quote: quoteOf(quote, max), other: quoteOf(replyConflict.other.quote, max) }),
+        points: [p.id], quotes: [qSpan],
+      });
+      continue;
+    }
     if (contradiction) {
       const key = [qSpan.start, (contradiction.spans[0] as Span).start].sort((x, y) => x - y).join("-");
       if (seen.has(`x${key}`)) continue;
       seen.add(`x${key}`);
       const other = contradiction.spans[0] as Span;
       cand({
-        id: `c:x${key}`, rung, tier: 1, anchor, source: "clarify", note: T.contradiction.note,
+        id: `c:x${key}`, rung, tier: 1, anchor, source: "clarify", frame: "contradiction", note: T.contradiction.note,
         text: fill(T.contradiction.text, { quote: quoteOf(quote, max), other: quoteOf(slice(other), max) }),
         points: [p.id, ...v.points.filter((o) => o.id !== p.id && o.evidence.spans.some((s) => overlaps(s, other))).map((o) => o.id)],
         quotes: [qSpan, other],
@@ -306,7 +336,7 @@ export function buildQuestions(input: QuestionInput, kb: QuestionKnowledge = QUE
     if (codes.has("uncertain_exclusion") || codes.has("hedge") || codes.has("deferral") || codes.has("condition")) {
       const t = codes.has("uncertain_exclusion") ? T.uncertain_exclusion : T.unsettled;
       const span = clauseOf(p, UNSETTLED);
-      cand({ id: key, rung, tier: 1, anchor, source: "clarify", note: t.note, text: fill(t.text, { quote: quoteOf(slice(span), max) }), points: [p.id], quotes: [span] });
+      cand({ id: key, rung, tier: 1, anchor, source: "clarify", frame: codes.has("uncertain_exclusion") ? "uncertain_exclusion" : "unsettled", note: t.note, text: fill(t.text, { quote: quoteOf(slice(span), max) }), points: [p.id], quotes: [span] });
     } else if (vagueSpans.length > 0) {
       const term = vagueSpans[0] as Span;
       const flag = flags.find((f) => overlaps(f, term));
@@ -404,20 +434,23 @@ export function buildQuestions(input: QuestionInput, kb: QuestionKnowledge = QUE
   /* --- 5. the date question: contradiction > vague word > unsettled > asked > missing */
   {
     const base = { rung: "when" as const, points: [...new Set(date.points)], flags: date.flags, missing: date.missing ? [date.missing.id] : [] };
-    if (date.contradiction) {
+    if (date.replyConflict) {
+      const { p, other } = date.replyConflict;
+      cand({ ...base, id: "date", tier: 1, anchor: date.anchor, source: "clarify", frame: "contradiction", note: T.reply_conflict.note, text: fill(T.reply_conflict.text, { quote: quoteOf(p.evidence.quote, max), other: quoteOf(other, max) }), quotes: [p.evidence.spans[0] as Span] });
+    } else if (date.contradiction) {
       const { p, other } = date.contradiction;
-      cand({ ...base, id: "date", tier: 1, anchor: date.anchor, source: "clarify", note: T.contradiction.note, text: fill(T.contradiction.text, { quote: quoteOf(p.evidence.quote, max), other: quoteOf(slice(other), max) }), quotes: [p.evidence.spans[0] as Span, other] });
+      cand({ ...base, id: "date", tier: 1, anchor: date.anchor, source: "clarify", frame: "contradiction", note: T.contradiction.note, text: fill(T.contradiction.text, { quote: quoteOf(p.evidence.quote, max), other: quoteOf(slice(other), max) }), quotes: [p.evidence.spans[0] as Span, other] });
     } else if (date.vague) {
       cand({ ...base, id: "date", tier: 1, anchor: date.anchor, source: "clarify", note: T.date_vague.note, text: fill(T.date_vague.text, { ...vars, term: quoteOf(slice(date.vague.term), max) }), quotes: [date.vague.term] });
     } else if (date.unsettled) {
       const span = clauseOf(date.unsettled, UNSETTLED);
-      cand({ ...base, id: "date", tier: 1, anchor: date.anchor, source: "clarify", note: T.date_unsettled.note, text: fill(T.date_unsettled.text, { quote: quoteOf(slice(span), max) }), quotes: [span] });
+      cand({ ...base, id: "date", tier: 1, anchor: date.anchor, source: "clarify", frame: "date_fixed", note: T.date_unsettled.note, text: fill(T.date_unsettled.text, { quote: quoteOf(slice(span), max) }), quotes: [span] });
     } else if (date.asked) {
       const p = date.asked;
       const found = DATE_RE.exec(p.evidence.quote);
       const span = found ? { start: (p.evidence.spans[0]?.start ?? 0) + found.index, end: (p.evidence.spans[0]?.start ?? 0) + found.index + found[0].length } : null;
       const t = found ? T.date_asked : T.date_asked_nodate;
-      cand({ ...base, id: "date", tier: 1, anchor: date.anchor, source: "clarify", note: t.note, text: fill(t.text, { ...vars, date: found ? ws(found[0]) : "" }), quotes: span && slice(span) === found?.[0] ? [span] : [] });
+      cand({ ...base, id: "date", tier: 1, anchor: date.anchor, source: "clarify", frame: "date_asked", note: t.note, text: fill(t.text, { ...vars, date: found ? ws(found[0]) : "" }), quotes: span && slice(span) === found?.[0] ? [span] : [] });
     } else if (date.missing) {
       const m = date.missing;
       cand({ ...base, id: "date", tier: 0, anchor: Infinity, source: "missing", note: m.note ?? kb.rungNotes.when, text: m.ask });
@@ -482,6 +515,7 @@ export function buildQuestions(input: QuestionInput, kb: QuestionKnowledge = QUE
     covers: { missing: c.missing, points: c.points, flags: c.flags },
     quotes: c.quotes,
     source: c.source,
+    frame: c.frame,
   }));
   return { questions: ranked.slice(0, kb.maxQuestions), overflow: ranked.slice(kb.maxQuestions), version: kb.version };
 }
@@ -515,7 +549,7 @@ export function applyQuestionEdits(set: QuestionSet, edits: QuestionEdits = {}, 
     .map((q) => ({ ...q, text: ws(q.text) }))
     .filter((q) => q.text !== "" && !removed.has(q.id))
     .slice(0, max)
-    .map((q) => ({ id: q.id, rung: "style", text: q.text, note: "added by you", options: optionsOf(q.text), covers: { missing: [], points: [], flags: [] }, quotes: [], source: "user", edit: "added" }));
+    .map((q) => ({ id: q.id, rung: "style", text: q.text, note: "added by you", options: optionsOf(q.text), covers: { missing: [], points: [], flags: [] }, quotes: [], source: "user", frame: "open", edit: "added" }));
   const generated = [...set.questions, ...set.overflow].filter((q) => !removed.has(q.id));
   const room = Math.max(0, max - added.length);
   const shown: ShownQuestion[] = generated.slice(0, room).map((q) => {

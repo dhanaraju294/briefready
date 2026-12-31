@@ -27,7 +27,14 @@ import {
   sourcePieces,
   TYPE_ORDER,
   TYPE_WORDS,
+  highlightAnnouncement,
+  replyNote,
+  replySummary,
+  sideOf,
 } from "../view";
+import { sentQuestions } from "../../core/reply/answers";
+import { prepareReply } from "../../core/reply/round";
+import { formatBrief, formatChecklist, formatQuestions } from "../../core/export/format";
 
 const sample = (id: string): string => {
   const s = SAMPLES.find((x) => x.id === id);
@@ -385,5 +392,52 @@ describe("content security policy", () => {
     expect(header).toBe(`${CSP}; frame-ancestors 'none'`);
     expect(CSP).not.toMatch(/unsafe-inline|unsafe-eval|\*/u);
     for (const d of ["script-src 'self'", "style-src 'self'", "connect-src 'self'", "object-src 'none'", "base-uri 'none'"]) expect(CSP).toContain(d);
+  });
+});
+
+/* ================================================================== client reply (Module 12) */
+
+describe("view: the client's reply", () => {
+  const { a } = setup(BAKERY);
+  const o = outcomeFromRules(a, reviewWithRules(a, { reason: "ai_failed" }), "unavailable");
+  const before = reviseReview({ analysis: a, outcome: o });
+  const sent = sentQuestions(before.questions.questions);
+  const text = "1. Phone, WhatsApp and the map.\n2. That is the live date.\n4. Not sure yet.";
+  const round = prepareReply(text, sent);
+  const r = reviseReview({ analysis: a, outcome: o, reply: round });
+
+  it("request marks never use reply offsets, and reply marks only reply words", () => {
+    const req = sourcePieces(BAKERY, r, null, "request");
+    expect(req.map((p) => p.text).join("")).toBe(BAKERY);
+    expect(req.flatMap((p) => p.pointIds).every((id) => !id.startsWith("a"))).toBe(true);
+    const rep = sourcePieces(text, r, null, "reply");
+    expect(rep.map((p) => p.text).join("")).toBe(text);
+    const marked = rep.filter((p) => p.kind !== null);
+    expect(marked.map((p) => p.text)).toEqual(expect.arrayContaining(["Phone, WhatsApp and the map", "That is the live date."]));
+    expect(marked.find((p) => p.text.includes("live date"))?.pointIds).toEqual(["p10"]);
+    expect(marked.some((p) => p.text.includes("Not sure"))).toBe(false);
+  });
+
+  it("the review list keeps request points first, then the reply's", () => {
+    const confirmed = reviewItems(r, "confirmed").flatMap((it) => (it.kind === "point" ? [it.point] : []));
+    const firstReply = confirmed.findIndex((p) => p.origin === "client_reply");
+    expect(firstReply).toBeGreaterThan(0);
+    expect(confirmed.slice(firstReply).every((p) => p.origin === "client_reply")).toBe(true);
+  });
+
+  it("summary, notes and announcements name the reply", () => {
+    expect(replySummary(r)).toBe("2 answered · 4 still open");
+    expect(replyNote(point(r, /15 January/u))).toBe("Confirmed · client reply · “That is the live date.”");
+    const a1 = r.verification.points.find((p) => p.origin === "client_reply");
+    expect(a1 && replyNote(a1)).toBe("Confirmed · client reply");
+    expect(a1 && highlightAnnouncement(a1)).toMatch(/^Highlighted in the client's reply/u);
+    expect(sideOf(point(r, /15 January/u))).toBe("request");
+  });
+
+  it("copied text tags reply lines “✓ client reply”; the client message has no tags", () => {
+    const brief = formatBrief(r, "text");
+    expect(brief).toContain("Phone, WhatsApp and the map (✓ client reply)");
+    expect(formatChecklist(r, "text")).toContain("(✓ client reply)");
+    expect(formatQuestions(r, "text")).not.toContain("client reply");
   });
 });

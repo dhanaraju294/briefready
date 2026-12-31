@@ -10,6 +10,7 @@ import { LIMITS } from "../core/contracts";
 import type { Label, Span, Topic } from "../core/model";
 import type { VagueFlag } from "../core/scan/scan";
 import { buildHighlightSegments, type Mark } from "../core/text/highlight";
+import type { AnswerStatus } from "../core/reply/answers";
 
 /* ------------------------------------------------------------------ labels */
 
@@ -74,7 +75,8 @@ export function questionLinks(r: RevisedReview): { points: Map<string, number>; 
   return { points, missing, flags };
 }
 
-const firstStart = (p: RevisedPoint): number => p.evidence.spans[0]?.start ?? Number.MAX_SAFE_INTEGER;
+/** Request words first, in reading order, then the reply's. */
+const firstStart = (p: RevisedPoint): number => (p.origin === "client_reply" ? 1e9 : 0) + (p.evidence.spans[0]?.start ?? 1e8);
 
 /** Confirmed, Unclear, Missing, Out of scope; points in the order the client wrote them, Missing by rank. */
 export function reviewItems(r: RevisedReview, filter: LabelKey | "all" = "all"): ReviewItem[] {
@@ -108,6 +110,10 @@ export function matchText(p: RevisedPoint): string {
 
 export type MarkKind = "confirmed" | "unclear" | "out_of_scope" | "trigger" | "vague";
 
+/** Which text the source pane shows: the request, or the client's reply (Module 12). */
+export type SourceSide = "request" | "reply";
+export const sideOf = (p: RevisedPoint): SourceSide => (p.origin === "client_reply" ? "reply" : "request");
+
 export interface SourcePiece extends Span {
   readonly text: string;
   /** Strongest kind covering the piece, or null for plain text. */
@@ -125,18 +131,21 @@ const TRIGGER_CODES = new Set(["hedge", "deferral", "condition", "excluded", "un
  * Marks for the source pane, as in the plan's review screen: each point's quote in its label's
  * tint, the words that changed a label (“Maybe”, “not now”), and vague words.
  */
-export function sourcePieces(text: string, r: RevisedReview, selectedPointId: string | null): SourcePiece[] {
+export function sourcePieces(text: string, r: RevisedReview, selectedPointId: string | null, side: SourceSide = "request"): SourcePiece[] {
   const marks: (Mark & { kind: MarkKind; pointId?: string; sel: boolean })[] = [];
-  for (const p of r.verification.points) {
-    const sel = p.id === selectedPointId;
-    p.evidence.spans.forEach((s, i) => marks.push({ id: `p:${p.id}:${i}`, start: s.start, end: s.end, kind: p.label, pointId: p.id, sel }));
-    if (p.label === "confirmed") continue;
-    p.reasons.forEach((reason, j) => {
-      if (!TRIGGER_CODES.has(reason.code) && !(sel && reason.code === "vague")) return;
-      reason.spans.forEach((s, i) => marks.push({ id: `t:${p.id}:${j}:${i}`, start: s.start, end: s.end, kind: reason.code === "vague" ? "vague" : "trigger", sel }));
-    });
+  if (side === "reply") {
+    // The reply: its own points, and the reply words that settled a request point.
+    for (const p of r.verification.points) {
+      const sel = p.id === selectedPointId;
+      if (p.origin === "client_reply") {
+        p.evidence.spans.forEach((s, i) => marks.push({ id: `p:${p.id}:${i}`, start: s.start, end: s.end, kind: p.label, pointId: p.id, sel }));
+      } else if (p.reply && (p.reply.effect === "confirmed" || p.reply.effect === "excluded" || p.reply.effect === "kept")) {
+        p.reply.spans.forEach((s, i) => marks.push({ id: `r:${p.id}:${i}`, start: s.start, end: s.end, kind: p.label, pointId: p.id, sel }));
+      }
+    }
+  } else {
+    pushRequestMarks(r, selectedPointId, marks);
   }
-  for (const f of r.flags) marks.push({ id: `f:${f.id}`, start: f.start, end: f.end, kind: "vague", sel: false });
   const byId = new Map(marks.map((m) => [m.id, m]));
   return buildHighlightSegments(text, marks).segments.map((seg) => {
     const ms = seg.markIds.map((id) => byId.get(id)).filter((m): m is NonNullable<typeof m> => m !== undefined);
@@ -152,9 +161,67 @@ export function sourcePieces(text: string, r: RevisedReview, selectedPointId: st
   });
 }
 
+function pushRequestMarks(r: RevisedReview, selectedPointId: string | null, marks: (Mark & { kind: MarkKind; pointId?: string; sel: boolean })[]): void {
+  for (const p of r.verification.points) {
+    if (p.origin === "client_reply") continue;
+    const sel = p.id === selectedPointId;
+    p.evidence.spans.forEach((s, i) => marks.push({ id: `p:${p.id}:${i}`, start: s.start, end: s.end, kind: p.label, pointId: p.id, sel }));
+    if (p.label === "confirmed") continue;
+    p.reasons.forEach((reason, j) => {
+      if (!TRIGGER_CODES.has(reason.code) && !(sel && reason.code === "vague")) return;
+      reason.spans.forEach((s, i) => marks.push({ id: `t:${p.id}:${j}:${i}`, start: s.start, end: s.end, kind: reason.code === "vague" ? "vague" : "trigger", sel }));
+    });
+  }
+  for (const f of r.flags) marks.push({ id: `f:${f.id}`, start: f.start, end: f.end, kind: "vague", sel: false });
+}
+
 /** Text equivalent of the highlight, announced to screen readers (plan 6.1). */
 export function highlightAnnouncement(p: RevisedPoint): string {
-  return `Highlighted in the request: “${p.evidence.quote}”. ${matchText(p)}.`;
+  return `Highlighted in the ${p.origin === "client_reply" ? "client's reply" : "request"}: “${p.evidence.quote}”. ${matchText(p)}.`;
+}
+
+/* ------------------------------------------------------------------ client reply (Module 12) */
+
+export const REPLY_TAG = "Confirmed · client reply";
+
+export const ANSWER_WORDS: Record<AnswerStatus, string> = {
+  answered: "Answered",
+  partly: "Partly answered",
+  not_settled: "Not settled",
+  unclear_which: "Unclear",
+  no_answer: "No answer",
+};
+
+/** “4 answered · 1 partly · 1 open”, for the reply summary. */
+export function replySummary(r: RevisedReview): string {
+  const blocks = r.reply?.blocks ?? [];
+  const n = (s: AnswerStatus) => blocks.filter((b) => b.status === s).length;
+  const open = blocks.length - n("answered") - n("partly");
+  const parts = [`${n("answered")} answered`];
+  if (n("partly") > 0) parts.push(`${n("partly")} partly`);
+  if (open > 0) parts.push(`${open} still open`);
+  const conflicts = r.reply?.conflicts.filter((id) => r.verification.points.find((p) => p.id === id)?.origin !== "client_reply").length ?? 0;
+  if (conflicts > 0) parts.push(conflicts === 1 ? "1 conflict" : `${conflicts} conflicts`);
+  return parts.join(" · ");
+}
+
+/** The line under a point the reply settled, or that comes from the reply. */
+export function replyNote(p: RevisedPoint): string | null {
+  if (p.origin === "client_reply") return p.label === "confirmed" ? `${REPLY_TAG}` : "From the client's reply";
+  if (!p.reply) return null;
+  const q = `“${p.reply.quote.length > 90 ? `${p.reply.quote.slice(0, 87)}…` : p.reply.quote}”`;
+  switch (p.reply.effect) {
+    case "confirmed":
+      return `${REPLY_TAG} · ${q}`;
+    case "excluded":
+      return `Left out in the client's reply · ${q}`;
+    case "kept":
+      return `Client reply · ${q}`;
+    case "clarified":
+      return `Answered in the client's reply · ${q}`;
+    case "replaced":
+      return `Replaced in the client's reply · ${q}`;
+  }
 }
 
 /* ------------------------------------------------------------------ vague words */

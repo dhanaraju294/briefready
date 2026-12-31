@@ -57,9 +57,10 @@ describe("knowledge base (coverage.json)", () => {
   });
 
   it("the packs hold the decisions the plan names (payment provider for a shop, store account for an app)", () => {
-    expect(kb.packs.ecommerce.items.map((d) => d.id)).toContain("payment_provider");
+    expect(kb.packs.ecommerce.items.map((d) => d.id)).toEqual(expect.arrayContaining(["payment_methods", "payment_provider"]));
     expect(kb.packs.mobile_app.items.map((d) => d.id)).toContain("store_accounts");
-    for (const p of Object.values(kb.packs)) expect(p.items.length).toBeLessThanOrEqual(5);
+    // Six at most: payment methods and provider are two decisions but one question (merge "payments").
+    for (const p of Object.values(kb.packs)) expect(p.items.length).toBeLessThanOrEqual(6);
   });
 
   it("rejects duplicate ids and unknown references", () => {
@@ -300,7 +301,7 @@ describe("context packs (I2)", () => {
     const { c } = review("We want an online store to sell our sarees.", (a) => [cite(a, "deliverable", "Online store for sarees", "an online store to sell our sarees")]);
     expect(c.projectType.type).toBe("ecommerce");
     const pack = c.entries.filter((e) => e.pack === "ecommerce").map((e) => e.id);
-    expect(pack.sort()).toEqual(["catalogue_content", "delivery", "order_handling", "payment_provider", "store_policies"]);
+    expect(pack.sort()).toEqual(["catalogue_content", "delivery", "order_handling", "payment_methods", "payment_provider", "store_policies"]);
   });
 
   it("no delivery question when the store sells digital products", () => {

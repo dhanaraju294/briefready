@@ -16,7 +16,7 @@
  * Every downgrade carries a one-line reason and the spans of the words that caused it, so the
  * interface can say "The client wrote 'Maybe' before this" and highlight both.
  */
-import type { CheckResult, Evidence, Label, Origin, ProposedBy, SourceKind, Span, Topic } from "../model";
+import type { CheckResult, Evidence, Label, Origin, PointReply, ProposedBy, SourceKind, Span, Topic } from "../model";
 import type { ModelItem } from "../contracts";
 import { citationContext, resolveCitation, type CitationContext, type ResolvedCitation } from "../evidence/cite";
 import { scanSource, type Cue, type ScanResult } from "../scan/scan";
@@ -87,6 +87,8 @@ export interface Reason {
   readonly text: string;
   /** The words that caused it (trigger, vague term, conflicting quote), for highlighting. */
   readonly spans: readonly Span[];
+  /** For a contradiction: the other point's words and source (the reply round compares two sources). */
+  readonly other?: { readonly quote: string; readonly sourceId: string; readonly spans: readonly Span[] };
 }
 
 export interface Note {
@@ -114,6 +116,8 @@ export interface ReviewPoint {
   readonly notes: readonly Note[];
   /** The reviewer's own reason text for "unclear", kept separately from code-made reasons. */
   readonly reviewerReason?: string;
+  /** Set when the client's reply settles this point (Module 12). */
+  readonly reply?: PointReply;
 }
 
 export type UnverifiedReason = "no_units" | "unknown_units" | "unrelated";
@@ -317,14 +321,16 @@ function moneyKey(value: string): string | null {
  *   - two different dates for the same date point, two different budgets
  * Both points become Unclear, each pointing at the other's words.
  */
-export function markContradictions(points: readonly ReviewPoint[]): ReviewPoint[] {
+export function markContradictions(points: readonly ReviewPoint[], opts: { readonly acrossSourcesOnly?: boolean } = {}): ReviewPoint[] {
   const extra = new Map<string, Reason[]>();
   const add = (p: ReviewPoint, other: ReviewPoint): void => {
     const list = extra.get(p.id) ?? [];
+    const across = other.evidence.sourceId !== p.evidence.sourceId;
     list.push({
       code: "contradiction",
-      text: `Conflicts with ${q(other.evidence.quote)} (${other.evidence.unitIds.join(", ")}).`,
-      spans: other.evidence.sourceId === p.evidence.sourceId ? other.evidence.spans : [],
+      text: across ? `Conflicts with ${q(other.evidence.quote)} in the ${other.origin === "client_reply" ? "client's reply" : "request"}.` : `Conflicts with ${q(other.evidence.quote)} (${other.evidence.unitIds.join(", ")}).`,
+      spans: across ? [] : other.evidence.spans,
+      other: { quote: other.evidence.quote, sourceId: other.evidence.sourceId, spans: other.evidence.spans },
     });
     extra.set(p.id, list);
   };
@@ -334,6 +340,7 @@ export function markContradictions(points: readonly ReviewPoint[]): ReviewPoint[
       const a = points[i] as ReviewPoint;
       const b = points[j] as ReviewPoint;
       if (sameUnits(a, b)) continue;
+      if (opts.acrossSourcesOnly && a.evidence.sourceId === b.evidence.sourceId) continue;
 
       const ex = a.label === "out_of_scope" ? a : b.label === "out_of_scope" ? b : null;
       const want = ex === a ? b : ex === b ? a : null;
@@ -386,7 +393,7 @@ const norm = (s: string): string => s.toLowerCase().replace(/\s+/gu, " ").trim()
  * Verify every proposed point against one source. Duplicate proposals (same topic, same
  * statement, same units) are kept once, so re-running a review never doubles a point.
  */
-export function verifyItems(a: SourceAnalysis, items: readonly ModelItem[], proposedBy: ProposedBy, idPrefix = "p"): Verification {
+export function verifyItems(a: SourceAnalysis, items: readonly ModelItem[], proposedBy: ProposedBy, idPrefix = a.source.kind === "client_reply" ? "r" : "p"): Verification {
   const points: ReviewPoint[] = [];
   const couldNotVerify: UnverifiedPoint[] = [];
   const seen = new Set<string>();

@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "basis": "ISO/IEC/IEEE 29148:2018 requirement language criteria (subjective language, ambiguous adjectives and adverbs, superlatives, comparatives, open-ended and non-verifiable terms, loopholes, totality) and the NASA SATC ARM weak-phrase list (Wilson, Rosenberg and Hyatt, 1996-97), extended with common client and design-brief phrases. Team-written.",
   "categories": {
     "subjective": {
@@ -646,7 +646,16 @@
     "fresh flowers",
     "pretty well",
     "get well",
-    "know well"
+    "know well",
+    "every season",
+    "every quarter",
+    "every few days",
+    "every few weeks",
+    "every few months",
+    "every weekend",
+    "every festival",
+    "every time",
+    "every order"
   ],
   "intensifiers": [
     "very",

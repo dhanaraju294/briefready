@@ -9,7 +9,9 @@ import type { ModelReview } from "../core/contracts";
 import { createSource, validateRequestText } from "../core/intake/intake";
 import type { SourceAnalysis } from "../core/verify/verify";
 import { runReview } from "../service/review";
-import { makeDraft, rebuildDraft, withEdits, type Draft } from "../state/draft";
+import { makeDraft, rebuildDraft, withEdits, withReply, type Draft } from "../state/draft";
+import { sentQuestions, type SentQuestion } from "../core/reply/answers";
+import { prepareReply, validateReplyText } from "../core/reply/round";
 import { browserStorage, createAutosave, createDraftStore, DRAFT_NOTICES, loadNotice, onDraftChangedElsewhere } from "../state/storage";
 
 export interface Run {
@@ -32,6 +34,8 @@ export interface Session {
   readonly run: Run | null;
   readonly edits: ReviewEdits;
   readonly revised: RevisedReview | null;
+  /** The client's reply, with the questions it answers as they were sent (Module 12). */
+  readonly reply: { readonly text: string; readonly sent: readonly SentQuestion[] } | null;
   readonly storageAvailable: boolean;
   setText(text: string): void;
   setLocalOnly(on: boolean): void;
@@ -42,6 +46,9 @@ export interface Session {
   showReview(): void;
   clearAll(): void;
   dismissNotice(): void;
+  /** Match a reply to the questions shown now (or, when replacing, to the ones first sent). Returns an error message, or null. */
+  setReply(text: string): string | null;
+  removeReply(): void;
 }
 
 export function useSession(): Session {
@@ -54,6 +61,7 @@ export function useSession(): Session {
   const [notice, setNotice] = useState<string | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const [edits, setEdits] = useState<ReviewEdits>({});
+  const [reply, setReplyState] = useState<{ readonly text: string; readonly sent: readonly SentQuestion[] } | null>(null);
   const draft = useRef<Draft | null>(null);
   const abort = useRef<AbortController | null>(null);
 
@@ -77,6 +85,7 @@ export function useSession(): Session {
     setLocalOnlyState(d.review.mode === "rules" && d.review.fallback === "local_only");
     setRun({ source: d.source, analysis: rebuilt.analysis, outcome: rebuilt.outcome, masking: d.masking, modelReview: d.review.mode === "ai" ? d.review.review : null });
     setEdits(d.edits);
+    setReplyState(d.reply ? { text: d.reply.text, sent: d.reply.sent } : null);
     setScreen("review");
   }, [store]);
 
@@ -96,6 +105,7 @@ export function useSession(): Session {
       draft.current = null;
       setRun(null);
       setEdits({});
+      setReplyState(null);
       setScreen("paste");
       setNotice(DRAFT_NOTICES.clearedElsewhere);
     });
@@ -105,7 +115,34 @@ export function useSession(): Session {
     };
   }, [autosave]);
 
-  const revised = useMemo(() => (run ? reviseReview({ analysis: run.analysis, outcome: run.outcome }, edits) : null), [run, edits]);
+  const round = useMemo(() => (reply ? prepareReply(reply.text, reply.sent) : null), [reply]);
+  const revised = useMemo(() => (run ? reviseReview({ analysis: run.analysis, outcome: run.outcome, ...(round ? { reply: round } : {}) }, edits) : null), [run, edits, round]);
+
+  const saveReply = useCallback(
+    (next: { readonly text: string; readonly sent: readonly SentQuestion[] } | null) => {
+      setReplyState(next);
+      if (!draft.current) return;
+      autosave.cancel();
+      draft.current = withReply(withEdits(draft.current, edits), next);
+      const saved = store.save(draft.current);
+      if (!saved.ok) setNotice(DRAFT_NOTICES[saved.reason]);
+    },
+    [edits, store, autosave],
+  );
+
+  const setReply = useCallback(
+    (t: string): string | null => {
+      const v = validateReplyText(t);
+      if (!v.ok) return v.error.message;
+      if (!run) return "Review a request first.";
+      // Replacing a reply keeps the questions that were first sent; a first reply answers the ones shown now.
+      const sent = reply ? reply.sent : sentQuestions(reviseReview({ analysis: run.analysis, outcome: run.outcome }, edits).questions.questions);
+      if (sent.length === 0) return "There are no questions for a reply to answer.";
+      saveReply({ text: t, sent });
+      return null;
+    },
+    [run, reply, edits, saveReply],
+  );
 
   const setText = useCallback((t: string) => {
     setTextState(t);
@@ -137,6 +174,14 @@ export function useSession(): Session {
         setNotice(saved.ok ? null : DRAFT_NOTICES[saved.reason]);
         setRun(next);
         setEdits(keep);
+        // The same request reviewed again keeps its reply; a new request starts without one.
+        const sameText = run?.source.text === next.source.text;
+        const keptReply = opts.keepEdits && sameText ? reply : null;
+        setReplyState(keptReply);
+        if (keptReply) {
+          draft.current = withReply(d, keptReply);
+          store.save(draft.current);
+        }
         setScreen("review");
         return true;
       } catch {
@@ -149,7 +194,7 @@ export function useSession(): Session {
         }
       }
     },
-    [text, localOnly, edits, store, autosave],
+    [text, localOnly, edits, store, autosave, run, reply],
   );
 
   const cancel = useCallback(() => {
@@ -167,6 +212,7 @@ export function useSession(): Session {
     draft.current = null;
     setRun(null);
     setEdits({});
+    setReplyState(null);
     setTextState("");
     setError(null);
     setBusy(false);
@@ -184,6 +230,7 @@ export function useSession(): Session {
     run,
     edits,
     revised,
+    reply,
     storageAvailable: store.available,
     setText,
     setLocalOnly: setLocalOnlyState,
@@ -194,6 +241,8 @@ export function useSession(): Session {
     showReview: () => run && setScreen("review"),
     clearAll,
     dismissNotice: () => setNotice(null),
+    setReply,
+    removeReply: () => saveReply(null),
   };
 }
 

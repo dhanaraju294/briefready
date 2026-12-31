@@ -10,6 +10,12 @@ interface Props {
   readonly onSelect: (pointId: string) => void;
 }
 
+/** The reply quote is shown only when the line reads differently (“By 15 January” ← “That is the live date”). */
+const sameWords = (a: string, b: string): boolean => {
+  const n = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  return n(a) === n(b);
+};
+
 function LineView({ line, list, onSelect }: { line: BriefLine; list: boolean; onSelect: (id: string) => void }) {
   const pid = line.pointIds[0];
   const body = (
@@ -20,8 +26,8 @@ function LineView({ line, list, onSelect }: { line: BriefLine; list: boolean; on
   );
   return (
     <span className="inline">
-      {pid && line.provenance === "client" ? (
-        <button type="button" onClick={() => onSelect(pid)} className="rounded text-left text-[15px] text-ink decoration-line-strong underline-offset-4 hover:underline" title="Show in the request">
+      {pid && (line.provenance === "client" || line.provenance === "reply") ? (
+        <button type="button" onClick={() => onSelect(pid)} className="rounded text-left text-[15px] text-ink decoration-line-strong underline-offset-4 hover:underline" title={line.spans.length === 0 ? "Show in the reply" : "Show in the request"}>
           {body}
         </button>
       ) : (
@@ -33,6 +39,7 @@ function LineView({ line, list, onSelect }: { line: BriefLine; list: boolean; on
         </span>
       ) : null}
       {line.reason ? <span className="ml-2 text-[13px] text-user-ink">✎ label changed by you · “{line.reason}”</span> : null}
+      {line.reply && line.provenance !== "edited" && !sameWords(line.reply.quote, line.text) ? <span className="mt-0.5 block font-mono text-[13px] text-ink-3">client reply: “{line.reply.quote}”</span> : null}
     </span>
   );
 }

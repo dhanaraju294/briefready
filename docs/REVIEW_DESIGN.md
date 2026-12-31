@@ -509,9 +509,25 @@ A Confirmed model paraphrase never reaches the brief.
 
 **Cost.** Two small dependencies (Lucide icons, self-hosted fonts) and axe-core for tests only. One bundle, about 170 KB gzipped.
 
-## 12b. Reply round (Module 12)
+## 12b. Reply round (Module 12, built)
 
-The client's reply becomes a new source with `R` units. It goes through the same citation, guard and support path. "Razorpay" confirms the provider slot only. A conflicting value is flagged through the slot comparison in part 9.
+**What the plan asks (I3).** The user pastes the client's answer. Each answered field moves from To be confirmed to ✓ Confirmed · client reply with a quote from the reply; unanswered fields stay as they were; an answer that conflicts with the request is flagged. Brief, checklist and questions update together. Done when "Razorpay" confirms the provider and nothing else, and every update carries a quote.
+
+**How professionals do it.** Support desks and RFI logs match an answer to the question it answers first, then record it against that one item only, with the exact words kept as the audit trail. Requirements tools (DOORS, Jama) treat a stakeholder answer as a new source revision: the old wording stays, the new statement is traced to the item it changes, and a contradiction opens a clarification instead of silently overwriting. BriefReady follows the same three steps.
+
+**1. Match each answer to a sent question** (`reply/answers.ts`). The questions are stored as they were sent (`SentQuestion`: number, text, frame, the fields it covers), so a reply is matched against what the client actually saw, even if the user edits the questions later. An answer is found by, in order: its number ("2."), a quoted line of the question (`>` quotes and pasted question text), or its topic (slot cues in `lexicon/reply.json` 1.0.0, the words people use when answering rather than requesting). Greetings and sign-offs are skipped. A bare "Yes." or "x" settles nothing (`substantive()`). Closed questions read the reply with the longest phrase winning, so "not now" reads as later, not now.
+
+**2. Settle only the fields that answer addresses** (`reply/merge.ts`). Each answer clause becomes one point with `origin: "client_reply"` and its quote from the reply (`R` units; citations, guard and support check are the same as for the request). A clause settles only the fields its question covers. A merged question ("budget; domain") settles each field from its own clause. A hedge in the reply ("not sure yet", "will tell you") leaves the field open with the reason "nothing is settled yet". Status per sent question: Answered, Partly answered, Not settled, Unclear (the reply does not say which way) or No answer.
+
+**3. Flag conflicts.** When a reply value differs from a request value for the same slot, both become Unclear and a `reply_conflict` question is added: "You wrote {quote} at first and {other} in your reply. Which one should we go with?" Nothing is overwritten silently.
+
+**Payments split (coverage 1.4.0).** "Payments" was one detail with one question, so "We use Razorpay" could not confirm the provider without also confirming the methods. It is now two details, `payment_methods` (UPI, cards, cash on delivery) and `payment_provider` (Razorpay, gateway), asked in one merged question: "How should customers pay online: UPI, cards, cash on delivery? Do you already use a payment provider such as Razorpay?" The split is definitional and applied to all scenario sets alike: four labels were updated (one of them in the unseen set), as recorded in the scenario header. No other label changed.
+
+**Storage.** The draft keeps an optional reply (`StoredReply`: text, time received, the request fingerprint and the questions as sent). A reply whose request fingerprint no longer matches is dropped on restore (`replyDropped`). Reviewing the same request again keeps the reply; a new request starts without one; Clear all removes it.
+
+**Interface.** The Questions tab has a "Paste the client's reply" step. After matching, it shows the summary ("4 answered · 1 partly · 1 still open"), each sent question with its status and the quoted answer, then the questions still open. The source pane switches between Request and Client reply; selecting a point from the reply shows the reply. Brief and checklist lines show "✓ Confirmed · client reply" and, when the line reads differently from the reply, the quote. Copied text tags these lines "(✓ client reply)"; the message to the client carries no tags. Edit reply and Remove reply undo the round completely.
+
+**Cost.** No extra model call: matching runs on the device with rules, so a reply never leaves the browser.
 
 ---
 

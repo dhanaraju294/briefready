@@ -9,6 +9,12 @@
  * COVERAGE_SECOND  written after v1.1.0 was frozen and scored once (gaps raised 40/45, raised
  *                  items right 40/44, type 7/8); its misses then informed v1.2.0.
  * COVERAGE_UNSEEN  written after v1.2.0 was frozen; never used for tuning.
+ *
+ * v1.4.0 (Module 12) split one decision into two: how customers pay (UPI, cards, cash on delivery)
+ * and which provider takes the money (Razorpay …), so an answer naming one settles only that one.
+ * Four labels were updated for that split, in all sets alike: a request naming UPI and cash but
+ * no provider now also expects `payment_provider`; one naming neither, or only the provider, now
+ * also expects `payment_methods`. No other label changed.
  */
 import type { ProjectType } from "../contracts";
 import type { Topic } from "../model";
@@ -112,7 +118,7 @@ export const COVERAGE_DEV: readonly Scenario[] = [
       { topic: "responsibility", value: "Client uploads course videos", phrase: "We will upload the course videos" },
     ],
     type: "ecommerce",
-    missing: ["order_handling", "catalogue_content", "store_policies", "dates", "definition_of_done", "constraints"],
+    missing: ["payment_methods", "order_handling", "catalogue_content", "store_policies", "dates", "definition_of_done", "constraints"],
   },
   {
     name: "app with login and notifications",
@@ -153,7 +159,7 @@ export const COVERAGE_SECOND: readonly Scenario[] = [
       { topic: "date", value: "Needed in 3 weeks", phrase: "Need it in 3 weeks" },
     ],
     type: "ecommerce",
-    missing: ["deliverables", "content", "responsibilities", "definition_of_done", "constraints", "catalogue_content", "store_policies"],
+    missing: ["payment_provider", "deliverables", "content", "responsibilities", "definition_of_done", "constraints", "catalogue_content", "store_policies"],
   },
   {
     name: "NGO site with donations and volunteer form",
@@ -207,7 +213,7 @@ export const COVERAGE_SECOND: readonly Scenario[] = [
       { topic: "acceptance", value: "Sign-off after test orders", phrase: "We'll sign off after testing a few test orders" },
     ],
     type: "ecommerce",
-    missing: ["payment_provider", "order_handling", "constraints"],
+    missing: ["payment_methods", "payment_provider", "order_handling", "constraints"],
   },
   {
     name: "WordPress redesign",
@@ -262,7 +268,7 @@ export const COVERAGE_UNSEEN: readonly Scenario[] = [
       { topic: "feature", value: "Shipping only within Andhra Pradesh", phrase: "Ship only within Andhra Pradesh" },
     ],
     type: "ecommerce",
-    missing: ["order_handling", "store_policies", "content", "dates", "responsibilities", "definition_of_done", "constraints"],
+    missing: ["payment_methods", "order_handling", "store_policies", "content", "dates", "responsibilities", "definition_of_done", "constraints"],
   },
   {
     name: "school app",

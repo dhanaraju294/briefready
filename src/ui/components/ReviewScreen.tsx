@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { RevisedPoint } from "../../core/brief/revise";
 import type { Session } from "../useSession";
-import { TYPE_ORDER, TYPE_WORDS, type LabelKey } from "../view";
+import { sideOf, TYPE_ORDER, TYPE_WORDS, type LabelKey, type SourceSide } from "../view";
 import { setUserType } from "../edits";
 import { BriefTab, ChecklistTab } from "./BriefTab";
 import { CopyBar } from "./CopyBar";
@@ -21,6 +21,11 @@ export function ReviewScreen({ session, focusOnMount }: { session: Session; focu
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<LabelKey | "all">("all");
   const [focusQ, setFocusQ] = useState<number | null>(null);
+  const [side, setSide] = useState<SourceSide>("request");
+  const replyText = session.reply?.text ?? null;
+  useEffect(() => {
+    if (!replyText) setSide("request");
+  }, [replyText]);
   const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ review: null, brief: null, checklist: null, questions: null });
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -28,7 +33,14 @@ export function ReviewScreen({ session, focusOnMount }: { session: Session; focu
     if (focusOnMount) heading.current?.focus();
   }, [focusOnMount]);
 
-  const select = useCallback((id: string | null) => setSelectedId(id), []);
+  const select = useCallback(
+    (id: string | null) => {
+      setSelectedId(id);
+      const p = id ? session.revised?.verification.points.find((x) => x.id === id) : undefined;
+      if (p && session.reply) setSide(sideOf(p));
+    },
+    [session.revised, session.reply],
+  );
   const clearFocusQ = useCallback(() => setFocusQ(null), []);
 
   if (!review || !run) return null;
@@ -56,6 +68,7 @@ export function ReviewScreen({ session, focusOnMount }: { session: Session; focu
     setTab("review");
     setFilter("all");
     const p = review.verification.points.find((x) => x.id === id);
+    if (p && replyText) setSide(sideOf(p));
     requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-point='${id}']`)?.scrollIntoView({ block: "nearest" }));
     if (p) announce(`Selected: ${p.value}.`);
   };
@@ -82,10 +95,20 @@ export function ReviewScreen({ session, focusOnMount }: { session: Session; focu
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
         <div className="lg:sticky lg:top-[80px] lg:flex lg:max-h-[calc(100vh-104px)] lg:flex-col max-lg:[&>section]:max-h-[52vh]">
-          <SourcePane text={run.source.text} review={review} selected={selected} onSelect={selectFromSource} filter={filter} onFilter={(f) => {
-            setFilter(f);
-            setTab("review");
-          }} />
+          <SourcePane
+            text={run.source.text}
+            review={review}
+            selected={selected}
+            onSelect={selectFromSource}
+            filter={filter}
+            onFilter={(f) => {
+              setFilter(f);
+              setTab("review");
+            }}
+            replyText={replyText}
+            side={side}
+            onSide={setSide}
+          />
           <div className="mt-4 hidden rounded-2xl border border-line bg-card px-5 py-4 lg:block">
             <Switch checked={session.localOnly} onChange={toggleLocal} disabled={session.busy} label="Local-only" description={session.busy ? "Reviewing again…" : "Review with rules only. Nothing leaves your device."} />
           </div>
@@ -122,7 +145,27 @@ export function ReviewScreen({ session, focusOnMount }: { session: Session; focu
                 {tab === "review" ? <ReviewTab review={review} edit={session.edit} selectedId={selectedId} onSelect={select} filter={filter} onFilter={setFilter} onAsk={ask} /> : null}
                 {tab === "brief" ? <BriefTab review={review} edit={session.edit} onSelect={selectFromSource} /> : null}
                 {tab === "checklist" ? <ChecklistTab review={review} edit={session.edit} /> : null}
-                {tab === "questions" ? <QuestionsTab review={review} edit={session.edit} focus={focusQ} onFocused={clearFocusQ} /> : null}
+                {tab === "questions" ? (
+                  <QuestionsTab
+                    review={review}
+                    edit={session.edit}
+                    focus={focusQ}
+                    onFocused={clearFocusQ}
+                    reply={session.reply}
+                    onReply={(t) => {
+                      const problem = session.setReply(t);
+                      if (!problem) {
+                        setSide("reply");
+                        announce("Reply matched. Brief, checklist and questions updated.");
+                      }
+                      return problem;
+                    }}
+                    onRemoveReply={() => {
+                      session.removeReply();
+                      announce("Reply removed. The review is back to the request alone.");
+                    }}
+                  />
+                ) : null}
               </div>
               <div className="rounded-b-2xl border-t sm:sticky sm:bottom-0 border-line bg-card/95 px-4 py-3 backdrop-blur-sm sm:px-6">
                 <CopyBar review={review} />

@@ -18,7 +18,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 9 | Brief, checklist and provenance | Rules 5, 6 · F7 · F10 · relabel and dismiss with reason | ✅ |
 | 10 | State, storage and copy | F9 · F11 · Clear all · plain text and Markdown · Clipboard API + fallback | ✅ |
 | 11 | Interface | F1 · F2 · I1 highlight · labels and counts · tabs · notices · responsive · WCAG 2.2 AA | ✅ |
-| 12 | Client-reply round | I3 | ⬜ |
+| 12 | Client-reply round | I3 · answer matching by number, quote or topic · one field per answer · conflicts flagged · payments split into methods and provider | ✅ |
 | 13 | Quality and delivery | ≥ 20 labelled fixtures · 7.4 metrics harness · Playwright e2e · axe-core · strict CSP · Vercel · README disclosures | ⬜ |
 
 ## Full checklist from the plan
@@ -70,7 +70,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 
 ### Contract (5.5)
 - [x] Zod `ModelReview` with unit-id citations, per-request id enum and portable strict JSON Schema; model cannot output "missing" (M1 ✅)
-- [ ] Code-added fields: span, check (matched / not_found / guarded), origin (request / client_reply / user) (types ✅ in M1; span, check and origin filled by M3 ✅; user edits M9 ✅ as `edit` and line provenance; replies M12)
+- [x] Code-added fields: span, check (matched / not_found / guarded), origin (request / client_reply / user) (types ✅ in M1; span, check and origin filled by M3 ✅; user edits M9 ✅ as `edit` and line provenance; replies M12 ✅ as `origin: "client_reply"` with `reply{effect, quote, spans}`)
 
 ### Privacy, security, oversight (6)
 - [x] No accounts, no database; drafts in browser storage with visible Clear all (M10 ✅ storage and Clear all; button in M11)
@@ -86,7 +86,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 ### Improvements (7.2)
 - [x] I1 Proof-linked labels: click-to-highlight with Matched indicator, one-line downgrade reasons (M3 reasons and spans ✅, M11 ✅: selecting a row outlines its quote in the request and announces it; selecting a mark selects its row)
 - [x] I2 Context packs: website, e-commerce, mobile app; user can change type; "Not needed"; core topics always checked (M4 first version ✅; M11 ✅ type switch and Not needed buttons; 80% relevance judged in M13)
-- [ ] I3 Client-reply round: answered fields → ✓ Confirmed · client reply with quote; unanswered untouched; conflicts flagged (M12)
+- [x] I3 Client-reply round: answered fields → ✓ Confirmed · client reply with quote; unanswered untouched; conflicts flagged (M12 ✅: "We use Razorpay." settles the provider, not methods or refunds; every reply update carries its quote; conflicts set both sides Unclear and add a question; brief, checklist and questions come from one revision; reply stored with the draft and removable)
 
 ### Metrics (7.4), checked in M13
 - [ ] 0 Confirmed items without a verified quote

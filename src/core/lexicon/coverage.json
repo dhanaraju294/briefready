@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "basis": "Core topics: the problem statement's own list (deliverables, pages and features, content and who supplies it, deadline and dates, other responsibilities, constraints, definition of done). Feature key details: Rule 4 of the plan. Context packs: plan improvement I2 and strategy 5.6 (website, e-commerce, mobile app), written by our team as discovery prompts, never requirements.",
   "nouns": {
     "website": "site",
@@ -393,35 +393,62 @@
       ],
       "details": [
         {
-          "id": "payment_provider",
-          "label": "Payment method and provider",
+          "id": "payment_methods",
+          "label": "How customers pay",
           "rank": "what",
-          "why": "Online payment confirmed; how customers pay and through which provider is not.",
-          "ask": "How should customers pay online: UPI, cards, cash on delivery? Do you already use a payment provider such as Razorpay?",
+          "why": "Online payment confirmed; which ways customers can pay (UPI, cards, cash on delivery) is not.",
+          "ask": "How should customers pay online: UPI, cards, cash on delivery?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "upi",
+                "gpay",
+                "google pay",
+                "phonepe",
+                "bhim",
+                "card",
+                "cards",
+                "card payment",
+                "credit card",
+                "debit card",
+                "net banking",
+                "netbanking",
+                "wallet",
+                "cash on delivery",
+                "cod",
+                "cash only",
+                "pay on delivery",
+                "bank transfer",
+                "emi"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "payment_provider",
+          "label": "Payment provider",
+          "rank": "what",
+          "why": "Online payment confirmed; which payment provider (gateway) takes the money is not.",
+          "ask": "Do you already use a payment provider such as Razorpay, or should we set one up?",
           "satisfiedBy": [
             {
               "terms": [
                 "payment provider",
                 "payment gateway",
+                "gateway",
                 "razorpay",
                 "paytm",
-                "phonepe",
                 "cashfree",
                 "stripe",
                 "paypal",
-                "upi",
-                "gpay",
-                "google pay",
                 "instamojo",
                 "ccavenue",
                 "payu",
-                "cash on delivery",
-                "cod",
-                "card payment",
-                "credit card",
-                "debit card",
-                "net banking",
-                "cash only"
+                "phonepe business",
+                "phonepe payment gateway",
+                "billdesk",
+                "juspay",
+                "easebuzz"
               ]
             }
           ]
@@ -1110,6 +1137,9 @@
     "ecommerce": {
       "label": "E-commerce",
       "items": [
+        {
+          "ref": "payment_methods"
+        },
         {
           "ref": "payment_provider"
         },

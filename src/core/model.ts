@@ -64,5 +64,21 @@ export interface Evidence {
   readonly precision: "phrase" | "unit";
 }
 
+/** How a client reply settles an Unclear point of the request (Module 12). */
+export type ResolutionEffect = "confirmed" | "excluded" | "kept" | "clarified" | "replaced";
+
+export interface PointReply {
+  readonly effect: ResolutionEffect;
+  /** The reply words that settle it. */
+  readonly quote: string;
+  /** Offsets in the reply. */
+  readonly spans: readonly Span[];
+  readonly unitIds: readonly string[];
+  /** The number of the question it answers, as sent. */
+  readonly question: number;
+  /** For "clarified": the answer point that now carries the detail. */
+  readonly answerPointId?: string;
+}
+
 /** Who proposed a point before verification: the AI review or the rule-based reviewer. */
 export type ProposedBy = "ai" | "rules";
