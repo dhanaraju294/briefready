@@ -20,6 +20,8 @@ export type CopyResult =
 export interface FallbackElement {
   value: string;
   readOnly: boolean;
+  /** Styled through the CSSOM, which a strict Content-Security-Policy allows (a style attribute it blocks). */
+  readonly style: { cssText: string };
   setAttribute(name: string, value: string): void;
   select(): void;
   setSelectionRange(start: number, end: number): void;
@@ -55,7 +57,7 @@ export function fallbackCopy(text: string, doc: FallbackDocument | undefined): b
   el.setAttribute("aria-hidden", "true");
   el.setAttribute("tabindex", "-1");
   // Off screen but rendered (display:none cannot be selected); 16px stops iOS zooming in.
-  el.setAttribute("style", "position:fixed;top:0;left:-9999px;opacity:0;font-size:16px;");
+  el.style.cssText = "position:fixed;top:0;left:-9999px;opacity:0;font-size:16px;";
   doc.body.appendChild(el);
   let ok = false;
   try {

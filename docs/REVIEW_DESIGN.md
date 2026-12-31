@@ -491,6 +491,24 @@ A Confirmed model paraphrase never reaches the brief.
 
 **Cost.** No network, no dependency, a few kilobytes of code. Drafts stay on the device: no account and no database (plan section 9).
 
+## 14. Interface (Module 11, built)
+
+**Problem.** Every rule above only helps if the user can see it at a glance: which words back each label, why a point was downgraded, what is still missing, and what will be copied. The screen must stay calm with a dozen rows, work on a phone, and never rely on colour.
+
+**How others do it.** Proofreading and review tools (Grammarly, Google Docs suggestions, GitHub review) keep the source on one side and the findings on the other, link the two both ways, and mark findings with underline styles as well as tint. WAI-ARIA Authoring Practices define tabs (roving focus, arrow, Home and End keys) and polite live regions for status. WCAG 2.2 AA asks for 1.4.1 not colour alone, 2.4.11 focus not obscured, 2.5.8 target size, and keyboard access for scrollable regions. axe-core is the industry checker. A strict Content-Security-Policy with no inline script or style is the standard defence against injected markup.
+
+**What BriefReady does.**
+- **Two screens.** Paste (text box, counter, samples, privacy note) and Review. Review has the client's request on the left, on paper in a serif face, sticky on wide screens, and four tabs on the right: Review, Brief, Checklist, Questions with its count. One copy bar sits under the tabs.
+- **Proof links (I1).** Each quote is marked in its label's tint and underline style (solid confirmed, dotted unclear or vague, dashed out of scope, wavy for the words that changed a label). Selecting a row outlines its words and announces the quote; selecting marked words selects their row. Counts per label double as filters.
+- **Calm rows.** Secondary actions appear only where they are needed: unclear and selected rows show Change label; edit and remove icons on brief, checklist and question rows show on hover or keyboard focus, and always on touch screens.
+- **All logic outside components.** `ui/edits.ts` (every control as a pure update on `ReviewEdits`, and `undoChange`) and `ui/view.ts` (counts, order, marks, question links, counter, title) are tested in Node: every listed change undoes back to `{}` and the original review in any order; marks tile the text exactly for every sample and random input. Writing the tests found one bug: a Not needed mark without a reason was dropped by the tidy step. It is fixed and tested.
+- **State** is one hook, `useSession`. It autosaves the draft, flushes on `pagehide`, restores on load with a notice, and reacts to Clear all in another tab. The Local-only switch re-runs the review with the rules and keeps the user's edits.
+- **Accessibility.** Words and symbols on every label; ARIA tabs; polite announcements for copy, edits and selection; focusable scroll regions; visible focus; reduced motion honoured. axe-core reports no violations on seven states, including 390 px mobile. On phones the copy bar follows the panel instead of floating over it.
+- **Security.** React renders all model and client text as text; there is no `innerHTML`. The build carries a meta CSP (`default-src 'self'`, no inline script or style, `connect-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`). `vercel.json` sends the same policy with `frame-ancestors 'none'`, `nosniff`, `no-referrer` and a narrow Permissions-Policy. The clipboard fallback styles its hidden textarea through the CSSOM, which the policy allows, instead of a style attribute. The built app was exercised under the policy with zero violations.
+- **Look.** Quiet graphite chrome, one blue accent, IBM Plex Sans, Serif and Mono served from the app (no font CDN), Lucide icons at 16 px, weights 400 and 500, sentence case, no gradients, glows or emoji.
+
+**Cost.** Two small dependencies (Lucide icons, self-hosted fonts) and axe-core for tests only. One bundle, about 170 KB gzipped.
+
 ## 12b. Reply round (Module 12)
 
 The client's reply becomes a new source with `R` units. It goes through the same citation, guard and support path. "Razorpay" confirms the provider slot only. A conflicting value is flagged through the slot comparison in part 9.

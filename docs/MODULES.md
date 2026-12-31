@@ -17,7 +17,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 8 | Question engine | Rule 7 · F8 · ranking ladder 5.4 · merge · cap 6 · options · ranking notes | ✅ |
 | 9 | Brief, checklist and provenance | Rules 5, 6 · F7 · F10 · relabel and dismiss with reason | ✅ |
 | 10 | State, storage and copy | F9 · F11 · Clear all · plain text and Markdown · Clipboard API + fallback | ✅ |
-| 11 | Interface | F1 · F2 · I1 highlight · labels and counts · tabs · notices · responsive · WCAG 2.2 AA | ⬜ |
+| 11 | Interface | F1 · F2 · I1 highlight · labels and counts · tabs · notices · responsive · WCAG 2.2 AA | ✅ |
 | 12 | Client-reply round | I3 | ⬜ |
 | 13 | Quality and delivery | ≥ 20 labelled fixtures · 7.4 metrics harness · Playwright e2e · axe-core · strict CSP · Vercel · README disclosures | ⬜ |
 
@@ -41,8 +41,8 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [x] Core topics: deliverables · pages and features · content and who supplies it · deadline and dates · other responsibilities · constraints (budget, platform, hosting) · definition of done (M4 ✅)
 
 ### Workflow and input (4.3)
-- [x] One request, up to 8,000 characters, clear errors (M1 ✅; UI counter in M11)
-- [ ] Built-in samples (M11)
+- [x] One request, up to 8,000 characters, clear errors (M1 ✅; M11 ✅ live counter with near and over states, Ctrl/⌘+Enter)
+- [x] Built-in samples (M11 ✅: bakery, one-line, saree shop, clinic app; made up, no real clients)
 - [x] Non-project text gets "No project request found" (M5; M7 ✅ uses the same result when the model returns not_a_request and the rules agree)
 - [x] Relabel with a short reason, dismiss a flag, edit any line; each change tagged (M9 ✅: `ReviewEdits`, `changes`, `ignored`; M11 controls)
 - [x] Plain text for WhatsApp, Markdown for email and docs; questions copy as a ready-to-send message (M10 ✅; buttons in M11)
@@ -79,13 +79,13 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [x] Local-only switch (M5 engine: `reviewWithRules` with its notice; M11 adds the toggle)
 - [x] API key only server-side; 8,000-character cap; per-IP rate limit; timeout (M7 ✅: key read only by the server, separation test; per-IP and global token buckets; 14 s deadline)
 - [x] Prompt injection: delimited data, no tools, schema + verifier (M3 verifier ✅, M7 ✅; "not a request" needs the rules to agree)
-- [ ] Model output rendered as text, never HTML; strict CSP (M11, M13)
-- [ ] Nothing sent automatically; brief opens "Draft, not yet confirmed by client"; no confidence numbers (M9 ✅ brief header, no scores; M11 screen)
-- [ ] Not colour alone; WCAG 2.2 AA with axe-core; announcements; text equivalent of highlight; plain polite questions (M11, M8)
+- [x] Model output rendered as text, never HTML; strict CSP (M11 ✅: no `innerHTML` anywhere, React text only; meta CSP in the build with no inline script or style and `connect-src 'self'`; the same policy plus `frame-ancestors 'none'` as a header in `vercel.json`, kept equal by a test; checked with zero violations on the built app. M13 verifies the live deployment)
+- [x] Nothing sent automatically; brief opens "Draft, not yet confirmed by client"; no confidence numbers (M9 ✅ brief header, no scores; M11 ✅: review only on the button, copy only on the button, the brief tab shows the status line)
+- [x] Not colour alone; WCAG 2.2 AA with axe-core; announcements; text equivalent of highlight; plain polite questions (M8 ✅ questions; M11 ✅: every label has a word and a symbol, every mark a distinct underline style; axe-core clean on paste, review, relabel form, brief, checklist, questions and 390 px mobile; polite live region for copy, edits and selection; ARIA tabs with arrow, Home and End keys. M13 adds the Playwright run to CI)
 
 ### Improvements (7.2)
-- [ ] I1 Proof-linked labels: click-to-highlight with Matched indicator, one-line downgrade reasons (M3 reasons and spans ✅, M11 interface)
-- [ ] I2 Context packs: website, e-commerce, mobile app; user can change type; "Not needed"; core topics always checked (M4 first version ✅; M11 type switch and dismiss buttons; 80% relevance judged in M13)
+- [x] I1 Proof-linked labels: click-to-highlight with Matched indicator, one-line downgrade reasons (M3 reasons and spans ✅, M11 ✅: selecting a row outlines its quote in the request and announces it; selecting a mark selects its row)
+- [x] I2 Context packs: website, e-commerce, mobile app; user can change type; "Not needed"; core topics always checked (M4 first version ✅; M11 ✅ type switch and Not needed buttons; 80% relevance judged in M13)
 - [ ] I3 Client-reply round: answered fields → ✓ Confirmed · client reply with quote; unanswered untouched; conflicts flagged (M12)
 
 ### Metrics (7.4), checked in M13
@@ -104,7 +104,8 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 The plan (3.1) cut the earlier 17-module strategy down to what the problem statement asks for. These stay out of scope on purpose: approval workflows, version history, scope-change tracking, feasibility and effort estimates, dependency graphs, risk scoring, multi-message import, document uploads, multilingual input.
 
 ## Known extraction weaknesses, for Module 13
-Found while building Modules 4–9, kept honest rather than tuned on test sets:
+Found while building Modules 4–11, kept honest rather than tuned on test sets:
+- Seen on the M11 screen: "My nephew will send the photos" fills both Content from and Responsibilities; the checklist row "Text, images, logo and who sends them" reads Confirmed when only the photos were settled (Rule 4: a confirmed part does not confirm the rest).
 - "log in" and "Teachers will post the updates" not read as features or responsibilities; brand questions asked when adding to an existing site; event responsibilities; salon booking rules.
 - "event schedule" read as a page; "provide **all** the content" Unclear because of the totality word ("I'll write all the text myself" leaves Content from To be confirmed).
 - "No need for a web version right now" and "Maybe loyalty points later" not shown; a bare "Track"; "Blog" taken from "write the blog posts"; Excel listings data.

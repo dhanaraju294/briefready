@@ -365,6 +365,7 @@ function fakeDocument(copyWorks = true) {
       const el = {
         value: "",
         readOnly: false,
+        style: { cssText: "" },
         attrs: {} as Record<string, string>,
         setAttribute(n: string, v: string) {
           this.attrs[n] = v;
@@ -399,6 +400,8 @@ describe("clipboard: Clipboard API with a fallback", () => {
     expect(f.log).toEqual(["append", "select", "range 0-13", 'copy "line 1\nline 2"', "remove", "focus restored"]);
     expect(f.el()?.readOnly).toBe(true);
     expect(f.el()?.attrs["aria-hidden"]).toBe("true");
+    expect(f.el()?.attrs.style).toBeUndefined(); // no style attribute: a strict CSP would block it
+    expect(f.el()?.style.cssText).toContain("left:-9999px");
   });
 
   it("no Clipboard API (plain http, old browser): fallback", async () => {
