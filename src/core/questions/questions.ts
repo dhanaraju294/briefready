@@ -20,6 +20,7 @@ import type { Span, Topic } from "../model";
 import { TOPICS } from "../model";
 import { coverageKnowledge, RANKS, type Rank } from "../gaps/knowledge";
 import type { CoverageReport, MissingItem } from "../gaps/coverage";
+import { clauseSpan, UNSETTLED_CODES } from "../evidence/clause";
 import RAW from "../lexicon/questions.json";
 import type { VagueFlag } from "../scan/scan";
 import type { ReviewPoint, SourceAnalysis, Verification } from "../verify/verify";
@@ -199,18 +200,8 @@ export function buildQuestions(input: QuestionInput, kb: QuestionKnowledge = QUE
   /** Sentences that hold a verified point: only their vague words can raise a question. */
   const withPoints = new Set(v.points.flatMap((p) => p.evidence.spans.map((s) => sentenceAt(s.start))));
 
-  /**
-   * The words to quote for a point: its evidence plus the words that made it unclear ("Maybe",
-   * "if budget allows"), kept inside the units the evidence sits in. "You wrote “Maybe a blog
-   * later”" tells the client what is being asked; "You wrote “blog”" does not.
-   */
-  const clauseOf = (p: ReviewPoint, codes: ReadonlySet<string>): Span => {
-    const units = a.units.filter((u) => p.evidence.spans.some((s) => s.start < u.end && u.start < s.end));
-    const inside = (s: Span) => units.some((u) => s.start >= u.start && s.end <= u.end);
-    const spans = [...p.evidence.spans, ...p.reasons.filter((r) => codes.has(r.code)).flatMap((r) => r.spans).filter(inside)];
-    return { start: Math.min(...spans.map((x) => x.start)), end: Math.max(...spans.map((x) => x.end)) };
-  };
-  const UNSETTLED = new Set(["hedge", "deferral", "condition", "uncertain_exclusion"]);
+  const clauseOf = (p: ReviewPoint, codes: ReadonlySet<string>): Span => clauseSpan(p, a.units, codes);
+  const UNSETTLED = UNSETTLED_CODES;
   const byPointId = new Map(v.points.map((p) => [p.id, p]));
 
   const out: Candidate[] = [];
@@ -266,6 +257,8 @@ export function buildQuestions(input: QuestionInput, kb: QuestionKnowledge = QUE
       if (contradiction && !date.contradiction) date.contradiction = { p, other: contradiction.spans[0] as Span };
       else if (vagueSpans.length > 0 && !date.vague) date.vague = { term: vagueSpans[0] as Span, anchor };
       else if ((codes.has("hedge") || codes.has("deferral") || codes.has("condition")) && !date.unsettled) date.unsettled = p;
+      // Unclear for another reason (the reviewer's doubt, or the user's relabel): ask if it is fixed.
+      else if (!date.unsettled) date.unsettled = p;
       continue;
     }
     if (p.topic === "style") {

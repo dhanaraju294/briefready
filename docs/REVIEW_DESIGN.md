@@ -4,7 +4,7 @@ The review is the product: every point it shows must be traceable to the client'
 
 Nothing from the Round 1 plan is dropped. The seven rules, the five labels, the guard, Missing computed by code, the six-question cap, masking and the fallback all stay. What changes is *how* they are done: simpler mechanisms that are harder to get wrong.
 
-Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). Part 8 is built and tested (Module 4). Part 10 is built and tested (Module 5). Part 11b is built and tested (Module 6). Part 4 is built and tested (Module 7). Part 11 is built and tested (Module 8). The rest is the design that Module 9 implements.
+Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). Part 8 is built and tested (Module 4). Part 10 is built and tested (Module 5). Part 11b is built and tested (Module 6). Part 4 is built and tested (Module 7). Part 11 is built and tested (Module 8). Part 12 is built and tested (Module 9). Part 12b is the design for Module 12.
 
 ---
 
@@ -417,10 +417,44 @@ The output has exactly the model's schema and is parsed by the same per-request 
 - **Properties checked:** masking is exact and reversible, no planted value survives, and 8,000 characters take well under 50 ms.
 - **Test-suite fix found on the way:** fast-check 5's `fc.assert` returns a promise. Property tests that did not `await` it could only fail through the run's exit code, not as a failed test. All 15 are now awaited.
 
-## 12. Brief and reply round (Modules 9, 12)
+## 12. Brief, checklist and corrections (Module 9, built)
 
-- **Brief:** a template filled only from Confirmed points. Everything else reads "To be confirmed". It opens "Draft, not yet confirmed by client". User edits are tagged ✎.
-- **Reply round:** the client's reply becomes a new source with `R` units. It goes through the same citation, guard and support path. "Razorpay" confirms the provider slot only. A conflicting value is flagged through the slot comparison in part 9.
+**Problem.** The brief must state only what the client confirmed. Everything else must read "To be confirmed", and no AI wording may slip in (Rule 5, Step 4). The user must be able to correct anything, and every correction must stay visibly theirs (Rule 6, F10). The brief, the checklist, the Missing items and the questions must never disagree.
+
+**How professionals do it.**
+- *Requirements traceability:* ISO/IEC/IEEE 29148 and the strategy document's evidence records keep, for each requirement, a source, a span, a status and who changed it. Track-changes in document editors keeps each author's edits attributed.
+- *Grounded, extractive generation:* in grounded-citation systems, claims shown to users are copied from the source rather than paraphrased, so they cannot add facts.
+- *Template briefs:* agency brief templates use fixed sections, with "TBC" for anything not agreed.
+
+**What BriefReady does** (`src/core/brief/`, `src/core/lexicon/brief.json` v1.0.0).
+- **Template** (`buildBrief`): the plan's fields in the plan's order. Deliverable · Pages · Features · *what* details · Style · *style* items · Deadline · Content from · Responsibilities · *who* items · Budget, hosting · *constraints* items · Done when · Other notes · Not included. The brief opens "Draft brief · Confirmed details only · Draft, not yet confirmed by client".
+- **Coverage decides what each field shows:** a core field lists the Confirmed points that coverage counts for that topic, so a field is "To be confirmed" exactly when its topic is Missing or Unclear. Pages and Features share one core topic and each shows its own points. Detail and pack items get a field: filled when confirmed ("Contact page contents: Contact should have WhatsApp and map"), "To be confirmed" when missing. Constraints list any part still missing ("₹25k; Hosting and domain: To be confirmed"). Confirmed points that no field shows go to "Other notes", so nothing the client confirmed can vanish (a tested invariant).
+- **Extractive lines (Rule 5):** a line uses the reviewer's wording only when every word, number, month and address in it comes from the client's sentence (`clientWordsOnly`); label words such as "Deadline" and "page" are allowed. Otherwise the line is the client's own quote. The M3 support check tolerates a paraphrase that shares one word ("Fast responsive website"); the brief does not.
+- **Unclear never fills a field.** It shows as "To be confirmed · client wrote “Maybe online ordering later”", quoting the clause that makes it unsettled (shared helper `evidence/clause.ts`, also used by the questions). A date asked as a question reads "By 15 January (requested, not yet agreed)". Out of scope items are listed under "Not included" with their quote. "Could not verify" items never appear.
+- **Duplicates:** the same words cited twice make one line, and a line inside another line is folded into it.
+- **Checklist** (`buildChecklist`): built from the brief, so the two always agree. One row per confirmed deliverable, page and feature; "Page list", "Feature list" and similar rows while those are To be confirmed; a row per detail or pack item; and fixed rows for content, live date and sign-off (from walkthrough A).
+- **Corrections** (`reviseReview` takes the stored outcome plus `ReviewEdits`, plain Zod-checked data that Module 10 saves):
+  - *Relabel* needs a reason (3–140 characters). The label changes, coverage and questions are recomputed, and the line is tagged ✎ Edited by you with the reason. An exclusion cannot become a Confirmed feature; the user adds a line instead.
+  - *Dismiss a flag* needs a reason. The word raises no question. A point that is only that word ("Visual style: simple") becomes Confirmed, tagged ✎; a point that says more ("…like the Starbucks site") stays Unclear.
+  - *Not needed* (detail and pack items only; core topics cannot be dismissed) removes the field, the row and the question.
+  - *Change the project type* swaps the context pack and keeps every core topic. It also lets a "No project request found" text be reviewed.
+  - *Edit, remove or add* brief lines, checklist rows and questions; edits are tagged ✎ Edited by you and additions ✎ Added by you. The question opening line is editable. Brief and checklist text is not evidence: it never changes labels, coverage or questions (the client decides).
+  - An edit that no longer matches the review (unknown id, no reason, not allowed, no change) is reported in `ignored`, never applied. Every applied edit is listed in `changes`.
+
+**Result.** Walkthrough A's brief and checklist match the plan's figure, plus a To be confirmed field for each extra Missing item (Step 3). Walkthrough B gives the plan's table: pages confirmed, online ordering never a feature, "requested" date, nephew's photos, Not included. Invariants hold over all 44 corpus requests and in a 200-run property test with random relabels, flag dismissals and "Not needed" choices:
+- every client line comes from a Confirmed point and links to its span;
+- every quoted line and hint is verbatim;
+- every Missing item has a To be confirmed field;
+- every Confirmed point is shown, and core topics always appear;
+- the checklist matches the brief;
+- relabelled lines are tagged with the reason;
+- the same edits give the same result.
+
+A Confirmed model paraphrase never reaches the brief.
+
+## 12b. Reply round (Module 12)
+
+The client's reply becomes a new source with `R` units. It goes through the same citation, guard and support path. "Razorpay" confirms the provider slot only. A conflicting value is flagged through the slot comparison in part 9.
 
 ---
 

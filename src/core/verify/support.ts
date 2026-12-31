@@ -184,3 +184,33 @@ export function focusSpans(value: string, text: string, cited: readonly { start:
   }
   return out.length > 0 ? out : [...cited];
 }
+
+/**
+ * Rule 5 for the brief: does a point's wording use only the client's words?
+ *
+ * The support check above allows a paraphrase that shares one content word with the cited text.
+ * The brief is stricter (extractive): every content word, number, month and address in the point
+ * must come from the client's text (or be a label word such as "Deadline" or "page"), otherwise
+ * the brief shows the client's own quote instead of the reviewer's wording.
+ *
+ * @param value   the point as stated
+ * @param context the client's words the point cites (its units)
+ * @param allowed extra words the template itself may use ("page", "screen")
+ */
+export function clientWordsOnly(value: string, context: string, allowed: readonly string[] = []): { readonly ok: boolean; readonly extra: readonly string[] } {
+  const v = details(value);
+  const c = details(context);
+  const ok = new Set(allowed.map((w) => stem(w)));
+  const extra: string[] = [];
+  for (const n of v.numbers) if (!c.numbers.has(n)) extra.push(fmt(n));
+  for (const m of v.months) if (!c.months.has(m)) extra.push(`month ${m}`);
+  for (const a of v.addresses) if (!c.addresses.has(a)) extra.push(a);
+  for (const t of tokenize(value)) {
+    if (!t.isWord || STOP.has(t.norm) || MONTHS[t.norm] !== undefined || /\d/u.test(t.norm)) continue;
+    const s = stem(t.norm);
+    if (LABEL_WORDS.has(t.norm) || LABEL_STEMS.has(s) || ok.has(s)) continue;
+    if (!c.stems.some((x) => sameStem(x, s))) extra.push(t.norm);
+  }
+  const unique = [...new Set(extra)];
+  return { ok: unique.length === 0, extra: unique };
+}

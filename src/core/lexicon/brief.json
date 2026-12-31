@@ -1,0 +1,159 @@
+{
+  "version": "1.0.0",
+  "basis": "Plan Rule 5 (brief and checklist filled by a template from Confirmed items only), Rule 6 (edits tagged), F7, F10, Step 3 (every Missing item has a To be confirmed field), Step 4 (no free model prose), walkthrough A draft brief and checklist, walkthrough B (asked date reads 'requested').",
+  "title": "Draft brief",
+  "status": "Draft, not yet confirmed by client",
+  "subtitle": "Confirmed details only",
+  "checklistTitle": "Deliverables checklist",
+  "tbc": "To be confirmed",
+  "clientWrote": "client wrote",
+  "requested": "requested, not yet agreed",
+  "maxHintChars": 80,
+  "templateWords": [
+    "page",
+    "screen",
+    "section"
+  ],
+  "fields": [
+    {
+      "id": "deliverable",
+      "label": "Deliverable",
+      "core": "deliverables"
+    },
+    {
+      "id": "pages",
+      "label": "Pages",
+      "labelByType": {
+        "mobile_app": "Screens"
+      },
+      "core": "pages_features",
+      "onlyTopics": [
+        "page"
+      ],
+      "list": true,
+      "show": "points_or_missing"
+    },
+    {
+      "id": "features",
+      "label": "Features",
+      "core": "pages_features",
+      "onlyTopics": [
+        "feature"
+      ],
+      "show": "points_or_missing"
+    },
+    {
+      "id": "items_what",
+      "items": "what"
+    },
+    {
+      "id": "style",
+      "label": "Style",
+      "topics": [
+        "style"
+      ],
+      "show": "points"
+    },
+    {
+      "id": "items_style",
+      "items": "style"
+    },
+    {
+      "id": "deadline",
+      "label": "Deadline",
+      "core": "dates"
+    },
+    {
+      "id": "content",
+      "label": "Content from",
+      "core": "content"
+    },
+    {
+      "id": "responsibilities",
+      "label": "Responsibilities",
+      "core": "responsibilities"
+    },
+    {
+      "id": "items_who",
+      "items": "who"
+    },
+    {
+      "id": "constraints",
+      "label": "Budget, hosting",
+      "core": "constraints"
+    },
+    {
+      "id": "items_constraints",
+      "items": "constraints"
+    },
+    {
+      "id": "done",
+      "label": "Done when",
+      "core": "definition_of_done"
+    },
+    {
+      "id": "items_done",
+      "items": "done"
+    },
+    {
+      "id": "other",
+      "label": "Other notes",
+      "rest": true
+    },
+    {
+      "id": "excluded",
+      "label": "Not included",
+      "excluded": true
+    }
+  ],
+  "checklist": [
+    {
+      "id": "deliverables",
+      "from": "deliverable",
+      "each": true,
+      "empty": "Deliverable"
+    },
+    {
+      "id": "pages",
+      "from": "pages",
+      "each": true,
+      "empty": "Page list",
+      "emptyByType": {
+        "mobile_app": "Screen list"
+      }
+    },
+    {
+      "id": "features",
+      "from": "features",
+      "each": true,
+      "empty": "Feature list"
+    },
+    {
+      "id": "items_what",
+      "items": "what"
+    },
+    {
+      "id": "content",
+      "from": "content",
+      "label": "Text, images, logo and who sends them"
+    },
+    {
+      "id": "items_who",
+      "items": "who"
+    },
+    {
+      "id": "live_date",
+      "from": "deadline",
+      "label": "Live date",
+      "labelByType": {
+        "mobile_app": "Release date",
+        "other": "Delivery date"
+      }
+    },
+    {
+      "id": "signoff",
+      "from": "done",
+      "label": "Sign-off conditions"
+    }
+  ]
+}
