@@ -258,7 +258,9 @@ function align(reply: SourceAnalysis, sent: readonly SentQuestion[], slotCues: R
   for (const u of reply.units) {
     const plain = bare(u.text);
     if (signedOff && words(u.text) <= 4) continue; // the name under "Regards,"
-    if (signOffs.has(plain)) {
+    // "Regards," or "Regards, Ravi" on one line
+    const head = plain.split(",")[0] ?? "";
+    if (signOffs.has(plain) || (plain.includes(",") && signOffs.has(head) && words(u.text) <= head.split(" ").length + 3)) {
       signedOff = true;
       continue;
     }
@@ -522,6 +524,19 @@ export function answerReply(input: AnswerInput): ReplyAnswers {
       continue;
     }
 
+    // A number is strong evidence, but clients renumber or skip. When the words fit exactly one other
+    // question and nothing about its own, settle nothing and say so: a wrong field is worse than an open one.
+    if (b.how === "number") {
+      const own = CLOSED.has(s.frame)
+        ? polarity(quote) !== null || kb().frames[s.frame as ClosedFrame].first.test(quote) || kb().frames[s.frame as ClosedFrame].second.test(quote)
+        : (qCue.get(s.n)?.(quote) ?? true);
+      const others = own ? [] : sent.filter((o) => o.n !== s.n && qCue.get(o.n)?.(quote));
+      if (others.length === 1) {
+        done("unclear_which", [], `Answer ${s.n} reads like an answer to question ${(others[0] as SentQuestion).n}. Check the numbering with the client.`);
+        continue;
+      }
+    }
+
     /* closed questions: two readings */
     const dateInQuestion = new Set((s.text.match(new RegExp(DATE_RE.source, "giu")) ?? []).map((d) => d.toLowerCase()));
     const newDate = (quote.match(new RegExp(DATE_RE.source, "giu")) ?? []).some((d) => !dateInQuestion.has(d.toLowerCase()));
@@ -555,7 +570,12 @@ export function answerReply(input: AnswerInput): ReplyAnswers {
       }
       const effect = spec[pick].effect;
       const as: ResolutionEffect = effect === "confirm" ? "confirmed" : effect === "exclude" ? "excluded" : "kept";
-      for (const ps of pointSlots) resolutions.set(ps.id, { effect: as, quote, spans, unitIds: units, question: s.n });
+      // The quote is the part of the reply that carries the answer, word for word.
+      const cue = chosen.length > 0 ? b.pieces.filter((p) => chosen.some((h) => p.start <= h.start && h.end <= p.end)) : [];
+      const at = cue.length > 0 ? cue : b.pieces;
+      const cueQuote = ws(text.slice((at[0] as Piece).start, (at[0] as Piece).end));
+      const cueSpans = at.slice(0, 1).map((p) => ({ start: p.start, end: p.end }));
+      for (const ps of pointSlots) resolutions.set(ps.id, { effect: as, quote: cueQuote, spans: cueSpans, unitIds: [(at[0] as Piece).unit.id], question: s.n });
       for (const fs of slots.filter((x) => x.kind === "flag")) answeredFlags.add(fs.id);
       usedSpans.push(...spans);
       done("answered", slots.map((x) => x.id));

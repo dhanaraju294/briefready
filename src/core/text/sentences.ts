@@ -15,7 +15,7 @@
  *   - Inline lists ("1. Home 2. Menu 3. Contact", "a. ... b. ...", "• ... • ...") are split
  *     into their items, so each item can be cited on its own.
  */
-import { splitParagraphs, trimmed, type TextSegment } from "./segment";
+import { splitParagraphs, trimmed, type TextSegment } from "./segment.js";
 
 export interface Sentence extends TextSegment {
   readonly index: number;

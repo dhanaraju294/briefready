@@ -377,7 +377,7 @@ describe("properties", () => {
         everyUpdateQuoted(r, text);
         expect(r.questions.questions.length).toBeLessThanOrEqual(6);
       }),
-      { numRuns: 120 },
+      { numRuns: Number(process.env.PROPERTY_RUNS ?? 120) },
     );
   });
 
@@ -432,5 +432,38 @@ describe("the draft keeps the reply", () => {
     const d2 = withReply(d1, null, now);
     expect(d2.reply).toBeUndefined();
     expect(rebuildDraft(d2).revised).toEqual(BAKERY_BASE.before);
+  });
+});
+
+describe("numbered answers must fit their question", () => {
+  // Bakery order: 1 contact contents, 2 date, 3 menu content and updates, 4 done, 5 budget and hosting, 6 style.
+  it("an answer under the wrong number settles nothing and says which question it fits", () => {
+    const text = "1. Phone, WhatsApp and the map.\n2. Budget is ₹25,000 and we have a domain on GoDaddy.";
+    const r = withReplyText(BAKERY_BASE, text);
+    expect(block(r, 1)?.status).toBe("answered");
+    expect(block(r, 2)?.status).toBe("unclear_which");
+    expect(block(r, 2)?.why).toBe("Answer 2 reads like an answer to question 5. Check the numbering with the client.");
+    expect(missing(r)).toContain("constraints");
+    expect(point(r, "p10")?.reply).toBeUndefined();
+    everyUpdateQuoted(r, text);
+  });
+
+  it("a correctly numbered reply is untouched by the check", () => {
+    const r = withReplyText(BAKERY_BASE, "2. That is the live date.\n5. Budget is ₹25,000.");
+    expect(block(r, 2)?.status).toBe("answered");
+    expect(block(r, 5)?.status).toBe("partly"); // budget given, hosting and domain still open
+  });
+
+  it("“Regards, Ravi” on one line is a sign-off, and a closed answer quotes only its own words", () => {
+    const text = "2. It is the live date.\nRegards, Ravi";
+    const r = withReplyText(BAKERY_BASE, text);
+    expect(block(r, 2)?.status).toBe("answered");
+    expect(point(r, "p10")?.reply?.quote).toBe("It is the live date.");
+    everyUpdateQuoted(r, text);
+  });
+
+  it("an answer that fits no question keeps its number", () => {
+    const r = withReplyText(BAKERY_BASE, "1. Phone, WhatsApp and the map.\n4. When my wife is happy with it.");
+    expect(block(r, 4)?.status).not.toBe("unclear_which");
   });
 });

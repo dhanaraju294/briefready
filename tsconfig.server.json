@@ -1,0 +1,11 @@
+{
+  "//": "Type-checks the Vercel function exactly as Node runs it: native ES modules, so every relative import needs its .js extension and JSON needs an import attribute. `npm run typecheck` runs it.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": ["api"]
+}

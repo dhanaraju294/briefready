@@ -7,7 +7,7 @@
  * Whatever the data says, the output is limited by the schema and every point is checked by
  * the verifier, so a successful injection can at most produce points that fail verification.
  */
-import { renderUnits, type Unit } from "../text/units";
+import { renderUnits, type Unit } from "../text/units.js";
 
 /** Bumped whenever the wording changes, so measured results (Module 13) name the prompt they used. */
 export const PROMPT_VERSION = "review-1.0.0";

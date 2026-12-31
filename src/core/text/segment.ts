@@ -6,8 +6,8 @@
  * The splitter is tuned for that. Every segment keeps exact original offsets so later
  * modules (rule scanner, interpretation guard, highlight) never lose the link to the source.
  */
-import type { Span } from "../model";
-import type { Sentence } from "./sentences";
+import type { Span } from "../model.js";
+import type { Sentence } from "./sentences.js";
 
 export interface TextSegment extends Span {
   readonly text: string;
@@ -55,8 +55,8 @@ export function splitParagraphs(text: string): TextSegment[] {
   return out;
 }
 
-export type { Sentence } from "./sentences";
-export { splitSentences } from "./sentences";
+export type { Sentence } from "./sentences.js";
+export { splitSentences } from "./sentences.js";
 
 /**
  * Split one sentence into clauses at commas (not inside numbers like 8,000),

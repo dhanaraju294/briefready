@@ -15,9 +15,9 @@
  * `maxUnitChars` is packed into several units at clause boundaries, so a citation stays
  * specific enough for the interpretation guard and the highlight.
  */
-import type { Span } from "../model";
-import { splitClauses, trimmed } from "./segment";
-import { splitSentences, type Sentence } from "./sentences";
+import type { Span } from "../model.js";
+import { splitClauses, trimmed } from "./segment.js";
+import { splitSentences, type Sentence } from "./sentences.js";
 
 export interface Unit extends Span {
   /** "S1", "S2" ... for the request; "R1", "R2" ... for a client reply. */

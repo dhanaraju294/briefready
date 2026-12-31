@@ -16,8 +16,14 @@ import { reviewWithRules, type RuleReview } from "../core/rules/review";
 import { analyseSource, type AnalysedSource, type SourceAnalysis } from "../core/verify/verify";
 import { REVIEW_API_PATH, ReviewApiRequest, ReviewApiResponse } from "./contract";
 
-/** A little longer than the server's deadline, so the server's own timeout answer arrives first. */
-export const CLIENT_TIMEOUT_MS = 16_000;
+/**
+ * A little longer than the server's deadline (11 s), so the server's own timeout answer arrives
+ * first. Worst case to copyable questions: this, plus the local review (well under a second),
+ * stays under the plan's 15 s target. A test keeps the three numbers in order.
+ */
+export const CLIENT_TIMEOUT_MS = 12_500;
+/** Plan 7.4: time from paste to copyable questions. */
+export const PASTE_TO_QUESTIONS_TARGET_MS = 15_000;
 
 export interface RunReviewOptions {
   /** Local-only mode: the AI call is off and nothing leaves the device. */

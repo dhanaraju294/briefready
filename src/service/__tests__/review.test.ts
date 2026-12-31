@@ -196,3 +196,13 @@ describe("runReview: local-only mode and cancelling", () => {
     expect(f).toHaveBeenCalledWith(REVIEW_API_PATH, expect.objectContaining({ method: "POST" }));
   });
 });
+
+describe("latency budget (plan 7.4: under 15 s from paste to copyable questions)", () => {
+  it("server deadline < browser timeout < target, with room for the local review", async () => {
+    const { REVIEW_DEADLINE_MS, MIN_RETRY_MS } = await import("../../server/review");
+    const { CLIENT_TIMEOUT_MS, PASTE_TO_QUESTIONS_TARGET_MS } = await import("../review");
+    expect(REVIEW_DEADLINE_MS).toBeLessThan(CLIENT_TIMEOUT_MS);
+    expect(CLIENT_TIMEOUT_MS + 1_500).toBeLessThanOrEqual(PASTE_TO_QUESTIONS_TARGET_MS);
+    expect(MIN_RETRY_MS).toBeLessThan(REVIEW_DEADLINE_MS / 2);
+  });
+});

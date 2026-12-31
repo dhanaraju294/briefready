@@ -8,16 +8,17 @@
  * Stateless and silent: nothing is stored, and no request or response text is logged. The only
  * observability is an optional `onEvent` hook that receives codes and counts, never text.
  */
-import { buildMessages, buildRetryMessage, type ChatMessage } from "../core/ai/prompt";
-import { parseModelReview } from "../core/ai/parse";
-import { modelReviewJsonSchema } from "../core/contracts";
-import { API_LIMITS, ReviewApiRequest, type ApiErrorCode } from "../service/contract";
-import { callOpenRouter, DEFAULT_MODEL, type CompletionResult } from "./openrouter";
-import { RateLimiter } from "./rateLimit";
+import { buildMessages, buildRetryMessage, type ChatMessage } from "../core/ai/prompt.js";
+import { parseModelReview } from "../core/ai/parse.js";
+import { modelReviewJsonSchema } from "../core/contracts.js";
+import { API_LIMITS, ReviewApiRequest, type ApiErrorCode } from "../service/contract.js";
+import { callOpenRouter, DEFAULT_MODEL, type CompletionResult } from "./openrouter.js";
+import { RateLimiter } from "./rateLimit.js";
 
-export const REVIEW_DEADLINE_MS = 14_000;
+/** Whole call, retry included. With the browser's timeout on top, paste to copyable questions stays under the plan's 15 s. */
+export const REVIEW_DEADLINE_MS = 11_000;
 /** A retry starts only if at least this much of the deadline is left. */
-export const MIN_RETRY_MS = 5_000;
+export const MIN_RETRY_MS = 4_000;
 
 export interface ReviewEvent {
   readonly status: number;

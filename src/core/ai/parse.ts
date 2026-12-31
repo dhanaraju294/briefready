@@ -4,7 +4,7 @@
  * (which trusts nothing it has not checked itself).
  */
 import type { z } from "zod";
-import { makeModelReview, type ModelReview } from "../contracts";
+import { makeModelReview, type ModelReview } from "../contracts.js";
 
 export type ParseResult =
   | { readonly ok: true; readonly review: ModelReview }

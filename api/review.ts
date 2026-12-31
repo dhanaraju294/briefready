@@ -6,8 +6,8 @@
  *   OPENROUTER_MODEL     optional; defaults to DEFAULT_MODEL until Module 13 picks one
  *   ALLOWED_ORIGINS      optional; comma-separated exact origins
  */
-import { handleReview } from "../src/server/review";
-import { RateLimiter } from "../src/server/rateLimit";
+import { handleReview } from "../src/server/review.js";
+import { RateLimiter } from "../src/server/rateLimit.js";
 
 const limiter = new RateLimiter();
 

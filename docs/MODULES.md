@@ -77,7 +77,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [x] Stateless server, bodies not logged (M7 ✅: no storage, no console output in any path, error bodies carry only a code)
 - [x] Masking with placeholders, restored on screen (M6: `maskText`, `renderMaskedUnits`, `restoreReview`, `maskSummary`; M7 sends only masked units; M11 shows the summary)
 - [x] Local-only switch (M5 engine: `reviewWithRules` with its notice; M11 adds the toggle)
-- [x] API key only server-side; 8,000-character cap; per-IP rate limit; timeout (M7 ✅: key read only by the server, separation test; per-IP and global token buckets; 14 s deadline)
+- [x] API key only server-side; 8,000-character cap; per-IP rate limit; timeout (M7 ✅: key read only by the server, separation test; per-IP and global token buckets; 11 s deadline, 12.5 s in the browser since M13)
 - [x] Prompt injection: delimited data, no tools, schema + verifier (M3 verifier ✅, M7 ✅; "not a request" needs the rules to agree)
 - [x] Model output rendered as text, never HTML; strict CSP (M11 ✅: no `innerHTML` anywhere, React text only; meta CSP in the build with no inline script or style and `connect-src 'self'`; the same policy plus `frame-ancestors 'none'` as a header in `vercel.json`, kept equal by a test; checked with zero violations on the built app. M13 verifies the live deployment)
 - [x] Nothing sent automatically; brief opens "Draft, not yet confirmed by client"; no confidence numbers (M9 ✅ brief header, no scores; M11 ✅: review only on the button, copy only on the button, the brief tab shows the status line)

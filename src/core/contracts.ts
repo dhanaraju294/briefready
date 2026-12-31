@@ -10,7 +10,7 @@
  * Spans, check results and origin are added by our code after verification, never by the model.
  */
 import { z } from "zod";
-import { TOPICS } from "./model";
+import { TOPICS } from "./model.js";
 
 export const LIMITS = {
   /** Maximum request length in characters (plan 4.3, 6). */

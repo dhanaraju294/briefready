@@ -96,7 +96,7 @@ The strict locator from Module 1 stays: NFKC normalisation, quote and dash foldi
 | Body over 128 KB (declared or streamed), invalid UTF-8 or JSON, or the units fail the shared schema (ids `S1`/`R1`…, unique, at most 600 characters each, at most 16,000 in total) | 413 / 400 |
 | No `OPENROUTER_API_KEY` | 503 `ai_unconfigured` (nothing is sent) |
 | Per-IP token bucket (burst 5, 6 a minute) or global bucket (60 a minute) empty | 429 `rate_limited` with `Retry-After` |
-| 14 s deadline for the whole call, retry included (the plan's "under 15 s") | 504 `timeout` |
+| 11 s deadline for the whole call, retry included; the browser gives up at 12.5 s, so the worst case stays under the plan's 15 s (Module 13) | 504 `timeout` |
 
 *Answer handling.* Errors are read from the HTTP status and also from inside a 200 body (top-level `error`, or `choices[0].error` mid-generation). A cut-off, filtered, refused or empty answer counts as unavailable.
 

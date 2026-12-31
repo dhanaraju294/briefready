@@ -12,7 +12,7 @@
  * arrive inside an HTTP 200 (top-level `error`, or `choices[0].error` mid-generation).
  * Nothing here logs or returns the request or response text.
  */
-import type { ChatMessage } from "../core/ai/prompt";
+import type { ChatMessage } from "../core/ai/prompt.js";
 
 export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
