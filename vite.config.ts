@@ -78,7 +78,7 @@ export default defineConfig(({ mode }) => {
     preview: { host: "0.0.0.0", allowedHosts: true },
     test: {
       globals: true,
-      include: ["src/**/*.test.ts", "api/**/*.test.ts"],
+      include: ["src/**/*.test.ts", "api/**/*.test.ts", "eval/**/*.test.ts"],
       environment: "node",
     },
   };
