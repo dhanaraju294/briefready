@@ -3,7 +3,7 @@
  * All logic lives in src/server; this file only reads the environment.
  *
  *   OPENROUTER_API_KEY   required; server-only (never prefixed VITE_, so never bundled)
- *   OPENROUTER_MODEL     optional; defaults to DEFAULT_MODEL until Module 13 picks one
+ *   OPENROUTER_MODEL     optional; defaults to DEFAULT_MODEL (compare models with `npm run eval:live`)
  *   ALLOWED_ORIGINS      optional; comma-separated exact origins
  */
 import { handleReview } from "../src/server/review.js";

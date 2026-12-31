@@ -81,5 +81,5 @@ No change was made to the test-set labels. The definition-of-done question still
 
 - **Second annotator.** One annotator so far; agreement (Cohen’s κ on labels) will be added when the second pass is done.
 - **Context-pack relevance (plan: 80% judged relevant).** Needs a human judgement per suggested question; not scored by code.
-- **A live model run.** The adversarial review stands in for the worst model. A run against the configured OpenRouter model needs an API key and is not part of CI.
+- **A live model run.** The adversarial review stands in for the worst model. `OPENROUTER_API_KEY=… npm run eval:live` scores a real model through the production path (masking, server handler, retry, verifier) and writes `eval/results/live-<model>.json`; it needs the team's key and is not part of CI.
 

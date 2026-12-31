@@ -127,9 +127,13 @@ export function trapsConfirmed(r: RevisedReview, t: TestCase): string[] {
 
 export function evaluateCase(t: TestCase): CaseResult {
   const { a, rules } = analyse(t.text);
-  const ruleOutcome = outcomeFromRules(a, rules, "local_only");
-  const r = reviseOutcome(a, ruleOutcome);
+  const r = reviseOutcome(a, outcomeFromRules(a, rules, "local_only"));
   const adv = reviseOutcome(a, outcomeFromModel(a, adversarialReview(t, a), rules, "adversary"));
+  return { ...scoreReview(t, a, r), unverified: { rules: unverifiedConfirmed(r, a), adversarial: unverifiedConfirmed(adv, a) }, trapsConfirmed: { rules: trapsConfirmed(r, t), adversarial: trapsConfirmed(adv, t) } };
+}
+
+/** Every measure except the rules-versus-adversary pair, for any finished review (rules or a live model). */
+export function scoreReview(t: TestCase, a: SourceAnalysis, r: RevisedReview): Omit<CaseResult, "unverified" | "trapsConfirmed"> {
 
   // items
   let found = 0;
@@ -175,8 +179,6 @@ export function evaluateCase(t: TestCase): CaseResult {
     id: t.id,
     type: { expected: t.type, got: r.notARequest ? "not_a_request" : r.projectType },
     notARequest: { expected: t.type === "not_a_request", got: r.notARequest },
-    unverified: { rules: unverifiedConfirmed(r, a), adversarial: unverifiedConfirmed(adv, a) },
-    trapsConfirmed: { rules: trapsConfirmed(r, t), adversarial: trapsConfirmed(adv, t) },
     traps: t.traps.length,
     missingMissed,
     missingExtra,

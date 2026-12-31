@@ -149,8 +149,9 @@ export function ChecklistTab({ review, edit }: Omit<Props, "onSelect">) {
       </div>
       <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
         {c.rows.map((row) => {
-          const st = ROW_STATE[row.state];
           const open = row.missingParts ?? [];
+          // A row settled only in part says so: the status never claims more than the row does.
+          const st = row.state === "confirmed" && open.length > 0 ? { ...ROW_STATE.confirmed, word: "Confirmed in part" } : ROW_STATE[row.state];
           const value = row.lines.length > 1 || open.length > 0 ? row.lines.map((l) => l.text).join("; ") : null;
           return (
             <li key={row.id} className="group/row grid grid-cols-[132px_minmax(0,1fr)] items-start gap-4 px-5 py-3 max-sm:grid-cols-1 max-sm:gap-1">

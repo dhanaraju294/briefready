@@ -44,7 +44,7 @@ export function CopyBar({ review }: { review: RevisedReview }) {
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div role="radiogroup" aria-label="Copy format" className="inline-flex self-start rounded-lg border border-line bg-raised p-0.5">
         {(["text", "markdown"] as const).map((f) => (
-          <label key={f} className={`inline-flex h-8 cursor-pointer items-center rounded-md px-3 text-[13px] transition-colors duration-150 ease-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${format === f ? "bg-card font-medium text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)]" : "text-ink-2 hover:text-ink"}`}>
+          <label key={f} className={`inline-flex h-8 cursor-pointer items-center whitespace-nowrap rounded-md px-3 text-[13px] transition-colors duration-150 ease-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${format === f ? "bg-card font-medium text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)]" : "text-ink-2 hover:text-ink"}`}>
             <input type="radio" name={`${id}-f`} value={f} checked={format === f} onChange={() => setFormat(f)} className="sr-only" />
             {f === "text" ? "Plain text" : "Markdown"}
           </label>

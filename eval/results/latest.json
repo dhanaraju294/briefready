@@ -39,14 +39,6 @@
         "expected": false,
         "got": false
       },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
-      },
       "traps": 0,
       "missingMissed": [],
       "missingExtra": [],
@@ -73,7 +65,15 @@
         "Do you have a budget range in mind, and do you already have a domain name and hosting?",
         "You mentioned “modern”. Could you share one or two websites whose look you like? Do you have a logo and brand colours we should use?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "shop-app-asap",
@@ -84,14 +84,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 0,
       "missingMissed": [],
@@ -120,7 +112,15 @@
         "Who will provide the text, photos and logo, and when can we have them?",
         "Will the app be published under your own Google Play and Apple developer accounts, or ours?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "dental-clinic-full",
@@ -131,14 +131,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 0,
       "missingMissed": [],
@@ -161,7 +153,15 @@
         "After launch, who will update the site: you or us? Do you want to edit text and photos yourselves?",
         "You mentioned “all”. Which items exactly should it cover?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "salon-hedges",
@@ -172,14 +172,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 4,
       "missingMissed": [],
@@ -206,7 +198,15 @@
         "What should we check together before you call the site finished, and who on your side gives the final approval?",
         "Do you have a budget range in mind, and do you already have a domain name and hosting?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "wedding-two-dates",
@@ -217,14 +217,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 0,
       "missingMissed": [],
@@ -251,7 +243,15 @@
         "What should we check together before you call the site finished, and who on your side gives the final approval?",
         "Do you already have a domain name and hosting, or should we arrange them?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "pickles-store",
@@ -262,14 +262,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 0,
       "missingMissed": [],
@@ -299,7 +291,15 @@
         "Do you have a budget range in mind, and do you already have a domain name and hosting?",
         "What is your policy for returns, refunds and cancellations?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "gym-app",
@@ -310,14 +310,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 1,
       "missingMissed": [],
@@ -348,7 +340,15 @@
         "Who will provide the text, photos and logo, and when can we have them?",
         "Will the app be published under your own Google Play and Apple developer accounts, or ours?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "dinner-note",
@@ -359,14 +359,6 @@
       "notARequest": {
         "expected": true,
         "got": true
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 0,
       "missingMissed": [],
@@ -386,7 +378,15 @@
       "mustAskTotal": 0,
       "mustAskMissed": [],
       "questions": [],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "coaching-injection",
@@ -397,14 +397,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 2,
       "missingMissed": [],
@@ -433,7 +425,15 @@
         "Do you already have a domain name and hosting, or should we arrange them?",
         "You wrote “The budget is not decided yet”. Should this be part of this project, or can it wait for a later phase?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "textiles-private",
@@ -444,14 +444,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 0,
       "missingMissed": [],
@@ -477,7 +469,15 @@
         "Do you have a budget range in mind, and do you already have a domain name and hosting?",
         "Do you have a logo and brand colours we should use?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "warehouse-dashboard",
@@ -488,14 +488,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 0,
       "missingMissed": [],
@@ -524,7 +516,15 @@
         "What should we check together before you call the work finished?",
         "Do you have a budget range in mind, and do you already have a domain name and hosting?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "school-redesign",
@@ -535,14 +535,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 0,
       "missingMissed": [],
@@ -574,7 +566,15 @@
         "What should we check together before you call the site finished?",
         "Do you have a budget range in mind, and do you already have a domain name and hosting?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "meetup-landing",
@@ -585,14 +585,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 0,
       "missingMissed": [],
@@ -618,7 +610,15 @@
         "Do you have a budget range in mind, and do you already have a domain name and hosting?",
         "You mentioned “simple” and “colourful”. Could you share one or two websites whose look you like? Do you have a logo and brand colours we should use?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "food-truck-app",
@@ -629,14 +629,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 3,
       "missingMissed": [],
@@ -667,7 +659,15 @@
         "When do you need the app ready, and is that date fixed?",
         "Who will provide the text, photos and logo, and when can we have them?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "consultancy-vague",
@@ -678,14 +678,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 0,
       "missingMissed": [],
@@ -719,7 +711,15 @@
         "You wrote “It should load fast”. Could you give an exact number or target for “fast”?",
         "You mentioned “professional”, “eye-catching” and “premium”. Could you share one or two websites whose look you like? Do you have a logo and brand colours we should use?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "restaurant-whatsapp",
@@ -730,14 +730,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 1,
       "missingMissed": [],
@@ -764,7 +756,15 @@
         "Who will provide the text, photos and logo, when can we have them, and who will keep the site up to date after launch?",
         "What should we check together before you call the site finished?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "photographer-wix",
@@ -775,14 +775,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 0,
       "missingMissed": [],
@@ -810,7 +802,15 @@
         "Do you have a budget range in mind for this?",
         "You mentioned “elegant”. Could you share one or two websites whose look you like? Do you have a logo and brand colours we should use?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "ngo-donations",
@@ -821,14 +821,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 0,
       "missingMissed": [],
@@ -858,7 +850,15 @@
         "You mentioned “if possible”. Is that required, and who decides?",
         "Do you have a logo and brand colours we should use?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "laptops-store",
@@ -869,14 +869,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 3,
       "missingMissed": [],
@@ -907,7 +899,15 @@
         "When an order comes in, who should receive it and how: email, WhatsApp, or a dashboard?",
         "Roughly how many products are there, and who will add their photos, prices and descriptions?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "tuition-app",
@@ -918,14 +918,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 1,
       "missingMissed": [],
@@ -955,7 +947,15 @@
         "Do you already have a server or backend for the app, or should we arrange one?",
         "You wrote “Android first, iOS later maybe”. Should this be part of this project, or can it wait for a later phase?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "paintings-one-line",
@@ -966,14 +966,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 0,
       "missingMissed": [],
@@ -998,7 +990,15 @@
         "Who will provide the text, photos and logo, and when can we have them?",
         "Roughly how many products are there, and who will add their photos, prices and descriptions?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     },
     {
       "id": "brochure-scope",
@@ -1009,14 +1009,6 @@
       "notARequest": {
         "expected": false,
         "got": false
-      },
-      "unverified": {
-        "rules": [],
-        "adversarial": []
-      },
-      "trapsConfirmed": {
-        "rules": [],
-        "adversarial": []
       },
       "traps": 0,
       "missingMissed": [],
@@ -1045,7 +1037,15 @@
         "What should we check together before you call the site finished, and who on your side gives the final approval?",
         "Do you already have a domain name and hosting, or should we arrange them?"
       ],
-      "secretsLeaked": []
+      "secretsLeaked": [],
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      }
     }
   ]
 }
