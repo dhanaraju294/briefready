@@ -74,7 +74,9 @@ const PREPOSITIONS = new Set([
 
 function forwardRange(view: SentenceView, cue: Cue): Span {
   let end = view.sentence.end;
-  for (const s of view.stops) if (s.start >= cue.end && s.start < end) end = s.start;
+  // A terminator right after the trigger modifies it ("might also want", "maybe also"), it does not end it.
+  const adjacent = (s: Span): boolean => view.tokens.every((t) => !t.isWord || t.start < cue.end || t.start >= s.start);
+  for (const s of view.stops) if (s.start >= cue.end && s.start < end && !(s.end > s.start && adjacent(s))) end = s.start;
   for (const c of view.cues) if (c.category === cue.category && c.start >= cue.end && c.start < end) end = c.start;
   if (cue.category === "NEGATION" && BARE_NEGATORS.has(cue.text.toLowerCase())) {
     let seenContent = false;

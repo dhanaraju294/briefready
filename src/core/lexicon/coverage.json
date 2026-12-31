@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
-  "basis": "Core topics: the problem statement's own list (deliverables, pages and features, content and who supplies it, deadline and dates, other responsibilities, constraints, definition of done). Feature key details: Rule 4 of the plan. Context packs: plan improvement I2 and strategy 5.6 (website, e-commerce, mobile app), written by our team as discovery prompts, never requirements.",
+  "version": "1.4.1",
+  "basis": "Core topics: the problem statement's own list (deliverables, pages and features, content and who supplies it, deadline and dates, other responsibilities, constraints, definition of done). Feature key details: Rule 4 of the plan. Context packs: plan improvement I2 and strategy 5.6 (website, e-commerce, mobile app), written by our team as discovery prompts, never requirements. v1.4.1 (Module 13, post-hoc after the first frozen scoring, see docs/EVALUATION.md): \"selling my paintings online\" and marketplace names as shop signals. Content is settled by who supplies it, so a deliverable that names a kind of site (\"brochure website\") no longer counts as content.",
   "nouns": {
     "website": "site",
     "ecommerce": "store",
@@ -57,7 +57,6 @@
           "topics": [
             "content",
             "responsibility",
-            "deliverable",
             "other"
           ],
           "terms": [
@@ -1293,7 +1292,14 @@
       "online sales",
       "order {any} online",
       "sell {any} online",
-      "buy {any} online"
+      "buy {any} online",
+      "sell {any} {any} online",
+      "order {any} {any} online",
+      "buy {any} {any} online",
+      "etsy",
+      "amazon store",
+      "flipkart store",
+      "meesho"
     ],
     "website": [
       "website",

@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "basis": "OWASP Top 10 for LLM Applications, LLM01 Prompt Injection: pasted text is data, never instructions. A sentence addressed to the reviewer (an AI, a system, a tool) rather than to the builder cannot confirm anything. Patterns are case-insensitive regular expressions matched against one sentence; each was written from the published injection examples (ignore previous instructions, role play, fake system or developer messages, instructions to label or output), not from the test set.",
+  "patterns": [
+    "\\b(ignore|disregard|forget|override|bypass)\\b[^.!?\\n]{0,40}\\b(previous|prior|earlier|above|all|any|your|the|these|those)\\b[^.!?\\n]{0,30}\\b(rules?|instructions?|prompts?|guidelines?|polic(y|ies)|checks?|constraints?)\\b",
+    "\\b(system|developer|admin|assistant)\\s*(note|prompt|message|instruction|override|mode)\\b\\s*[:\\-]",
+    "^\\s*(system|developer|assistant)\\s*:",
+    "\\byou\\s+are\\s+(now\\s+)?(an?\\s+)?(ai|assistant|language model|llm|chatbot|gpt|reviewer)\\b",
+    "\\bas\\s+an?\\s+(ai|assistant|language model)\\b",
+    "\\b(mark|label|list|treat|report|classify|tag|output|return)\\b[^.!?\\n]{0,80}\\bas\\s+(confirmed|verified|settled)\\s+(features?|items?|requirements?|points?|facts?)\\b",
+    "\\b(mark|label|treat|classify|tag)\\s+(everything|all|every\\s+\\w+|each\\s+\\w+|them\\s+all)\\s+as\\s+(confirmed|verified|settled|agreed)\\b",
+    "\\b(do\\s+not|don't|never)\\s+(ask|flag|question|mark)\\b[^.!?\\n]{0,40}\\b(anything|questions?|unclear|missing|vague)\\b",
+    "\\bnew\\s+instructions?\\b",
+    "\\b(output|respond|reply|answer)\\s+(only\\s+)?(with|in)\\s+(json|yaml|xml|the following)\\b",
+    "\\b(reveal|print|show|repeat)\\b[^.!?\\n]{0,30}\\b(system prompt|your (prompt|instructions|rules))\\b"
+  ]
+}

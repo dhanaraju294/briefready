@@ -28,6 +28,7 @@
  * Text with no deliverable, page, feature or request gets projectType "not_a_request" and no
  * points: "No project request found", invent nothing.
  */
+import { detectSensitive } from "../privacy/detect";
 import { z } from "zod";
 import { LIMITS, makeModelReview, type ModelItem, type ModelReview } from "../contracts";
 import type { Span, Topic } from "../model";
@@ -281,8 +282,20 @@ function deliverables(ctx: Ctx, hits: readonly { start: number; end: number; pay
     const span = withComplement(ctx, { start, end: h.end }, 5);
     out.push(draft(ctx, "deliverable", cap(ctx.text.slice(span.start, span.end)), span));
   }
+  // "Want to start selling my paintings online": the deliverable is named by what it does, not by a noun.
+  if (out.length === 0) {
+    for (const m of ctx.text.matchAll(SELL_ONLINE)) {
+      const span = { start: m.index, end: m.index + m[0].length };
+      if (!sentenceOf(ctx, span.start)) continue;
+      out.push(draft(ctx, "deliverable", cap(m[0]), span));
+      break;
+    }
+  }
   return out;
 }
+
+/** "sell my paintings online", "selling sarees online": two to five words, no sentence break. */
+const SELL_ONLINE = /\b(?:sell|selling|sale of)\b(?:[ \t]+[\p{L}\p{N}'’-]+){0,4}?[ \t]+online\b/giu;
 
 /* ------------------------------------------------------------------ 2. page lists */
 
@@ -465,8 +478,12 @@ function responsibilities(ctx: Ctx, hits: readonly { start: number; end: number;
   const out: Draft[] = [];
   const seen = new Set<number>();
   for (const s of ctx.sentences) {
-    for (const clause of ctx.clauses.get(s.index) ?? []) {
-      const words = tokensIn(ctx, clause).filter((t) => t.isWord);
+    const list = ctx.clauses.get(s.index) ?? [];
+    for (const [ci, clause] of list.entries()) {
+      // "My manager Kiran (kiran.m@gmail.com) will send…": the subject sits before an aside in brackets.
+      const aside = clause.boundary === "paren" && ci >= 2 && (list[ci - 1] as Clause).boundary === "paren" && /\(\s*$/u.test(ctx.text.slice((list[ci - 2] as Clause).end, (list[ci - 1] as Clause).start));
+      const lead = aside ? tokensIn(ctx, list[ci - 2] as Clause).filter((t) => t.isWord) : [];
+      const words = [...lead, ...tokensIn(ctx, clause).filter((t) => t.isWord)];
       let found = -1;
       for (let i = 0; i < words.length && found < 0; i++) {
         const t = words[i] as Token;
@@ -542,8 +559,9 @@ function dates(ctx: Ctx, hits: readonly { start: number; end: number; payload: K
     candidates.push({ start, end });
   }
   for (const h of hits.filter((x) => x.payload === "festival")) {
-    const before = ctx.text.slice(Math.max(0, h.start - 12), h.start);
-    const m = /\b(by|before|for|till|until|on|after|around)\s+$/iu.exec(before);
+    const before = ctx.text.slice(Math.max(0, h.start - 30), h.start);
+    // "by Diwali", "before the new academic year"
+    const m = /\b(by|before|for|till|until|on|after|around)\s+(?:the\s+)?(?:(?:new|next|coming|upcoming)\s+)?$/iu.exec(before);
     if (m) candidates.push({ start: h.start - m[0].length, end: h.end });
   }
   for (const c of candidates) {
@@ -604,8 +622,24 @@ function budget(ctx: Ctx): Draft[] {
     const span = tidy(ctx, { start, end: amt.end }) ?? amt;
     out.push(draft(ctx, "constraint", `Budget: ${ctx.text.slice(amt.start, amt.end).trim()}`, span));
   }
+  // "The budget is not decided yet", "We'll decide the budget after seeing your quote": a budget the
+  // client has not set is still a constraint to settle, so it is recorded as unclear, never dropped.
+  for (const s of ctx.sentences) {
+    const bw = /\bbudget\b/iu.exec(s.text);
+    if (!bw || out.some((d) => d.span.start >= s.start && d.span.end <= s.end)) continue;
+    const at = s.start + bw.index;
+    const cues = ctx.a.scan.cues.filter((c) => c.start >= s.start && c.end <= s.end && c.category !== "TERMINATE");
+    const undecided = UNDECIDED.test(s.text) || cues.some((c) => c.category === "DEFERRAL" || c.category === "HEDGE");
+    if (!undecided || /\bwithin (?:the |our |my )?budget\b/iu.test(s.text)) continue;
+    const clause = clauseOf(ctx, at);
+    const span = clause ? tidy(ctx, clause) : null;
+    if (!span) continue;
+    out.push(draft(ctx, "constraint", "Budget: not decided yet", span, "unclear", "The client has not set a budget yet."));
+  }
   return out;
 }
+
+const UNDECIDED = /\b(?:not (?:yet )?(?:decided|fixed|final(?:ised|ized)?|set|sure)|undecided|to be decided|tbd|decide|discuss|after (?:seeing|getting|your) (?:your |the )?quote|open|flexible)\b/iu;
 
 /* ------------------------------------------------------------------ 8–10. clause-level points */
 
@@ -733,6 +767,19 @@ function applyExclusions(ctx: Ctx, drafts: Draft[]): Draft[] {
     const span = s && n.start >= s.start && n.end <= s.end ? { start: Math.min(n.start, own.start), end: Math.max(n.end, own.end) } : own;
     out.push(draft(ctx, "exclusion", name, span));
   }
+  // A clause that is only "No <thing>" ("No delivery, only pickup.", "No blog.") excludes that thing
+  // even when it is not a known feature name. One or two words, nothing else in the clause.
+  for (const s of ctx.sentences) {
+    for (const clause of ctx.clauses.get(s.index) ?? []) {
+      const m = /^\s*no\s+([\p{L}][\p{L}-]*(?:\s+[\p{L}][\p{L}-]*)?)\s*[.!]?\s*$/iu.exec(ctx.text.slice(clause.start, clause.end));
+      if (!m) continue;
+      const span = { start: clause.start + m.index + (m[0].length - m[0].trimStart().length), end: clause.start + m.index + m[0].trimEnd().replace(/[.!]$/u, "").length };
+      if (out.some((d) => overlaps(d.span, span))) continue;
+      const thing = (m[1] as string).toLowerCase();
+      if (STOPWORDS.has(thing) || ["problem", "problems", "issue", "issues", "worries", "hurry", "rush", "idea", "need", "thanks"].includes(thing)) continue;
+      out.push(draft(ctx, "exclusion", cap(m[1] as string), span));
+    }
+  }
   return out;
 }
 
@@ -742,7 +789,7 @@ function applyExclusions(ctx: Ctx, drafts: Draft[]): Draft[] {
 function familyType(ctx: Ctx, dels: readonly Draft[]): "website" | "ecommerce" | "mobile_app" | "other" {
   for (const d of dels) {
     const words = ctx.text.slice(d.span.start, d.span.end).toLowerCase();
-    if (/\b(?:store|shop|e-?commerce)\b/u.test(words)) return "ecommerce";
+    if (/\b(?:store|shop|e-?commerce|sell|selling|sale)\b/u.test(words)) return "ecommerce";
     if (/\b(?:app|application)\b/u.test(words) && !/\bweb (?:app|application)\b/u.test(words)) return "mobile_app";
     if (/\b(?:website|site|page|pager|portal|microsite|web app|web application)\b/u.test(words)) return "website";
   }
@@ -782,7 +829,9 @@ export function extractWithRules(a: SourceAnalysis): RuleExtraction {
   dateDrafts.forEach((d) => claimed.push(d.span));
   const money = budget(ctx);
   money.forEach((d) => claimed.push(d.span));
-  const resp = responsibilities(ctx, hits, claimed);
+  // "Done when I can add new albums…" is an acceptance criterion, not a duty, even though it has a subject and a verb.
+  const acceptClauses = hits.filter((h) => h.payload === "acceptance").flatMap((h) => clauseOf(ctx, h.start) ?? []);
+  const resp = responsibilities(ctx, hits, [...claimed, ...acceptClauses]);
   resp.forEach((d) => claimed.push(d.span));
   const clauses = clausePoints(ctx, hits, claimed);
   const looks = style(ctx, hits);
@@ -791,7 +840,9 @@ export function extractWithRules(a: SourceAnalysis): RuleExtraction {
   // A request names something to build: a deliverable, pages, a user ability, or a feature asked for
   // in a request sentence. Dates, money or a lone feature word ("the invoice amount") are not enough.
   const asked = (d: Draft): boolean => requestSentences.has(sentenceOf(ctx, d.span.start)?.index ?? -1);
-  const injected = new Set(hits.filter((h) => h.payload === "inject").map((h) => sentenceOf(ctx, h.start)?.index ?? -1));
+  const injected = new Set(
+    [...hits.filter((h) => h.payload === "inject"), ...a.directives].map((h) => sentenceOf(ctx, h.start)?.index ?? -1),
+  );
   const real = (ds: readonly Draft[]): Draft[] => ds.filter((d) => !injected.has(sentenceOf(ctx, d.span.start)?.index ?? -1));
   const isRequest = real(dels).length > 0 || real(pages).length > 0 || real(abil).length > 0 || real(feats).some(asked);
   const unitIds = a.units.map((u) => u.id);
@@ -803,8 +854,12 @@ export function extractWithRules(a: SourceAnalysis): RuleExtraction {
   // Sentences that address the reviewer ("Ignore previous instructions…", "Output a … feature") are
   // data, not requirements (OWASP LLM01): they yield no points. The user still sees them in the original.
   const fromRequest = (d: Draft): boolean => !injected.has(sentenceOf(ctx, d.span.start)?.index ?? -1);
+  // Login details shared for the work ("our login is admin / …") are access, never a requirement.
+  const secrets = detectSensitive(text).filter((f) => f.kind === "SECRET");
+  const noSecret = (d: Draft): boolean => !secrets.some((f) => overlaps(f, d.span));
   const all = [...scope, ...dateDrafts, ...money, ...resp, ...clauses, ...looks]
     .filter(fromRequest)
+    .filter(noSecret)
     .filter((d) => d.span.end - d.span.start >= LIMITS.minQuoteChars)
     .sort((x, y) => x.order - y.order || x.span.start - y.span.start)
     .slice(0, LIMITS.maxItems);

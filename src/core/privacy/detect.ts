@@ -172,6 +172,29 @@ function keywordSecrets(text: string): Finding[] {
   return out;
 }
 
+/**
+ * A "user / password" pair a few words after a login keyword: "Our login for the old site is
+ * admin / Tex@2024!", "credentials: ravi / Bakery#1". Only the second half is masked, and only
+ * when it looks like a secret (digit, symbol or mixed case), so "login / signup pages" is left alone.
+ */
+const PAIR =
+  /\b(?:log[ -]?ins?|sign[ -]?ins?|credentials?|user ?names?|user ?ids?|admin (?:login|panel|account))\b[^.\n]{0,60}?(?<![\w/])([^\s/]{2,64})\s*\/\s*([^\s"'”’`/]{4,128})/giu;
+
+function pairSecrets(text: string): Finding[] {
+  const out: Finding[] = [];
+  for (const m of matches(PAIR, text)) {
+    const value0 = m[2] ?? "";
+    const start = m.index + m[0].length - value0.length;
+    const end = trimEnd(text, start, start + value0.length, /[.,;:)\]]/u);
+    const value = text.slice(start, end);
+    if (value.length < 4) continue;
+    const looksSecret = /\d/u.test(value) || /[^\p{L}\p{N}]/u.test(value) || (/\p{Lu}/u.test(value.slice(1)) && /\p{Ll}/u.test(value));
+    if (!looksSecret) continue;
+    out.push({ kind: "SECRET", start, end, text: value, canonical: value });
+  }
+  return out;
+}
+
 const ENTROPY_TOKEN = /(?<![\w/@.-])[A-Za-z0-9+/_=-]{24,}(?![\w/@.-])/gu;
 
 function entropySecrets(text: string): Finding[] {
@@ -350,7 +373,7 @@ export function detectSensitive(text: string): Finding[] {
   for (const re of KEY_FORMATS) {
     for (const m of matches(re, text)) keyFormats.push({ kind: "SECRET", start: m.index, end: m.index + m[0].length, text: m[0], canonical: m[0] });
   }
-  const inner = [...keyFormats, ...keywordSecrets(text), ...emails(text), ...numbers(text), ...ids(text), ...upis(text), ...entropySecrets(text)];
+  const inner = [...keyFormats, ...keywordSecrets(text), ...pairSecrets(text), ...emails(text), ...numbers(text), ...ids(text), ...upis(text), ...entropySecrets(text)];
 
   // Links: a sensitive URL is masked whole; so is any URL with personal data inside (wa.me/91…).
   const links: Finding[] = [];

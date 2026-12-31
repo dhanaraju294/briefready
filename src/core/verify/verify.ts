@@ -16,6 +16,8 @@
  * Every downgrade carries a one-line reason and the spans of the words that caused it, so the
  * interface can say "The client wrote 'Maybe' before this" and highlight both.
  */
+import { z } from "zod";
+import directivesJson from "../lexicon/directives.json";
 import type { CheckResult, Evidence, Label, Origin, PointReply, ProposedBy, SourceKind, Span, Topic } from "../model";
 import type { ModelItem } from "../contracts";
 import { citationContext, resolveCitation, type CitationContext, type ResolvedCitation } from "../evidence/cite";
@@ -45,6 +47,8 @@ export interface SourceAnalysis {
   readonly scan: ScanResult;
   readonly scopes: readonly Scope[];
   readonly citations: CitationContext;
+  /** Sentences addressed to the reviewer ("ignore all earlier rules…"): data, never requirements (OWASP LLM01). */
+  readonly directives: readonly Span[];
 }
 
 export function analyseSource(source: AnalysedSource): SourceAnalysis {
@@ -62,7 +66,17 @@ export function analyseSource(source: AnalysedSource): SourceAnalysis {
     scan,
     scopes: buildScopes(source.text, sentences, scan.cues),
     citations: citationContext(source, normalized, units),
+    directives: findDirectives(sentences),
   };
+}
+
+const DirectivesFile = z.object({ version: z.string(), basis: z.string(), patterns: z.array(z.string().min(3)).min(1) });
+const DIRECTIVES = DirectivesFile.parse(directivesJson).patterns.map((p) => new RegExp(p, "iu"));
+export const DIRECTIVES_VERSION = DirectivesFile.parse(directivesJson).version;
+
+/** Sentences that speak to the reviewer instead of the builder. */
+export function findDirectives(sentences: readonly Sentence[]): Span[] {
+  return sentences.filter((s) => DIRECTIVES.some((re) => re.test(s.text))).map((s) => ({ start: s.start, end: s.end }));
 }
 
 /* ------------------------------------------------------------------ result types */
@@ -77,7 +91,8 @@ export type ReasonCode =
   | "vague"
   | "added_detail"
   | "ai_unclear"
-  | "contradiction";
+  | "contradiction"
+  | "instruction";
 
 export type NoteCode = "asked_as_question" | "whole_sentence";
 
@@ -190,7 +205,9 @@ function verifyOne(a: SourceAnalysis, item: ModelItem, cite: ResolvedCitation, p
   const notes: Note[] = [];
   let excluded = false;
 
-  const negations = cues.filter((c) => c.category === "NEGATION");
+  // An acceptance test states its own condition, negations included ("done when I can add albums
+  // without your help", "no broken links"): a negation inside it is part of the test, not an exclusion.
+  const negations = item.topic === "acceptance" ? [] : cues.filter((c) => c.category === "NEGATION");
   const unsettled = cues.filter((c) => c.category === "HEDGE" || c.category === "DEFERRAL" || c.category === "CONDITION");
 
   if (item.topic === "exclusion") {
@@ -251,6 +268,12 @@ function verifyOne(a: SourceAnalysis, item: ModelItem, cite: ResolvedCitation, p
       text: `The interpretation adds detail the client did not write: ${support.added.map(q).join(", ")}.`,
       spans: [],
     });
+  }
+
+  // Words addressed to the reviewer are data: they can never confirm a requirement.
+  const directive = a.directives.find((d) => cite.spans.some((s) => s.start < d.end && d.start < s.end));
+  if (directive) {
+    reasons.push({ code: "instruction", text: "These words read as an instruction to the reviewer, not as something the client asked for.", spans: [directive] });
   }
 
   if (item.label === "unclear") {

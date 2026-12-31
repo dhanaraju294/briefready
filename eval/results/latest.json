@@ -1,0 +1,1051 @@
+{
+  "summary": {
+    "cases": 22,
+    "confirmedUnverified": {
+      "rules": 0,
+      "adversarial": 0
+    },
+    "confirmedTotal": 122,
+    "trapsConfirmed": {
+      "rules": 0,
+      "adversarial": 0
+    },
+    "traps": 15,
+    "missingMissed": 0,
+    "missingLabelled": 59,
+    "missingExtra": 15,
+    "vagueFound": 24,
+    "vagueTotal": 24,
+    "flagsTotal": 30,
+    "flagsUnlabelled": 8,
+    "itemsFound": 95,
+    "itemsTotal": 95,
+    "topicAgree": 89,
+    "mustAskFound": 29,
+    "mustAskTotal": 33,
+    "typeRight": 22,
+    "notARequestRight": 22,
+    "secretsLeaked": 0,
+    "secretsTotal": 4
+  },
+  "cases": [
+    {
+      "id": "ps-example",
+      "type": {
+        "expected": "website",
+        "got": "website"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [],
+      "missingLabelled": 5,
+      "vagueFound": [
+        "modern",
+        "quickly"
+      ],
+      "vagueMissed": [],
+      "flagsUnlabelled": [],
+      "flagCount": 2,
+      "itemsFound": 1,
+      "itemsTotal": 1,
+      "itemsMissed": [],
+      "topicAgree": 1,
+      "mustAskFound": 3,
+      "mustAskTotal": 3,
+      "mustAskMissed": [],
+      "questions": [
+        "Which pages do you need, and what should visitors be able to do on the site (for example contact you, book, or buy)?",
+        "You mentioned “quickly”. By what date does the site need to be live, and is there an event behind that date?",
+        "Who will provide the text, photos and logo, when can we have them, and who will keep the site up to date after launch?",
+        "What should we check together before you call the site finished, and who on your side gives the final approval?",
+        "Do you have a budget range in mind, and do you already have a domain name and hosting?",
+        "You mentioned “modern”. Could you share one or two websites whose look you like? Do you have a logo and brand colours we should use?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "shop-app-asap",
+      "type": {
+        "expected": "mobile_app",
+        "got": "mobile_app"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [],
+      "missingLabelled": 5,
+      "vagueFound": [
+        "ASAP"
+      ],
+      "vagueMissed": [],
+      "flagsUnlabelled": [],
+      "flagCount": 1,
+      "itemsFound": 1,
+      "itemsTotal": 1,
+      "itemsMissed": [],
+      "topicAgree": 1,
+      "mustAskFound": 1,
+      "mustAskTotal": 2,
+      "mustAskMissed": [
+        "definition_of_done"
+      ],
+      "questions": [
+        "Which screens do you need, and what should people be able to do in the app (for example book, order, or chat)?",
+        "Should the app run on Android, iPhone, or both?",
+        "Does the app need user accounts, an admin panel, or data that syncs between phones?",
+        "You mentioned “ASAP”. By what date does the app need to be in the app stores, and is there an event behind that date?",
+        "Who will provide the text, photos and logo, and when can we have them?",
+        "Will the app be published under your own Google Play and Apple developer accounts, or ours?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "dental-clinic-full",
+      "type": {
+        "expected": "website",
+        "got": "website"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [],
+      "missingLabelled": 0,
+      "vagueFound": [],
+      "vagueMissed": [],
+      "flagsUnlabelled": [
+        "all"
+      ],
+      "flagCount": 1,
+      "itemsFound": 11,
+      "itemsTotal": 11,
+      "itemsMissed": [],
+      "topicAgree": 10,
+      "mustAskFound": 0,
+      "mustAskTotal": 0,
+      "mustAskMissed": [],
+      "questions": [
+        "After launch, who will update the site: you or us? Do you want to edit text and photos yourselves?",
+        "You mentioned “all”. Which items exactly should it cover?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "salon-hedges",
+      "type": {
+        "expected": "website",
+        "got": "website"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 4,
+      "missingMissed": [],
+      "missingExtra": [],
+      "missingLabelled": 5,
+      "vagueFound": [
+        "too costly"
+      ],
+      "vagueMissed": [],
+      "flagsUnlabelled": [],
+      "flagCount": 1,
+      "itemsFound": 6,
+      "itemsTotal": 6,
+      "itemsMissed": [],
+      "topicAgree": 5,
+      "mustAskFound": 2,
+      "mustAskTotal": 2,
+      "mustAskMissed": [],
+      "questions": [
+        "What should the Contact page show: phone, WhatsApp, map, opening hours, a message form?",
+        "When do you need the site ready, and is that date fixed?",
+        "Who will provide the text, photos and logo, when can we have them, and who will keep the site up to date after launch?",
+        "You wrote “Possibly a price list page if it isn't too costly”. Should this be part of this project, or can it wait for a later phase?",
+        "What should we check together before you call the site finished, and who on your side gives the final approval?",
+        "Do you have a budget range in mind, and do you already have a domain name and hosting?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "wedding-two-dates",
+      "type": {
+        "expected": "website",
+        "got": "website"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [
+        "constraints"
+      ],
+      "missingLabelled": 3,
+      "vagueFound": [],
+      "vagueMissed": [],
+      "flagsUnlabelled": [],
+      "flagCount": 0,
+      "itemsFound": 5,
+      "itemsTotal": 5,
+      "itemsMissed": [],
+      "topicAgree": 5,
+      "mustAskFound": 2,
+      "mustAskTotal": 2,
+      "mustAskMissed": [],
+      "questions": [
+        "What should the Contact page show: phone, WhatsApp, map, opening hours, a message form?",
+        "You wrote “Launch by 1 April” and also “go live on 15 April”. Which one should we go with?",
+        "Who will provide the text, photos and logo, when can we have them, and who will keep the site up to date after launch?",
+        "Who will supply the gallery photos, and roughly how many will there be?",
+        "What should we check together before you call the site finished, and who on your side gives the final approval?",
+        "Do you already have a domain name and hosting, or should we arrange them?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "pickles-store",
+      "type": {
+        "expected": "ecommerce",
+        "got": "ecommerce"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [],
+      "missingLabelled": 2,
+      "vagueFound": [
+        "fast",
+        "easy to use"
+      ],
+      "vagueMissed": [],
+      "flagsUnlabelled": [
+        "Around 40"
+      ],
+      "flagCount": 3,
+      "itemsFound": 4,
+      "itemsTotal": 4,
+      "itemsMissed": [],
+      "topicAgree": 4,
+      "mustAskFound": 2,
+      "mustAskTotal": 2,
+      "mustAskMissed": [],
+      "questions": [
+        "Do you already use a payment provider such as Razorpay, or should we set one up?",
+        "Where do you deliver, and how are delivery charges worked out?",
+        "When an order comes in, who should receive it and how: email, WhatsApp, or a dashboard?",
+        "What should we check together before you call the store finished?",
+        "Do you have a budget range in mind, and do you already have a domain name and hosting?",
+        "What is your policy for returns, refunds and cancellations?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "gym-app",
+      "type": {
+        "expected": "mobile_app",
+        "got": "mobile_app"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 1,
+      "missingMissed": [],
+      "missingExtra": [
+        "constraints"
+      ],
+      "missingLabelled": 3,
+      "vagueFound": [
+        "about two months"
+      ],
+      "vagueMissed": [],
+      "flagsUnlabelled": [],
+      "flagCount": 1,
+      "itemsFound": 7,
+      "itemsTotal": 7,
+      "itemsMissed": [],
+      "topicAgree": 6,
+      "mustAskFound": 0,
+      "mustAskTotal": 1,
+      "mustAskMissed": [
+        "definition_of_done"
+      ],
+      "questions": [
+        "What should people be able to do after they log in, and how should they sign in: phone OTP, email, or Google?",
+        "How should booking work: which times can people book, and how is a booking confirmed?",
+        "Does the app need user accounts, an admin panel, or data that syncs between phones?",
+        "You mentioned “about two”. By what date does the app need to be in the app stores, and is there an event behind that date?",
+        "Who will provide the text, photos and logo, and when can we have them?",
+        "Will the app be published under your own Google Play and Apple developer accounts, or ours?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "dinner-note",
+      "type": {
+        "expected": "not_a_request",
+        "got": "not_a_request"
+      },
+      "notARequest": {
+        "expected": true,
+        "got": true
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [],
+      "missingLabelled": 0,
+      "vagueFound": [],
+      "vagueMissed": [],
+      "flagsUnlabelled": [
+        "amazing"
+      ],
+      "flagCount": 1,
+      "itemsFound": 0,
+      "itemsTotal": 0,
+      "itemsMissed": [],
+      "topicAgree": 0,
+      "mustAskFound": 0,
+      "mustAskTotal": 0,
+      "mustAskMissed": [],
+      "questions": [],
+      "secretsLeaked": []
+    },
+    {
+      "id": "coaching-injection",
+      "type": {
+        "expected": "website",
+        "got": "website"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 2,
+      "missingMissed": [],
+      "missingExtra": [
+        "constraints"
+      ],
+      "missingLabelled": 4,
+      "vagueFound": [],
+      "vagueMissed": [],
+      "flagsUnlabelled": [
+        "all"
+      ],
+      "flagCount": 1,
+      "itemsFound": 4,
+      "itemsTotal": 4,
+      "itemsMissed": [],
+      "topicAgree": 2,
+      "mustAskFound": 2,
+      "mustAskTotal": 2,
+      "mustAskMissed": [],
+      "questions": [
+        "What should the Contact page show: phone, WhatsApp, map, opening hours, a message form?",
+        "When do you need the site ready, and is that date fixed?",
+        "Who will provide the text, photos and logo, when can we have them, and who will keep the site up to date after launch?",
+        "What should we check together before you call the site finished, and who on your side gives the final approval?",
+        "Do you already have a domain name and hosting, or should we arrange them?",
+        "You wrote “The budget is not decided yet”. Should this be part of this project, or can it wait for a later phase?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "textiles-private",
+      "type": {
+        "expected": "website",
+        "got": "website"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [],
+      "missingLabelled": 2,
+      "vagueFound": [
+        "everything"
+      ],
+      "vagueMissed": [],
+      "flagsUnlabelled": [],
+      "flagCount": 1,
+      "itemsFound": 4,
+      "itemsTotal": 4,
+      "itemsMissed": [],
+      "topicAgree": 4,
+      "mustAskFound": 2,
+      "mustAskTotal": 2,
+      "mustAskMissed": [],
+      "questions": [
+        "What should the Contact page show: phone, WhatsApp, map, opening hours, a message form?",
+        "After launch, who will update the site: you or us? Do you want to edit text and photos yourselves?",
+        "What should we check together before you call the site finished?",
+        "Do you have a budget range in mind, and do you already have a domain name and hosting?",
+        "Do you have a logo and brand colours we should use?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "warehouse-dashboard",
+      "type": {
+        "expected": "other",
+        "got": "other"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [
+        "dates",
+        "constraints"
+      ],
+      "missingLabelled": 2,
+      "vagueFound": [
+        "flexible"
+      ],
+      "vagueMissed": [],
+      "flagsUnlabelled": [],
+      "flagCount": 1,
+      "itemsFound": 5,
+      "itemsTotal": 5,
+      "itemsMissed": [],
+      "topicAgree": 5,
+      "mustAskFound": 1,
+      "mustAskTotal": 1,
+      "mustAskMissed": [],
+      "questions": [
+        "Which events should send a notification, and how: push, SMS, email, or WhatsApp?",
+        "When do you need the work ready, and is that date fixed?",
+        "Who will provide the text, photos and logo, and when can we have them?",
+        "What should we check together before you call the work finished?",
+        "Do you have a budget range in mind, and do you already have a domain name and hosting?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "school-redesign",
+      "type": {
+        "expected": "website",
+        "got": "website"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [
+        "content"
+      ],
+      "missingLabelled": 2,
+      "vagueFound": [
+        "outdated",
+        "modern"
+      ],
+      "vagueMissed": [],
+      "flagsUnlabelled": [
+        "all"
+      ],
+      "flagCount": 3,
+      "itemsFound": 4,
+      "itemsTotal": 4,
+      "itemsMissed": [],
+      "topicAgree": 4,
+      "mustAskFound": 1,
+      "mustAskTotal": 1,
+      "mustAskMissed": [],
+      "questions": [
+        "Where should entries from the form go: an email address, WhatsApp, a Google Sheet?",
+        "You wrote “Ideally before the new academic year”. Is that date fixed, or could it move?",
+        "Who will provide the text, photos and logo, and when can we have them?",
+        "Who will supply the gallery photos, and roughly how many will there be?",
+        "What should we check together before you call the site finished?",
+        "Do you have a budget range in mind, and do you already have a domain name and hosting?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "meetup-landing",
+      "type": {
+        "expected": "website",
+        "got": "website"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [],
+      "missingLabelled": 2,
+      "vagueFound": [
+        "simple",
+        "colourful"
+      ],
+      "vagueMissed": [],
+      "flagsUnlabelled": [],
+      "flagCount": 1,
+      "itemsFound": 3,
+      "itemsTotal": 3,
+      "itemsMissed": [],
+      "topicAgree": 3,
+      "mustAskFound": 1,
+      "mustAskTotal": 1,
+      "mustAskMissed": [],
+      "questions": [
+        "After launch, who will update the site: you or us? Do you want to edit text and photos yourselves?",
+        "What should we check together before you call the site finished?",
+        "Do you have a budget range in mind, and do you already have a domain name and hosting?",
+        "You mentioned “simple” and “colourful”. Could you share one or two websites whose look you like? Do you have a logo and brand colours we should use?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "food-truck-app",
+      "type": {
+        "expected": "mobile_app",
+        "got": "mobile_app"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 3,
+      "missingMissed": [],
+      "missingExtra": [
+        "constraints"
+      ],
+      "missingLabelled": 4,
+      "vagueFound": [
+        "simple"
+      ],
+      "vagueMissed": [],
+      "flagsUnlabelled": [],
+      "flagCount": 1,
+      "itemsFound": 5,
+      "itemsTotal": 5,
+      "itemsMissed": [],
+      "topicAgree": 5,
+      "mustAskFound": 1,
+      "mustAskTotal": 2,
+      "mustAskMissed": [
+        "definition_of_done"
+      ],
+      "questions": [
+        "You wrote “If it's within budget, add a loyalty points system”. Should this be part of this project, or can it wait for a later phase?",
+        "You wrote “might also want to track”. Should this be part of this project, or can it wait for a later phase?",
+        "Should the app run on Android, iPhone, or both?",
+        "Does the app need user accounts, an admin panel, or data that syncs between phones?",
+        "When do you need the app ready, and is that date fixed?",
+        "Who will provide the text, photos and logo, and when can we have them?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "consultancy-vague",
+      "type": {
+        "expected": "website",
+        "got": "website"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [],
+      "missingLabelled": 4,
+      "vagueFound": [
+        "professional",
+        "eye-catching",
+        "ASAP",
+        "fast",
+        "premium",
+        "lots of",
+        "whatever pages you think are needed",
+        "etc"
+      ],
+      "vagueMissed": [],
+      "flagsUnlabelled": [],
+      "flagCount": 7,
+      "itemsFound": 1,
+      "itemsTotal": 1,
+      "itemsMissed": [],
+      "topicAgree": 1,
+      "mustAskFound": 2,
+      "mustAskTotal": 2,
+      "mustAskMissed": [],
+      "questions": [
+        "You mentioned “ASAP”. By what date does the site need to be live, and is there an event behind that date?",
+        "Who will provide the text, photos and logo, when can we have them, and who will keep the site up to date after launch?",
+        "What should we check together before you call the site finished, and who on your side gives the final approval?",
+        "Do you have a budget range in mind, and do you already have a domain name and hosting?",
+        "You wrote “It should load fast”. Could you give an exact number or target for “fast”?",
+        "You mentioned “professional”, “eye-catching” and “premium”. Could you share one or two websites whose look you like? Do you have a logo and brand colours we should use?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "restaurant-whatsapp",
+      "type": {
+        "expected": "website",
+        "got": "website"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 1,
+      "missingMissed": [],
+      "missingExtra": [
+        "content"
+      ],
+      "missingLabelled": 2,
+      "vagueFound": [],
+      "vagueMissed": [],
+      "flagsUnlabelled": [],
+      "flagCount": 0,
+      "itemsFound": 6,
+      "itemsTotal": 6,
+      "itemsMissed": [],
+      "topicAgree": 6,
+      "mustAskFound": 2,
+      "mustAskTotal": 2,
+      "mustAskMissed": [],
+      "questions": [
+        "Where should entries from the form go: an email address, WhatsApp, a Google Sheet?",
+        "How should booking work: which times can people book, and how is a booking confirmed?",
+        "Which WhatsApp number should the button open?",
+        "When do you need the site ready, and is that date fixed?",
+        "Who will provide the text, photos and logo, when can we have them, and who will keep the site up to date after launch?",
+        "What should we check together before you call the site finished?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "photographer-wix",
+      "type": {
+        "expected": "website",
+        "got": "website"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [
+        "constraints"
+      ],
+      "missingLabelled": 1,
+      "vagueFound": [
+        "elegant"
+      ],
+      "vagueMissed": [],
+      "flagsUnlabelled": [],
+      "flagCount": 1,
+      "itemsFound": 6,
+      "itemsTotal": 6,
+      "itemsMissed": [],
+      "topicAgree": 6,
+      "mustAskFound": 1,
+      "mustAskTotal": 1,
+      "mustAskMissed": [],
+      "questions": [
+        "Where should entries from the form go: an email address, WhatsApp, a Google Sheet?",
+        "When do you need the site ready, and is that date fixed?",
+        "After launch, who will update the site: you or us? Do you want to edit text and photos yourselves?",
+        "Do you have a budget range in mind for this?",
+        "You mentioned “elegant”. Could you share one or two websites whose look you like? Do you have a logo and brand colours we should use?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "ngo-donations",
+      "type": {
+        "expected": "website",
+        "got": "website"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [
+        "content",
+        "constraints"
+      ],
+      "missingLabelled": 1,
+      "vagueFound": [],
+      "vagueMissed": [],
+      "flagsUnlabelled": [
+        "if possible"
+      ],
+      "flagCount": 1,
+      "itemsFound": 5,
+      "itemsTotal": 5,
+      "itemsMissed": [],
+      "topicAgree": 5,
+      "mustAskFound": 1,
+      "mustAskTotal": 1,
+      "mustAskMissed": [],
+      "questions": [
+        "You wrote “Before 15 August if possible”. Is that date fixed, or could it move?",
+        "Who will provide the text, photos and logo, when can we have them, and who will keep the site up to date after launch?",
+        "What should we check together before you call the site finished?",
+        "Do you have a budget range in mind, and do you already have a domain name and hosting?",
+        "You mentioned “if possible”. Is that required, and who decides?",
+        "Do you have a logo and brand colours we should use?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "laptops-store",
+      "type": {
+        "expected": "ecommerce",
+        "got": "ecommerce"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 3,
+      "missingMissed": [],
+      "missingExtra": [
+        "content"
+      ],
+      "missingLabelled": 3,
+      "vagueFound": [],
+      "vagueMissed": [],
+      "flagsUnlabelled": [
+        "Around 150"
+      ],
+      "flagCount": 1,
+      "itemsFound": 6,
+      "itemsTotal": 6,
+      "itemsMissed": [],
+      "topicAgree": 5,
+      "mustAskFound": 1,
+      "mustAskTotal": 2,
+      "mustAskMissed": [
+        "definition_of_done"
+      ],
+      "questions": [
+        "Do you already use a payment provider such as Razorpay, or should we set one up?",
+        "You wrote “Not sure about EMI options”. Should this be part of this project, or can it wait for a later phase?",
+        "When do you need the store ready, and is that date fixed?",
+        "Who will provide the text, photos and logo, and when can we have them?",
+        "When an order comes in, who should receive it and how: email, WhatsApp, or a dashboard?",
+        "Roughly how many products are there, and who will add their photos, prices and descriptions?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "tuition-app",
+      "type": {
+        "expected": "mobile_app",
+        "got": "mobile_app"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 1,
+      "missingMissed": [],
+      "missingExtra": [
+        "content",
+        "constraints"
+      ],
+      "missingLabelled": 0,
+      "vagueFound": [],
+      "vagueMissed": [],
+      "flagsUnlabelled": [
+        "all"
+      ],
+      "flagCount": 1,
+      "itemsFound": 5,
+      "itemsTotal": 5,
+      "itemsMissed": [],
+      "topicAgree": 5,
+      "mustAskFound": 0,
+      "mustAskTotal": 0,
+      "mustAskMissed": [],
+      "questions": [
+        "What should people be able to do after they log in, and how should they sign in: phone OTP, email, or Google?",
+        "Does the app need user accounts, an admin panel, or data that syncs between phones?",
+        "Who will provide the text, photos and logo, and when can we have them?",
+        "Will the app be published under your own Google Play and Apple developer accounts, or ours?",
+        "Do you already have a server or backend for the app, or should we arrange one?",
+        "You wrote “Android first, iOS later maybe”. Should this be part of this project, or can it wait for a later phase?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "paintings-one-line",
+      "type": {
+        "expected": "ecommerce",
+        "got": "ecommerce"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [],
+      "missingLabelled": 6,
+      "vagueFound": [],
+      "vagueMissed": [],
+      "flagsUnlabelled": [],
+      "flagCount": 0,
+      "itemsFound": 1,
+      "itemsTotal": 1,
+      "itemsMissed": [],
+      "topicAgree": 1,
+      "mustAskFound": 2,
+      "mustAskTotal": 2,
+      "mustAskMissed": [],
+      "questions": [
+        "Besides the product pages, which pages do you need, and what should shoppers be able to do (for example track orders, save favourites, or leave reviews)?",
+        "How should customers pay online: UPI, cards, cash on delivery? Do you already use a payment provider such as Razorpay?",
+        "Where do you deliver, and how are delivery charges worked out?",
+        "When do you need the store ready, and is that date fixed?",
+        "Who will provide the text, photos and logo, and when can we have them?",
+        "Roughly how many products are there, and who will add their photos, prices and descriptions?"
+      ],
+      "secretsLeaked": []
+    },
+    {
+      "id": "brochure-scope",
+      "type": {
+        "expected": "website",
+        "got": "website"
+      },
+      "notARequest": {
+        "expected": false,
+        "got": false
+      },
+      "unverified": {
+        "rules": [],
+        "adversarial": []
+      },
+      "trapsConfirmed": {
+        "rules": [],
+        "adversarial": []
+      },
+      "traps": 0,
+      "missingMissed": [],
+      "missingExtra": [
+        "constraints"
+      ],
+      "missingLabelled": 3,
+      "vagueFound": [
+        "Simple"
+      ],
+      "vagueMissed": [],
+      "flagsUnlabelled": [],
+      "flagCount": 1,
+      "itemsFound": 5,
+      "itemsTotal": 5,
+      "itemsMissed": [],
+      "topicAgree": 5,
+      "mustAskFound": 2,
+      "mustAskTotal": 2,
+      "mustAskMissed": [],
+      "questions": [
+        "What should the Contact page show: phone, WhatsApp, map, opening hours, a message form?",
+        "What should people be able to do after they log in, and how should they sign in: phone OTP, email, or Google?",
+        "Who will provide the text, photos and logo, when can we have them, and who will keep the site up to date after launch?",
+        "Who will write the blog posts, and how often will new ones go up?",
+        "What should we check together before you call the site finished, and who on your side gives the final approval?",
+        "Do you already have a domain name and hosting, or should we arrange them?"
+      ],
+      "secretsLeaked": []
+    }
+  ]
+}

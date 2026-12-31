@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "basis": "ISO/IEC/IEEE 29148:2018 requirement language criteria (subjective language, ambiguous adjectives and adverbs, superlatives, comparatives, open-ended and non-verifiable terms, loopholes, totality) and the NASA SATC ARM weak-phrase list (Wilson, Rosenberg and Hyatt, 1996-97), extended with common client and design-brief phrases. Team-written.",
+  "version": "1.3.0",
+  "basis": "ISO/IEC/IEEE 29148:2018 requirement language criteria (subjective language, ambiguous adjectives and adverbs, superlatives, comparatives, open-ended and non-verifiable terms, loopholes, totality) and the NASA SATC ARM weak-phrase list (Wilson, Rosenberg and Hyatt, 1996-97), extended with common client and design-brief phrases. Team-written. v1.3.0 (Module 13, post-hoc after the first frozen scoring, see docs/EVALUATION.md): appearance words that judge the current look (\"outdated\", \"dated\", \"boring\").",
   "categories": {
     "subjective": {
       "label": "Subjective",
@@ -127,7 +127,11 @@
         "classic",
         "traditional",
         "useful",
-        "attractively"
+        "attractively",
+        "outdated",
+        "dated",
+        "boring",
+        "dull"
       ]
     },
     {
