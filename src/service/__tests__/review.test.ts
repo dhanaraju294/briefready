@@ -10,6 +10,7 @@ import { RateLimiter } from "../../server/rateLimit";
 import { handleReview } from "../../server/review";
 import { REVIEW_API_PATH } from "../contract";
 import { fallbackFor, runReview } from "../review";
+import { makeDraft, parseDraft, rebuildDraft, serializeDraft } from "../../state/draft";
 
 const TEXT =
   "Hi, I'm Priya from Sweet Crumbs. We need a website for our bakery with a menu page and a contact page. " +
@@ -84,6 +85,17 @@ describe("runReview: AI path", () => {
     expect(o.coverage?.missing.length).toBeGreaterThan(0);
   });
 
+  it("returns the restored model review, so a saved draft can be rebuilt without calling the model again", async () => {
+    const model = fakeModel(() => goodReview());
+    const run = await runReview(source(), { fetch: viaHandler(model.upstream).fetch });
+    expect(run.modelReview?.items[3]?.value).toBe("Contact by phone on 98480 22338 or by email at priya.k@sweetcrumbs.in");
+    const d = makeDraft({ source: { ...source(), createdAt: "2026-12-31T10:00:00.000Z" }, outcome: run.outcome, modelReview: run.modelReview, masking: run.masking });
+    const back = parseDraft(serializeDraft(d));
+    expect(back?.ok).toBe(true);
+    if (back?.ok) expect(rebuildDraft(back.draft).outcome).toEqual(run.outcome);
+    expect(model.seen).toHaveLength(1);
+  });
+
   it("a non-request agreed by both readers shows only 'No project request found'", async () => {
     const model = fakeModel(() => ({ projectType: "not_a_request", items: [], vagueTerms: [] }));
     const run = await runReview(source("Thank you so much for the lovely cake yesterday!"), { fetch: viaHandler(model.upstream).fetch });
@@ -103,6 +115,7 @@ describe("runReview: fallback to the rule-based review", () => {
 
   const expectFallback = (run: Awaited<ReturnType<typeof runReview>>, reason: string) => {
     expect(run.outcome).toMatchObject({ mode: "rules", notice: FALLBACK_NOTICE, fallback: reason, model: null });
+    expect(run.modelReview).toBeNull();
     expect(run.outcome.verification.points.map((p) => p.value)).toEqual(rulesPoints);
   };
 

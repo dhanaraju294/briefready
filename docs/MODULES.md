@@ -16,7 +16,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 | 7 | AI service through OpenRouter | `/api/review` · F3 · F5 (model half) · Zod + 1 retry · rate limit · timeout · no logging · fallback | ✅ |
 | 8 | Question engine | Rule 7 · F8 · ranking ladder 5.4 · merge · cap 6 · options · ranking notes | ✅ |
 | 9 | Brief, checklist and provenance | Rules 5, 6 · F7 · F10 · relabel and dismiss with reason | ✅ |
-| 10 | State, storage and copy | F9 · F11 · Clear all · plain text and Markdown · Clipboard API + fallback | ⬜ |
+| 10 | State, storage and copy | F9 · F11 · Clear all · plain text and Markdown · Clipboard API + fallback | ✅ |
 | 11 | Interface | F1 · F2 · I1 highlight · labels and counts · tabs · notices · responsive · WCAG 2.2 AA | ⬜ |
 | 12 | Client-reply round | I3 | ⬜ |
 | 13 | Quality and delivery | ≥ 20 labelled fixtures · 7.4 metrics harness · Playwright e2e · axe-core · strict CSP · Vercel · README disclosures | ⬜ |
@@ -37,7 +37,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [x] ? Unclear: quote found, reason shown, linked to a question (M3 reason ✅, M8 ✅ `covers.points`)
 - [x] ○ Missing: no verified item for the topic, shows To be confirmed (M4 ✅; M9 ✅ every Missing item has a To be confirmed field, tested)
 - [x] ⊘ Out of scope: confirmed exclusion with quote (M3 ✅)
-- [ ] ✎ Added by you: kept in brief and copied text (M9 ✅ brief, checklist, questions; M10 copied text)
+- [x] ✎ Added by you: kept in brief and copied text (M9 ✅ brief, checklist, questions; M10 ✅ copied text)
 - [x] Core topics: deliverables · pages and features · content and who supplies it · deadline and dates · other responsibilities · constraints (budget, platform, hosting) · definition of done (M4 ✅)
 
 ### Workflow and input (4.3)
@@ -45,7 +45,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [ ] Built-in samples (M11)
 - [x] Non-project text gets "No project request found" (M5; M7 ✅ uses the same result when the model returns not_a_request and the rules agree)
 - [x] Relabel with a short reason, dismiss a flag, edit any line; each change tagged (M9 ✅: `ReviewEdits`, `changes`, `ignored`; M11 controls)
-- [ ] Plain text for WhatsApp, Markdown for email and docs; questions copy as a ready-to-send message (M10)
+- [x] Plain text for WhatsApp, Markdown for email and docs; questions copy as a ready-to-send message (M10 ✅; buttons in M11)
 
 ### Verifier steps (5.3)
 - [x] Step 1 normalisation: NFKC, curly quotes and dashes made plain, spaces collapsed, lower case, map back to original characters, exact start and end (M1 ✅)
@@ -73,7 +73,7 @@ Status: ✅ done · 🔨 in progress · ⬜ not started
 - [ ] Code-added fields: span, check (matched / not_found / guarded), origin (request / client_reply / user) (types ✅ in M1; span, check and origin filled by M3 ✅; user edits M9 ✅ as `edit` and line provenance; replies M12)
 
 ### Privacy, security, oversight (6)
-- [ ] No accounts, no database; drafts in browser storage with visible Clear all (M10)
+- [x] No accounts, no database; drafts in browser storage with visible Clear all (M10 ✅ storage and Clear all; button in M11)
 - [x] Stateless server, bodies not logged (M7 ✅: no storage, no console output in any path, error bodies carry only a code)
 - [x] Masking with placeholders, restored on screen (M6: `maskText`, `renderMaskedUnits`, `restoreReview`, `maskSummary`; M7 sends only masked units; M11 shows the summary)
 - [x] Local-only switch (M5 engine: `reviewWithRules` with its notice; M11 adds the toggle)

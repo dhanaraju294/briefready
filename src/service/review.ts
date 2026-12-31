@@ -10,7 +10,7 @@
  */
 import { outcomeFromModel, outcomeFromRules, type FallbackReason, type OutcomeOptions, type ReviewOutcome } from "../core/ai/assemble";
 import { parseModelReview } from "../core/ai/parse";
-import type { ProjectType } from "../core/contracts";
+import type { ModelReview, ProjectType } from "../core/contracts";
 import { maskSummary, maskText, maskUnits, restoreReview } from "../core/privacy/mask";
 import { reviewWithRules, type RuleReview } from "../core/rules/review";
 import { analyseSource, type AnalysedSource, type SourceAnalysis } from "../core/verify/verify";
@@ -35,6 +35,11 @@ export interface ReviewRun {
   readonly outcome: ReviewOutcome;
   /** What was hidden before the call ("1 phone number hidden from the AI"); null when nothing was sent. */
   readonly masking: { readonly summary: string; readonly count: number } | null;
+  /**
+   * The model's review after placeholders were restored (null when the rules ran). Kept so a
+   * saved draft can be rebuilt without a second AI call (Module 10): everything else is derived.
+   */
+  readonly modelReview: ModelReview | null;
 }
 
 /** HTTP status and error code → why the rules ran. */
@@ -64,11 +69,11 @@ export async function runReview(source: AnalysedSource, opts: RunReviewOptions =
   const rules = (reason: "local_only" | "ai_failed"): RuleReview =>
     (rulesCache ??= reviewWithRules(analysis, { reason, ...outcomeOpts }));
 
-  if (opts.localOnly) return { analysis, outcome: outcomeFromRules(analysis, rules("local_only"), "local_only"), masking: null };
+  if (opts.localOnly) return { analysis, outcome: outcomeFromRules(analysis, rules("local_only"), "local_only"), masking: null, modelReview: null };
 
   const masking = maskText(source.text);
   const sent = { summary: maskSummary(masking), count: masking.vault.size };
-  const fallback = (reason: FallbackReason): ReviewRun => ({ analysis, outcome: outcomeFromRules(analysis, rules("ai_failed"), reason), masking: sent });
+  const fallback = (reason: FallbackReason): ReviewRun => ({ analysis, outcome: outcomeFromRules(analysis, rules("ai_failed"), reason), masking: sent, modelReview: null });
 
   const body = ReviewApiRequest.safeParse({ units: maskUnits(analysis.units, source.text, masking).map((u) => ({ id: u.id, text: u.text })) });
   if (!body.success) return fallback("unavailable");
@@ -103,5 +108,6 @@ export async function runReview(source: AnalysedSource, opts: RunReviewOptions =
 
   const restored = restoreReview(parsed.review, masking, analysis.units);
   const outcome = outcomeFromModel(analysis, restored, rules("ai_failed"), envelope.data.model, outcomeOpts);
-  return { analysis, outcome, masking: sent };
+  // A disagreement falls back to the rules: the model's answer was not used, so it is not kept.
+  return { analysis, outcome, masking: sent, modelReview: outcome.mode === "ai" ? restored : null };
 }

@@ -4,7 +4,7 @@ The review is the product: every point it shows must be traceable to the client'
 
 Nothing from the Round 1 plan is dropped. The seven rules, the five labels, the guard, Missing computed by code, the six-question cap, masking and the fallback all stay. What changes is *how* they are done: simpler mechanisms that are harder to get wrong.
 
-Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). Part 8 is built and tested (Module 4). Part 10 is built and tested (Module 5). Part 11b is built and tested (Module 6). Part 4 is built and tested (Module 7). Part 11 is built and tested (Module 8). Part 12 is built and tested (Module 9). Part 12b is the design for Module 12.
+Status: parts 1–3 are built and tested (Module 1, reworked). Part 7 and the trigger lexicon are built and tested (Module 2). Parts 5, 6 and 9 are built and tested (Module 3). Part 8 is built and tested (Module 4). Part 10 is built and tested (Module 5). Part 11b is built and tested (Module 6). Part 4 is built and tested (Module 7). Part 11 is built and tested (Module 8). Part 12 is built and tested (Module 9). Part 13 is built and tested (Module 10). Part 12b is the design for Module 12.
 
 ---
 
@@ -452,6 +452,45 @@ The output has exactly the model's schema and is parsed by the same per-request 
 
 A Confirmed model paraphrase never reaches the brief.
 
+## 13. Copy and drafts (Module 10, built)
+
+**Problem.** The output only helps once it leaves the app: as a message the client can answer in one go, and as a brief the user keeps. The copy must not pass the user's words off as the client's. Work in progress must survive a reload without an account or a database, and must be easy to remove.
+
+**How others do it.** Chat apps paste plain text, and WhatsApp's own markup (`*bold*`) shows as symbols elsewhere, so the chat version stays plain. E-mail and docs editors accept CommonMark, where `*`, `[`, `<` and `#` change formatting, so untrusted text is backslash-escaped. Writing to the clipboard (MDN, *Clipboard.writeText*) needs a secure context and a user action that is still active (transient activation, about 5 s in Chromium). Firefox and Safari always need one. Frames also need the `clipboard-write` permission policy. Libraries such as clipboard.js and copy-to-clipboard keep a hidden-textarea `execCommand("copy")` path for when the API is missing or refused. Autosave in editors such as Google Docs and Notion stores the input and the user's operations, not rendered output, and debounces writes. `localStorage` writes can throw: `QuotaExceededError` when full and `SecurityError` when blocked, and reading `window.localStorage` alone can throw in some private modes.
+
+**What BriefReady does.**
+- **Four copy targets in two formats** (`core/export/format.ts`, pure). The targets are questions, brief, checklist and all; the formats are plain text and Markdown.
+  - **Questions** copy as the ready-to-send message: the editable opening line, then the numbered questions. The grey ranking notes are left out. There are no ✎ tags because the message is the user's own (plan Figure 5). Plain text is the same string the review shows (`composeQuestionMessage`), and a test holds this across the corpus.
+  - **Brief and checklist** plain text matches the screen field by field and row by row (tested on 43 requests). Every user line keeps "(✎ Edited by you)" or "(✎ Added by you)" (Rule 6). Client lines never carry a tag.
+  - **Copy all** is brief, then checklist, then questions, for the user's records. Here an edited or added question keeps its tag. The client opening line is left out.
+  - **Markdown** uses `##` headings, bold field labels and a `- [ ]` task-list checklist. All client and user text is escaped. Plain text contains no Markdown symbols.
+  - **Invisible characters.** Direction overrides and isolates (U+202A–202E, U+2066–2069), control characters and BOM are removed in both formats, because they can reorder what the reader sees.
+- **Clipboard** (`state/clipboard.ts`). `navigator.clipboard.writeText` is the first statement, called synchronously from the click so the user action still counts.
+  - **Fallback.** On rejection, a synchronous throw or a missing API, a hidden read-only textarea is used: select, `setSelectionRange` for iOS, `execCommand("copy")`, removed in `finally`, focus restored.
+  - **Result.** It returns `{ok, method}` or `{ok:false, reason}` and never claims a copy that failed. The screen (Module 11) announces the result in a polite live region (`copyMessage`), and on failure it selects the text for Ctrl+C.
+- **Draft** (`state/draft.ts`). Only what cannot be recomputed is stored:
+  - the pasted text with its id, time and fingerprint;
+  - the model's restored review, or which fallback ran;
+  - the masking summary;
+  - the user's edits (`ReviewEdits`).
+
+  On load the whole review is rebuilt by the same deterministic code, with no second AI call. The rebuild equals the original outcome; tests cover the rules, AI, local-only and end-to-end `runReview` paths. So an app update re-verifies a stored review instead of showing stale labels. Edits that no longer match are listed as ignored, never applied blindly. `runReview` now returns `modelReview`, and only when the AI review was used: a disagreement falls back and keeps nothing.
+- **Loading is defensive.** The stored value is checked in four ways:
+  - Zod schema;
+  - version (a mismatch is reported as such);
+  - expiry, 30 days without a save, which is storage limitation;
+  - fingerprint, so text changed outside the app is rejected.
+
+  Invalid edits are dropped on their own, so a bad edit never costs the text. A bad value is removed on load and reported once.
+- **Storage** (`state/storage.ts`) uses one key, `briefready:draft:v1`, under one prefix.
+  - **Clear all** removes every key with that prefix and nothing else on the origin.
+  - **Failure handling.** Every call is guarded. Quota (`QuotaExceededError`, old Firefox `NS_ERROR_DOM_QUOTA_REACHED`, codes 22 and 1014) and blocked storage are reported with a notice to copy before closing, and the app keeps working. `browserStorage()` probes once with a write and a remove.
+  - **Autosave** debounces at 600 ms with one write per burst. The screen (Module 11) calls `flush()` on `pagehide` and `cancel()` before Clear all.
+  - **Other tabs.** The `storage` event reports a save or clear made in another tab.
+  - **Size.** A full 8,000-character draft is under 64 KB, far below the per-origin quota.
+
+**Cost.** No network, no dependency, a few kilobytes of code. Drafts stay on the device: no account and no database (plan section 9).
+
 ## 12b. Reply round (Module 12)
 
 The client's reply becomes a new source with `R` units. It goes through the same citation, guard and support path. "Razorpay" confirms the provider slot only. A conflicting value is flagged through the slot comparison in part 9.
@@ -479,3 +518,5 @@ The client's reply becomes a new source with `R` units. It goes through the same
 - Vercel Functions, Node.js runtime: Web-standard `fetch` export in `api/`.
 - ISO/IEC/IEEE 29148:2018, requirement language criteria. Femmer et al., *Rapid quality assurance with Requirements Smells*, JSS 123 (2017).
 - Wilson, Rosenberg and Hyatt, *Automated Quality Analysis of Natural Language Requirement Specifications*, PNSQC 1996; NASA GSFC SATC, *Writing Effective Requirements Specifications* (ARM weak-phrase list).
+- MDN Web Docs: *Clipboard: writeText()* and *Clipboard API* (secure context, transient activation, `NotAllowedError`), *Permissions-Policy: clipboard-write*, *Document.execCommand* (deprecated, still the fallback), *Window: localStorage* (`QuotaExceededError`, `SecurityError`) and *StorageEvent*.
+- CommonMark spec 0.31, backslash escapes. Unicode UAX #9 bidirectional controls; CVE-2021-42574 ("Trojan Source").

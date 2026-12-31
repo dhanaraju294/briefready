@@ -181,7 +181,7 @@ function quoteOf(s: string, max: number): string {
   return `“${t.slice(0, cut > max / 2 ? cut : max - 1)}…”`;
 }
 
-const LIST_SUFFIX = /\s+(?:page|screen|section)s?$/iu;
+export const LIST_SUFFIX = /\s+(?:page|screen|section)s?$/iu;
 
 /** How a field reads on screen and in copied text. */
 export function fieldText(field: BriefField, t: BriefTemplate = BRIEF_TEMPLATE): string {
