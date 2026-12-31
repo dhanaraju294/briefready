@@ -251,7 +251,7 @@ function ItemRow({
   const fromReply = replyNote(p);
   const where = p.origin === "client_reply" ? "the reply" : "the request";
   return (
-    <li data-point={p.id} className={`relative transition-colors duration-150 ease-soft ${selected ? "bg-accent-soft/50" : ""}`}>
+    <li data-point={p.id} data-label={it.label} className={`relative transition-colors duration-150 ease-soft ${selected ? "bg-accent-soft/50" : ""}`}>
       {selected ? <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] rounded-r bg-accent" /> : null}
       <div className="px-5 py-4">
         <button type="button" aria-pressed={selected} onClick={onSelect} className="group flex w-full flex-col gap-2 rounded-lg text-left sm:flex-row sm:items-start sm:gap-4">

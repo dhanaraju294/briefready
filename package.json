@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run test && npm run check:function",
     "check:function": "node scripts/check-function.mjs",
-    "eval": "BRIEFREADY_EVAL_WRITE=1 vitest run eval/metrics.test.ts"
+    "eval": "BRIEFREADY_EVAL_WRITE=1 vitest run eval/metrics.test.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^6.0.2",
@@ -27,6 +28,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
