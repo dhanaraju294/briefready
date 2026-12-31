@@ -67,6 +67,12 @@ const CoreTopic = z.object({
   field: z.string().min(1),
   satisfiedBy: z.array(Rule).min(1),
   parts: z.array(Part).optional(),
+  /**
+   * "missing" (default): an uncovered part makes the topic partial and is listed as Missing
+   * (constraints: budget, hosting). "detail": parts only say which pieces are still open on the
+   * brief and checklist; the topic counts as covered once anything settles it (content).
+   */
+  partsCount: z.enum(["missing", "detail"]).optional(),
 });
 
 export const CoverageKnowledgeSchema = z.object({
@@ -184,6 +190,7 @@ export interface CompiledCore {
   readonly field: string;
   readonly rules: readonly CompiledRule[];
   readonly parts: readonly CompiledPart[];
+  readonly partsCount: "missing" | "detail";
 }
 
 export interface CompiledFeature {
@@ -292,6 +299,7 @@ export function compileKnowledge(raw: unknown): CompiledKnowledge {
         topics: new Set(p.topics),
         terms: new TermSet(p.terms),
       })),
+      partsCount: c.partsCount ?? "missing",
     })),
     features: compiledFeatures,
     packs: {

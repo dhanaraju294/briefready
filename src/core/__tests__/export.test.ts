@@ -148,7 +148,7 @@ describe("copy brief and checklist", () => {
     });
 
     it("client lines never carry a tag", () => {
-      expect(formatBrief(x, "text")).toContain("Content from: My nephew will send the photos\n");
+      expect(formatBrief(x, "text")).toContain("Content from: My nephew will send the photos; Text: To be confirmed\n");
       const untouched = revise(BAKERY);
       expect(formatAll(untouched, "text")).not.toContain("✎");
     });

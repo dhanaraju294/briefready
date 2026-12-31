@@ -91,7 +91,8 @@ function rowValue(row: RevisedChecklistRow, fmt: CopyFormat, t: BriefTemplate): 
   const text = rowText({ ...row, state: "confirmed" }, t);
   if (text === row.label) return tagged(esc(row.label), row.provenance);
   const values = row.lines.map((l) => tagged(`${esc(l.text)}${l.note ? ` (${l.note})` : ""}`, l.provenance));
-  return `${esc(row.label)}: ${values.join("; ")}`;
+  const parts = (row.missingParts ?? []).map((p) => `${esc(p.label)}: ${em(t.tbc)}`);
+  return `${esc(row.label)}: ${[...values, ...parts].join("; ")}`;
 }
 
 export function formatChecklist(r: RevisedReview, fmt: CopyFormat, t: BriefTemplate = BRIEF_TEMPLATE): string {

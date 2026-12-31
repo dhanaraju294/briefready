@@ -81,8 +81,8 @@ describe("walkthrough B: the bakery", () => {
       ["Style", "To be confirmed · client wrote “simple”, “clean and modern, like the Starbucks site”"],
       ["Logo and brand colours", TO_BE_CONFIRMED],
       ["Deadline", "By 15 January (requested, not yet agreed)"],
-      ["Content from", "My nephew will send the photos"],
-      ["Responsibilities", "My nephew will send the photos"],
+      ["Content from", "My nephew will send the photos; Text: To be confirmed"],
+      ["Responsibilities", "My nephew will send the photos (also under Content from)"],
       ["Menu content and who sends it", TO_BE_CONFIRMED],
       ["Updates after launch", TO_BE_CONFIRMED],
       ["Budget, hosting", TO_BE_CONFIRMED],
@@ -115,7 +115,7 @@ describe("walkthrough B: the bakery", () => {
       "✓ Contact page",
       "○ Feature list: To be confirmed",
       "○ Contact page contents: To be confirmed",
-      "✓ Text, images, logo and who sends them: My nephew will send the photos",
+      "✓ Text, images, logo and who sends them: My nephew will send the photos; Text: To be confirmed",
       "○ Menu content and who sends it: To be confirmed",
       "○ Updates after launch: To be confirmed",
       "✓ Live date: By 15 January (requested, not yet agreed)",
@@ -429,5 +429,30 @@ describe("brief.json", () => {
     const input = { analysis: a, verification: o.verification, coverage: o.coverage as NonNullable<typeof o.coverage> };
     expect(buildBrief(input)).toEqual(buildBrief(input));
     expect(buildChecklist(buildBrief(input), "website")).toEqual(buildChecklist(buildBrief(input), "website"));
+  });
+});
+
+describe("Module 13: one statement in two fields, and partly settled content", () => {
+  it("a statement that settles content and duties is in both fields, marked the second time", () => {
+    const b = revise("A website for our gym with a classes page. Our trainer will send the photos.").brief as Brief;
+    const content = b.fields.find((f) => f.id === "content");
+    const duties = b.fields.find((f) => f.id === "responsibilities");
+    expect(content?.lines[0]?.note).toBeUndefined();
+    expect(duties?.lines[0]?.note).toBe("also under Content from");
+  });
+  it("content parts say what is still open without adding Missing items", () => {
+    const photosOnly = revise("A website for our gym with a classes page. Our trainer will send the photos.");
+    const both = revise("A website for our gym with a classes page. Our trainer will send the photos and the text.");
+    const parts = (r: RevisedReview) => r.brief?.fields.find((f) => f.id === "content")?.missingParts.map((p) => p.id);
+    expect(parts(photosOnly)).toEqual(["text"]);
+    expect(parts(both)).toEqual([]);
+    expect(photosOnly.coverage?.missing.map((m) => m.id)).toEqual(both.coverage?.missing.map((m) => m.id));
+    expect(photosOnly.coverage?.missing.some((m) => m.id === "content")).toBe(false);
+  });
+  it("a checklist row the user rewrites drops the open parts with the client's lines", () => {
+    const r = revise(BAKERY, { checklist: { text: { content: "Photos from the nephew; text by us" } } });
+    const row = r.checklist?.rows.find((x) => x.id === "content");
+    expect(row?.label).toBe("Photos from the nephew; text by us");
+    expect(row?.missingParts).toBeUndefined();
   });
 });

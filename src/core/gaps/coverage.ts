@@ -230,9 +230,10 @@ export function computeCoverage(input: CoverageInput, kb: CompiledKnowledge = co
       return { id: part.id, label: part.label, status: j.status, pointIds: j.pointIds };
     });
     const anyPartCovered = parts.some((p) => COVERED.has(p.status));
-    const uncovered = c.parts.filter((_, i) => !COVERED.has((parts[i] as PartStatus).status) && (parts[i] as PartStatus).status !== "excluded");
+    const uncovered =
+      c.partsCount === "detail" ? [] : c.parts.filter((_, i) => !COVERED.has((parts[i] as PartStatus).status) && (parts[i] as PartStatus).status !== "excluded");
     let status: CoverageStatus = base.status;
-    if (!COVERED.has(status) && anyPartCovered) status = parts.some((p) => p.status === "confirmed") ? "confirmed" : "unclear";
+    if (!COVERED.has(status) && anyPartCovered && c.partsCount === "missing") status = parts.some((p) => p.status === "confirmed") ? "confirmed" : "unclear";
     if (COVERED.has(status) && uncovered.length > 0) status = "partial";
     const pointIds = [...new Set([...base.pointIds, ...parts.flatMap((p) => p.pointIds)])];
     entries.push({ id: c.id, kind: "core", label: c.label, rank: c.rank, status, pointIds, parentPointIds: [], parts });

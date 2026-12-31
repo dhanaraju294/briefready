@@ -150,7 +150,8 @@ export function ChecklistTab({ review, edit }: Omit<Props, "onSelect">) {
       <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
         {c.rows.map((row) => {
           const st = ROW_STATE[row.state];
-          const value = row.lines.length > 1 ? row.lines.map((l) => l.text).join("; ") : null;
+          const open = row.missingParts ?? [];
+          const value = row.lines.length > 1 || open.length > 0 ? row.lines.map((l) => l.text).join("; ") : null;
           return (
             <li key={row.id} className="group/row grid grid-cols-[132px_minmax(0,1fr)] items-start gap-4 px-5 py-3 max-sm:grid-cols-1 max-sm:gap-1">
               <span className={`pt-1 text-[13px] ${st.cls}`}>
@@ -173,6 +174,11 @@ export function ChecklistTab({ review, edit }: Omit<Props, "onSelect">) {
               >
                 <span className="text-[15px] text-ink">{row.label}</span>
                 {value ? <span className="text-[14px] text-ink-2">: {value}</span> : null}
+                {open.map((p) => (
+                  <span key={p.id} className="text-[14px] text-ink-2">
+                    ; {p.label}: <Tbc />
+                  </span>
+                ))}
                 {row.provenance !== "client" ? (
                   <span className="ml-2">
                     <UserTag kind={row.provenance} />

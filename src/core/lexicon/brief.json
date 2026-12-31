@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "basis": "Plan Rule 5 (brief and checklist filled by a template from Confirmed items only), Rule 6 (edits tagged), F7, F10, Step 3 (every Missing item has a To be confirmed field), Step 4 (no free model prose), walkthrough A draft brief and checklist, walkthrough B (asked date reads 'requested').",
+  "version": "1.1.0",
+  "basis": "Plan Rule 5 (brief and checklist filled by a template from Confirmed items only), Rule 6 (edits tagged), F7, F10, Step 3 (every Missing item has a To be confirmed field), Step 4 (no free model prose), walkthrough A draft brief and checklist, walkthrough B (asked date reads 'requested'). v1.1.0 (Module 13): one client statement that settles two fields (\"My nephew will send the photos\": content and responsibilities) is shown in both, the second time marked \"also under …\", so the brief neither hides it nor counts it twice silently.",
   "title": "Draft brief",
   "status": "Draft, not yet confirmed by client",
   "subtitle": "Confirmed details only",
@@ -8,6 +8,7 @@
   "tbc": "To be confirmed",
   "clientWrote": "client wrote",
   "requested": "requested, not yet agreed",
+  "alsoUnder": "also under {field}",
   "maxHintChars": 80,
   "templateWords": [
     "page",

@@ -401,7 +401,8 @@ function applyChecklistEdits(list: Checklist, e: NonNullable<ReviewEdits["checkl
     if (t === undefined || ws(t) === r.label) rows.push(base);
     else {
       changes.push({ kind: "checklist_edited", id: r.id });
-      rows.push({ ...base, label: ws(t), lines: [], hints: [], state: "user", provenance: "edited" });
+      const { missingParts: _open, ...rest } = base; // the user's own words replace the whole row
+      rows.push({ ...rest, label: ws(t), lines: [], hints: [], state: "user", provenance: "edited" });
     }
   }
   for (const a of e.added ?? []) {

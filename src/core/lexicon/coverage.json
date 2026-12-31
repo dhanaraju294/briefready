@@ -1,6 +1,6 @@
 {
-  "version": "1.4.1",
-  "basis": "Core topics: the problem statement's own list (deliverables, pages and features, content and who supplies it, deadline and dates, other responsibilities, constraints, definition of done). Feature key details: Rule 4 of the plan. Context packs: plan improvement I2 and strategy 5.6 (website, e-commerce, mobile app), written by our team as discovery prompts, never requirements. v1.4.1 (Module 13, post-hoc after the first frozen scoring, see docs/EVALUATION.md): \"selling my paintings online\" and marketplace names as shop signals. Content is settled by who supplies it, so a deliverable that names a kind of site (\"brochure website\") no longer counts as content.",
+  "version": "1.5.0",
+  "basis": "Core topics: the problem statement's own list (deliverables, pages and features, content and who supplies it, deadline and dates, other responsibilities, constraints, definition of done). Feature key details: Rule 4 of the plan. Context packs: plan improvement I2 and strategy 5.6 (website, e-commerce, mobile app), written by our team as discovery prompts, never requirements. v1.4.1 (Module 13, post-hoc after the first frozen scoring, see docs/EVALUATION.md): \"selling my paintings online\" and marketplace names as shop signals. Content is settled by who supplies it, so a deliverable that names a kind of site (\"brochure website\") no longer counts as content. v1.5.0 (Module 13): content has detail parts (text, photos and images) so a brief that settles only the photos still shows the text as To be confirmed; they do not add Missing items.",
   "nouns": {
     "website": "site",
     "ecommerce": "store",
@@ -89,7 +89,63 @@
             "catalog"
           ]
         }
-      ]
+      ],
+      "parts": [
+        {
+          "id": "text",
+          "label": "Text",
+          "why": "Who writes the page text is not settled.",
+          "ask": "Who will write the text for the {thing}?",
+          "topics": [
+            "content",
+            "responsibility"
+          ],
+          "terms": [
+            "text",
+            "texts",
+            "copy",
+            "copywriting",
+            "wording",
+            "content",
+            "write up",
+            "description",
+            "descriptions",
+            "details",
+            "information",
+            "menu",
+            "prices",
+            "price list",
+            "catalogue",
+            "catalog",
+            "excel sheet",
+            "excel"
+          ]
+        },
+        {
+          "id": "photos",
+          "label": "Photos and images",
+          "why": "Who supplies the photos is not settled.",
+          "ask": "Who will provide the photos and images?",
+          "topics": [
+            "content",
+            "responsibility"
+          ],
+          "terms": [
+            "photo",
+            "photos",
+            "picture",
+            "pictures",
+            "image",
+            "images",
+            "video",
+            "videos",
+            "photography",
+            "shoot",
+            "gallery"
+          ]
+        }
+      ],
+      "partsCount": "detail"
     },
     {
       "id": "dates",

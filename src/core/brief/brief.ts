@@ -65,6 +65,7 @@ const BriefTemplateSchema = z.object({
   tbc: z.string(),
   clientWrote: z.string(),
   requested: z.string(),
+  alsoUnder: z.string().includes("{field}"),
   maxHintChars: z.number().int().min(20),
   templateWords: z.array(z.string()),
   fields: z.array(Field).min(1),
@@ -158,6 +159,8 @@ export interface ChecklistRow {
   readonly provenance: Provenance;
   /** The brief field the row comes from. */
   readonly fieldId: string;
+  /** Pieces of a confirmed row that are still open ("Text: To be confirmed"). */
+  readonly missingParts?: readonly { readonly id: string; readonly label: string }[];
 }
 
 export interface Checklist {
@@ -360,7 +363,25 @@ export function buildBrief(input: BriefInput, t: BriefTemplate = BRIEF_TEMPLATE)
       ...(e ? { rank: e.rank } : {}),
     });
   }
-  return { title: t.title, status: t.status, subtitle: t.subtitle, fields, version: t.version };
+  return { title: t.title, status: t.status, subtitle: t.subtitle, fields: markRepeats(fields, t), version: t.version };
+}
+
+/**
+ * One statement can settle two fields ("My nephew will send the photos" says who supplies the
+ * content and who does what). It stays in both, so neither field reads To be confirmed, and the
+ * second showing says where else it is.
+ */
+function markRepeats(fields: readonly BriefField[], t: BriefTemplate): BriefField[] {
+  const firstField = new Map<string, string>();
+  return fields.map((f) => {
+    if (f.kind !== "core") return f;
+    const lines = f.lines.map((l) => {
+      const earlier = l.pointIds.map((id) => firstField.get(id)).find((x) => x !== undefined && x !== f.label);
+      return earlier !== undefined && l.note === undefined ? { ...l, note: t.alsoUnder.replace("{field}", earlier) } : l;
+    });
+    for (const l of f.lines) for (const id of l.pointIds) if (!firstField.has(id)) firstField.set(id, f.label);
+    return { ...f, lines };
+  });
 }
 
 /** The deliverables checklist, built from the brief so the two always agree. */
@@ -388,7 +409,7 @@ export function buildChecklist(brief: Brief, type: ProjectType, t: BriefTemplate
     }
     const label = r.labelByType?.[type] ?? r.label;
     if (f.state === "tbc") rows.push(tbcRow(r.id, label, f));
-    else rows.push({ id: r.id, label, state: "confirmed", lines: f.lines, hints: [], provenance: provenanceOf(f.lines), fieldId: f.id });
+    else rows.push({ id: r.id, label, state: "confirmed", lines: f.lines, hints: [], provenance: provenanceOf(f.lines), fieldId: f.id, ...(f.missingParts.length > 0 ? { missingParts: f.missingParts } : {}) });
   }
   return { title: t.checklistTitle, rows };
 }
@@ -397,6 +418,7 @@ export function buildChecklist(brief: Brief, type: ProjectType, t: BriefTemplate
 export function rowText(row: ChecklistRow, t: BriefTemplate = BRIEF_TEMPLATE): string {
   if (row.state === "tbc") return `${row.label}: ${t.tbc}`;
   const single = row.lines.length === 1 && row.label === (row.lines[0]?.note ? `${row.lines[0].text} (${row.lines[0].note})` : row.lines[0]?.text);
-  if (single || row.lines.length === 0) return row.label;
-  return `${row.label}: ${row.lines.map((l) => (l.note ? `${l.text} (${l.note})` : l.text)).join("; ")}`;
+  const parts = (row.missingParts ?? []).map((p) => `${p.label}: ${t.tbc}`);
+  if ((single || row.lines.length === 0) && parts.length === 0) return row.label;
+  return `${row.label}: ${[...row.lines.map((l) => (l.note ? `${l.text} (${l.note})` : l.text)), ...parts].join("; ")}`;
 }
