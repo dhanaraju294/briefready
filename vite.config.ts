@@ -12,6 +12,12 @@ const REVIEW_API_PATH = "/api/review";
  */
 function reviewApi(env: Record<string, string>): Plugin {
   const keys = {
+    ...(env.GEMINI_API_KEY ? { GEMINI_API_KEY: env.GEMINI_API_KEY } : {}),
+    ...(env.GEMINI_MODEL ? { GEMINI_MODEL: env.GEMINI_MODEL } : {}),
+    ...(env.GROQ_API_KEY ? { GROQ_API_KEY: env.GROQ_API_KEY } : {}),
+    ...(env.GROQ_MODEL ? { GROQ_MODEL: env.GROQ_MODEL } : {}),
+    ...(env.CEREBRAS_API_KEY ? { CEREBRAS_API_KEY: env.CEREBRAS_API_KEY } : {}),
+    ...(env.CEREBRAS_MODEL ? { CEREBRAS_MODEL: env.CEREBRAS_MODEL } : {}),
     ...(env.OPENROUTER_API_KEY ? { OPENROUTER_API_KEY: env.OPENROUTER_API_KEY } : {}),
     ...(env.OPENROUTER_MODEL ? { OPENROUTER_MODEL: env.OPENROUTER_MODEL } : {}),
   };

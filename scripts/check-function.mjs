@@ -23,6 +23,9 @@ try {
   const mod = await import(pathToFileURL(join(out, "api", "review.js")).href);
   check(typeof mod.default?.fetch === "function", "api/review loads under Node ESM and exports { fetch }");
 
+  delete process.env.GEMINI_API_KEY;
+  delete process.env.GROQ_API_KEY;
+  delete process.env.CEREBRAS_API_KEY;
   delete process.env.OPENROUTER_API_KEY;
   const post = (body, headers = {}) =>
     mod.default.fetch(new Request("https://briefready.test/api/review", { method: "POST", headers: { "content-type": "application/json", ...headers }, body }));
@@ -33,7 +36,7 @@ try {
   check(bad.status === 400, `malformed body → 400 (got ${bad.status})`);
   const get = await mod.default.fetch(new Request("https://briefready.test/api/review"));
   check(get.status === 405, `GET → 405 (got ${get.status})`);
-  check(!/OPENROUTER|sk-or/i.test(await noKey.text()), "error body carries no key or provider detail");
+  check(!/GEMINI|GROQ|CEREBRAS|OPENROUTER|sk-or|gsk_|AIza/i.test(await noKey.text()), "error body carries no key or provider detail");
 } catch (e) {
   check(false, `function failed to load: ${e?.code ?? ""} ${e?.message ?? e}`);
 } finally {

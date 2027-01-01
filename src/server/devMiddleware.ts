@@ -8,13 +8,11 @@
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Readable } from "node:stream";
+import { providersFromEnv, type ProviderEnv } from "./providers";
 import { RateLimiter } from "./rateLimit";
 import { handleReview } from "./review";
 
-export interface DevApiEnv {
-  readonly OPENROUTER_API_KEY?: string;
-  readonly OPENROUTER_MODEL?: string;
-}
+export type DevApiEnv = ProviderEnv;
 
 /** One limiter for the life of this module instance (it is reloaded only when server code changes). */
 const limiter = new RateLimiter();
@@ -47,8 +45,7 @@ export async function serveReview(req: IncomingMessage, res: ServerResponse, env
   });
   try {
     const r = await handleReview(toWebRequest(req, abort.signal), {
-      apiKey: env.OPENROUTER_API_KEY,
-      ...(env.OPENROUTER_MODEL ? { model: env.OPENROUTER_MODEL } : {}),
+      providers: providersFromEnv(env),
       limiter,
       clientIp: () => req.socket.remoteAddress ?? "local",
     });

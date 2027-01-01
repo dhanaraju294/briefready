@@ -9,6 +9,7 @@ import { SYSTEM_PROMPT, DATA_OPEN } from "../../core/ai/prompt";
 import { REVIEW_API_PATH } from "../../service/contract";
 import { serveReview } from "../devMiddleware";
 import { buildBody, DEFAULT_MODEL, failureKind, OPENROUTER_URL, readCompletion } from "../openrouter";
+import { buildGeminiBody, buildOpenAICompatBody, CEREBRAS_URL, DEFAULT_CEREBRAS_MODEL, DEFAULT_GEMINI_MODEL, DEFAULT_GROQ_MODEL, FALLBACK_GEMINI_MODEL, GROQ_URL, providersFromEnv, readGeminiCompletion } from "../providers";
 import { RateLimiter } from "../rateLimit";
 import { handleReview, MIN_RETRY_MS, REVIEW_DEADLINE_MS, type ReviewDeps, type ReviewEvent } from "../review";
 
@@ -256,6 +257,45 @@ describe("POST /api/review: the model call", () => {
 
     const network = fakeFetch(new TypeError("fetch failed"), completion(JSON.stringify(REVIEW)));
     expect((await handleReview(post({ units: UNITS }), deps(network))).status).toBe(200);
+  });
+
+  it("multi-provider failover: Gemini 429 → Groq 200 → Cerebras 200 → OpenRouter", async () => {
+    const targets = providersFromEnv({
+      GEMINI_API_KEY: "gem-key",
+      GROQ_API_KEY: "gsk-key",
+      CEREBRAS_API_KEY: "cer-key",
+      OPENROUTER_API_KEY: "or-key",
+    });
+    expect(targets.map((t) => [t.kind, t.model])).toEqual([
+      ["gemini", DEFAULT_GEMINI_MODEL],
+      ["gemini", FALLBACK_GEMINI_MODEL],
+      ["groq", DEFAULT_GROQ_MODEL],
+      ["cerebras", DEFAULT_CEREBRAS_MODEL],
+      ["openrouter", DEFAULT_MODEL],
+    ]);
+
+    const gemOk = (content: string) =>
+      new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: content }] }, finishReason: "STOP" }] }), { status: 200 });
+    const fake = fakeFetch(status(429), status(429), completion(JSON.stringify(REVIEW), DEFAULT_GROQ_MODEL));
+    const r = await read(await handleReview(post({ units: UNITS }), deps(fake, { providers: targets })));
+    expect(r.status).toBe(200);
+    expect(r.body.model).toBe(DEFAULT_GROQ_MODEL);
+    expect(fake.calls).toHaveLength(3);
+    expect(fake.calls[0]?.url).toContain(DEFAULT_GEMINI_MODEL);
+    expect(fake.calls[1]?.url).toContain(FALLBACK_GEMINI_MODEL);
+    expect(fake.calls[2]?.url).toBe(GROQ_URL);
+    expect(fake.calls[2]?.body.reasoning_effort).toBe("low");
+
+    const fakeCer = fakeFetch(status(503), status(503), status(429), completion(JSON.stringify(REVIEW), DEFAULT_CEREBRAS_MODEL));
+    const rCer = await read(await handleReview(post({ units: UNITS }), deps(fakeCer, { providers: targets })));
+    expect(rCer.status).toBe(200);
+    expect(rCer.body.model).toBe(DEFAULT_CEREBRAS_MODEL);
+    expect(fakeCer.calls[3]?.url).toBe(CEREBRAS_URL);
+
+    const gemBody = buildGeminiBody({ model: DEFAULT_GEMINI_MODEL, messages: [{ role: "system", content: "sys" }, { role: "user", content: "u" }], schema: { type: "object" } });
+    expect(gemBody).toMatchObject({ generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "minimal" } } });
+    expect(readGeminiCompletion(await gemOk(JSON.stringify(REVIEW)).json(), DEFAULT_GEMINI_MODEL)).toMatchObject({ ok: true, model: DEFAULT_GEMINI_MODEL });
+    expect(buildOpenAICompatBody("groq", { model: DEFAULT_GROQ_MODEL, messages: [], schema: {} }).reasoning_effort).toBe("low");
   });
 
   it("the retry budget is shared: an unavailable retry leaves no invalid-output retry", async () => {

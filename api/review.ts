@@ -2,10 +2,13 @@
  * Vercel function for POST /api/review (Web-standard `fetch` export, Node.js runtime).
  * All logic lives in src/server; this file only reads the environment.
  *
- *   OPENROUTER_API_KEY   required; server-only (never prefixed VITE_, so never bundled)
- *   OPENROUTER_MODEL     optional; defaults to DEFAULT_MODEL (compare models with `npm run eval:live`)
+ *   GEMINI_API_KEY       primary free-tier provider (defaults to gemini-3-flash-preview)
+ *   GROQ_API_KEY         fallback provider (defaults to openai/gpt-oss-120b)
+ *   CEREBRAS_API_KEY     fallback provider (defaults to gpt-oss-120b)
+ *   OPENROUTER_API_KEY   fallback provider (defaults to nvidia/nemotron-3.5-super-vl:free)
  *   ALLOWED_ORIGINS      optional; comma-separated exact origins
  */
+import { providersFromEnv } from "../src/server/providers.js";
 import { handleReview } from "../src/server/review.js";
 import { RateLimiter } from "../src/server/rateLimit.js";
 
@@ -19,8 +22,7 @@ const origins = (process.env.ALLOWED_ORIGINS ?? "")
 export default {
   fetch(request: Request): Promise<Response> {
     return handleReview(request, {
-      apiKey: process.env.OPENROUTER_API_KEY,
-      ...(process.env.OPENROUTER_MODEL ? { model: process.env.OPENROUTER_MODEL } : {}),
+      providers: providersFromEnv(process.env),
       allowedOrigins: origins,
       limiter,
     });
