@@ -81,19 +81,26 @@ const read = async (r: Response) => ({ status: r.status, body: (await r.json()) 
 /* ------------------------------------------------------------------ request body */
 
 describe("OpenRouter request body", () => {
-  it("strict json_schema, ZDR-only endpoints that support every parameter, no tools", () => {
+  it("strict json_schema, ZDR-only for paid models and require_parameters for :free models, no tools", () => {
     const b = buildBody({ model: DEFAULT_MODEL, messages: [{ role: "user", content: "x" }], schema: { type: "object" } });
     expect(b).toMatchObject({
       model: DEFAULT_MODEL,
       response_format: { type: "json_schema", json_schema: { name: "brief_review", strict: true, schema: { type: "object" } } },
-      provider: { require_parameters: true, zdr: true, data_collection: "deny" },
+      provider: { require_parameters: true },
       temperature: 0,
       stream: false,
       reasoning: { effort: "none", exclude: true },
     });
+    expect(b.provider).not.toHaveProperty("zdr");
     expect(b).not.toHaveProperty("tools");
     expect(b).not.toHaveProperty("tool_choice");
     expect(b).not.toHaveProperty("plugins");
+
+    const paid = buildBody({ model: "deepseek/deepseek-v4.1-flash", messages: [{ role: "user", content: "x" }], schema: { type: "object" } });
+    expect(paid).toMatchObject({
+      provider: { require_parameters: true, zdr: true, data_collection: "deny" },
+      reasoning: { effort: "none", exclude: true },
+    });
   });
 
   it("does not send temperature to models that do not accept it (require_parameters would exclude them)", () => {

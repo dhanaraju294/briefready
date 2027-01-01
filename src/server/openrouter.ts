@@ -4,7 +4,7 @@
  * Request (REVIEW_DESIGN part 4):
  *  - response_format json_schema, strict, with the per-request schema (unit ids as an enum);
  *  - provider.require_parameters: only endpoints that support every parameter we send;
- *  - provider.zdr: only zero-data-retention endpoints;
+ *  - provider.zdr: only zero-data-retention endpoints for paid models (:free endpoints do not support ZDR);
  *  - temperature 0 where the model supports it; reasoning off or minimal where it can be set;
  *  - no tools, no streaming, a max_tokens cap.
  *
@@ -21,7 +21,7 @@ export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
  * (Dec 2026): many ZDR endpoints that support structured outputs and temperature, low price,
  * and reasoning that can be switched off.
  */
-export const DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash";
+export const DEFAULT_MODEL = "nvidia/nemotron-3.5-super-vl:free";
 
 export interface ModelProfile {
   /** Send temperature 0. Models with mandatory reasoning do not accept it, and require_parameters would exclude them. */
@@ -32,6 +32,8 @@ export interface ModelProfile {
 
 /** Known candidates (from /api/v1/models). Unknown models get temperature 0 and their default reasoning. */
 export const MODEL_PROFILES: Readonly<Record<string, ModelProfile>> = {
+  "nvidia/nemotron-3.5-super-vl:free": { temperature: true, effort: "none" },
+  "nvidia/nemotron-3.5-lightning:free": { temperature: true, effort: "low" },
   "deepseek/deepseek-v4.1-flash": { temperature: true, effort: "none" },
   "deepseek/deepseek-v4-flash": { temperature: true, effort: "none" },
   "google/gemini-3.1-flash-lite": { temperature: true, effort: "none" },
@@ -59,11 +61,12 @@ export interface CompletionRequest {
 
 export function buildBody(req: CompletionRequest): Record<string, unknown> {
   const p = profileFor(req.model);
+  const isFree = req.model.endsWith(":free") || req.model === "openrouter/free";
   return {
     model: req.model,
     messages: req.messages,
     response_format: { type: "json_schema", json_schema: { name: "brief_review", strict: true, schema: req.schema } },
-    provider: { require_parameters: true, zdr: true, data_collection: "deny" },
+    provider: isFree ? { require_parameters: true } : { require_parameters: true, zdr: true, data_collection: "deny" },
     max_tokens: MAX_OUTPUT_TOKENS,
     stream: false,
     ...(p.temperature ? { temperature: 0 } : {}),
