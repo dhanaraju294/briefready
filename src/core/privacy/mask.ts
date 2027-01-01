@@ -111,6 +111,14 @@ export function restoreReview(review: ModelReview, m: Masking, units: readonly U
       return { ...i, value: restore(i.value, v), phrase: restore(i.phrase, v), reason: restore(i.reason, v) };
     }),
     vagueTerms: review.vagueTerms.map((t) => ({ ...t, term: restore(t.term, localVault(m, units, [t.unit])) })),
+    ...(review.featureGaps
+      ? {
+          featureGaps: review.featureGaps.map((g) => {
+            const v = localVault(m, units, [g.unit]);
+            return { ...g, label: restore(g.label, v), why: restore(g.why, v), ask: restore(g.ask, v) };
+          }),
+        }
+      : {}),
   };
 }
 

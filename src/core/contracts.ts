@@ -23,7 +23,11 @@ export const LIMITS = {
   /** A point cites one to four units. More than that is not a specific citation. */
   maxUnitsPerCitation: 4,
   maxVagueTerms: 30,
+  maxFeatureGaps: 12,
 } as const;
+
+export const GAP_RANKS = ["what", "who", "done", "constraints", "style"] as const;
+export type GapRank = (typeof GAP_RANKS)[number];
 
 /** Vague-language categories from ISO/IEC/IEEE 29148:2018 (plan 5.4). */
 export const VAGUE_CATEGORIES = [
@@ -67,10 +71,22 @@ export function makeModelReview(unitIds?: readonly string[]) {
     category: z.enum(VAGUE_CATEGORIES),
     unit,
   });
+  const featureGap = z.object({
+    label: z.string().min(2).max(140).describe("Short name for an open technical, workflow, or data decision implied by a confirmed feature."),
+    unit,
+    why: z.string().min(3).max(260).describe("One short line on why settling this affects effort, cost, or rework."),
+    ask: z.string().min(5).max(320).describe("One polite plain-English question for the client ending in ?, with concrete options where helpful."),
+    rank: z.enum(GAP_RANKS).describe("what (behaviour/data/integrations), who (data/content/approvals), done (acceptance), constraints (hosting/security/auth), style (look)."),
+  });
   return z.object({
     projectType: z.enum(PROJECT_TYPES),
     items: z.array(item).max(LIMITS.maxItems),
     vagueTerms: z.array(vague).max(LIMITS.maxVagueTerms).describe("Vague terms you notice. Our own scanner also checks; add what it may miss."),
+    featureGaps: z
+      .array(featureGap)
+      .max(LIMITS.maxFeatureGaps)
+      .optional()
+      .describe("Up to 5 concise, high-value questions about unstated technical, data, role, or edge-case details tied to confirmed points in the request. Leave empty for not_a_request."),
   });
 }
 
@@ -78,6 +94,7 @@ export const ModelReview = makeModelReview();
 export type ModelReview = z.infer<typeof ModelReview>;
 export type ModelItem = ModelReview["items"][number];
 export type ModelVagueTerm = ModelReview["vagueTerms"][number];
+export type ModelFeatureGap = NonNullable<ModelReview["featureGaps"]>[number];
 
 /** Keywords some strict structured-output providers reject. Zod still enforces them after parsing. */
 const NON_PORTABLE = new Set(["$schema", "minLength", "maxLength", "minItems", "maxItems", "pattern"]);
@@ -87,6 +104,9 @@ function portable(node: unknown): unknown {
   if (node === null || typeof node !== "object") return node;
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(node)) if (!NON_PORTABLE.has(k)) out[k] = portable(v);
+  if (out.type === "object" && out.properties && typeof out.properties === "object") {
+    out.required = Object.keys(out.properties as Record<string, unknown>);
+  }
   return out;
 }
 

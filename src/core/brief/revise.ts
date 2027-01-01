@@ -203,6 +203,7 @@ export function reviseReview({ analysis: a, outcome, reply: round }: ReviseInput
       points: ps.map((p) => (answerIds.has(p.id) ? { ...p, answerOnly: true } : p)),
       analysis: a,
       ...(outcome.mode === "ai" && outcome.proposedType !== "not_a_request" ? { modelType: outcome.proposedType } : {}),
+      ...(outcome.aiGaps && outcome.aiGaps.length > 0 ? { aiGaps: outcome.aiGaps } : {}),
       ...(userType ? { userType } : {}),
       dismissed: wanted,
       ...(answers ? { answers } : {}),

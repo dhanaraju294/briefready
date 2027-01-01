@@ -10,10 +10,12 @@
  * us do, so the model alone cannot do it. It needs the rules to agree. If the model says "not a
  * request" but the rules see one, the model's answer is not used: the rule review is shown.
  */
-import { computeCoverage, type CoverageReport } from "../gaps/coverage";
-import type { ModelReview, ProjectType } from "../contracts";
+import { computeCoverage, type AiFeatureGap, type CoverageReport } from "../gaps/coverage";
+import type { ModelFeatureGap, ModelReview, ProjectType } from "../contracts";
+import { detectSensitive } from "../privacy/detect";
 import { FALLBACK_NOTICE, LOCAL_ONLY_NOTICE, type RuleReview } from "../rules/review";
 import { mergeModelVagueTerms, type ModelFlagMerge, type VagueFlag, type VagueHit } from "../scan/scan";
+import { stem } from "../verify/support";
 import { verifyItems, type SourceAnalysis, type Verification } from "../verify/verify";
 
 export type ReviewMode = "ai" | "rules";
@@ -46,6 +48,8 @@ export interface ReviewOutcome {
   readonly modelFlags: Pick<ModelFlagMerge, "added" | "rejected">;
   /** The model that answered (AI path only). */
   readonly model: string | null;
+  /** Grounded feature/domain gaps proposed by the AI (AI path only). */
+  readonly aiGaps?: readonly AiFeatureGap[];
 }
 
 export interface OutcomeOptions {
@@ -55,13 +59,78 @@ export interface OutcomeOptions {
 
 const NO_MODEL_FLAGS: ReviewOutcome["modelFlags"] = { added: [], rejected: [] };
 
-function coverageFor(a: SourceAnalysis, v: Verification, opts: OutcomeOptions, modelType?: ProjectType): CoverageReport {
+function gapTokens(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const w of text.toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, " ").split(/\s+/u)) {
+    if (w.length >= 3) out.add(stem(w));
+  }
+  return out;
+}
+
+function slug(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/gu, "_").replace(/^_|_$/gu, "").slice(0, 32) || "gap";
+}
+
+function verifyFeatureGaps(a: SourceAnalysis, v: Verification, raw: readonly ModelFeatureGap[]): AiFeatureGap[] {
+  if (raw.length === 0) return [];
+  const confirmedByUnit = new Map<string, string[]>();
+  const confirmedStems = new Map<string, Set<string>>();
+  const excludedStems = new Map<string, Set<string>>();
+  for (const p of v.points) {
+    for (const uid of p.evidence.unitIds) {
+      if (p.label === "confirmed") {
+        confirmedByUnit.set(uid, [...(confirmedByUnit.get(uid) ?? []), p.id]);
+        const set = confirmedStems.get(uid) ?? new Set<string>();
+        for (const s of gapTokens(p.value)) set.add(s);
+        confirmedStems.set(uid, set);
+      } else if (p.label === "out_of_scope") {
+        const set = excludedStems.get(uid) ?? new Set<string>();
+        for (const s of gapTokens(p.value)) set.add(s);
+        excludedStems.set(uid, set);
+      }
+    }
+  }
+  const out: AiFeatureGap[] = [];
+  const seenLabels: Set<string>[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const g = raw[i]!;
+    const unit = a.byId.get(g.unit);
+    if (!unit) continue;
+    if (a.directives.some((d) => unit.start < d.end && d.start < unit.end)) continue;
+    const parentPointIds = confirmedByUnit.get(g.unit);
+    if (!parentPointIds || parentPointIds.length === 0) continue;
+
+    const label = g.label.replace(/\s+/gu, " ").trim();
+    const why = g.why.replace(/\s+/gu, " ").trim();
+    let ask = g.ask.replace(/\s+/gu, " ").trim().replace(/[.!]+$/u, "");
+    if (!ask.endsWith("?")) ask = `${ask}?`;
+    if (label.length < 3 || ask.length < 10) continue;
+    if (/\[SECRET-\d+\]/iu.test(`${label} ${why} ${ask}`)) continue;
+    if (detectSensitive(label).length > 0 || detectSensitive(why).length > 0 || detectSensitive(ask).length > 0) continue;
+
+    const ls = gapTokens(label);
+    const excl = excludedStems.get(g.unit);
+    const conf = confirmedStems.get(g.unit);
+    if (excl && [...ls].some((s) => excl.has(s)) && (!conf || ![...ls].some((s) => conf.has(s)))) continue;
+    if (seenLabels.some((prev) => {
+      const shared = [...ls].filter((s) => prev.has(s)).length;
+      return shared >= 2 || (shared >= 1 && shared === Math.min(ls.size, prev.size));
+    })) continue;
+    seenLabels.push(ls);
+    out.push({ id: `ai_gap_${i + 1}_${slug(label)}`, label, why, ask, rank: g.rank, parentPointIds });
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+
+function coverageFor(a: SourceAnalysis, v: Verification, opts: OutcomeOptions, modelType?: ProjectType, aiGaps?: readonly AiFeatureGap[]): CoverageReport {
   return computeCoverage({
     points: v.points,
     analysis: a,
     ...(modelType && modelType !== "not_a_request" ? { modelType } : {}),
     ...(opts.userType ? { userType: opts.userType } : {}),
     ...(opts.dismissed ? { dismissed: opts.dismissed } : {}),
+    ...(aiGaps && aiGaps.length > 0 ? { aiGaps } : {}),
   });
 }
 
@@ -112,5 +181,6 @@ export function outcomeFromModel(
   // Both readers found no request, or the rules found none and nothing the model said verified.
   const notARequest = opts.userType === undefined && rules.notARequest && (modelSaysNone || verification.points.length === 0);
   if (notARequest) return { ...base, coverage: null, notARequest: true };
-  return { ...base, coverage: coverageFor(a, verification, opts, review.projectType), notARequest: false };
+  const aiGaps = verifyFeatureGaps(a, verification, review.featureGaps ?? []);
+  return { ...base, ...(aiGaps.length > 0 ? { aiGaps } : {}), coverage: coverageFor(a, verification, opts, review.projectType, aiGaps), notARequest: false };
 }

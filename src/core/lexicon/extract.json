@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "basis": "Rule-based extraction for local-only mode and the AI fallback (plan F12, F3). Cascaded token patterns in the style of spaCy's EntityRuler and GATE JAPE grammars; dates and amounts follow Duckling-style rule parsing. Written by our team. v1.4.0 (Module 13, post-hoc after the first frozen scoring, see docs/EVALUATION.md): common shop and app features (accounts, reviews, EMI, loyalty points, alerts, pickup), accounting systems as platforms (Tally, Zoho, SAP), \"brochure website\" as one deliverable, and the Indian year cycles as dates (academic year, financial year).",
   "requestVerbs": [
     "need",
@@ -275,7 +275,26 @@
     "low stock alerts",
     "export",
     "pickup",
-    "live tracking"
+    "live tracking",
+    "barcode scanning",
+    "barcode scanner",
+    "qr code",
+    "qr scanning",
+    "csv export",
+    "pdf export",
+    "pdf reports",
+    "excel export",
+    "data export",
+    "authentication",
+    "role based access",
+    "user roles",
+    "permissions",
+    "webhooks",
+    "api integration",
+    "inventory tracking",
+    "stock management",
+    "stripe",
+    "razorpay"
   ],
   "complementPreps": [
     "for",

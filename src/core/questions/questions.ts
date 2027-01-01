@@ -206,7 +206,9 @@ export function buildQuestions(input: QuestionInput, kb: QuestionKnowledge = QUE
   const text = a.source.text;
   const type: ProjectType = coverage.projectType.type;
   const cov = coverageKnowledge();
-  const vars = { thing: cov.nouns[type], live: kb.live[type], examples: kb.examples[type] };
+  const isWebApp = type === "website" && /\b(?:web\s+app(?:lication)?|portal|dashboard|inventory|saas|crm|erp|internal\s+(?:tool|system|app|portal|dashboard|software))\b/iu.test(text);
+  const noun = isWebApp ? "web app" : cov.nouns[type];
+  const vars = { thing: noun, live: kb.live[type], examples: kb.examples[type] };
   const T = kb.templates;
   const max = kb.maxQuoteChars;
   const slice = (s: Span): string => text.slice(s.start, s.end);
@@ -415,13 +417,17 @@ export function buildQuestions(input: QuestionInput, kb: QuestionKnowledge = QUE
     const ms = members as MissingItem[];
     const first = ms[0] as MissingItem;
     for (const m of ms) pending.delete(m.id);
+    let mergeAsk = g.ask ? fill(g.ask, vars) : first.ask;
+    if (isWebApp && g.id === "content_updates") {
+      mergeAsk = "Who will provide any existing data, text or assets, when can we have them, and who will maintain the web app after launch?";
+    }
     cand({
       id: `m:${ms.map((m) => m.id).join("+")}`,
       // The member listed first leads the wording, so its rung places the question.
       rung: first.rank,
       tier: Math.min(...ms.map(tierOf)) as 0 | 1 | 2,
       anchor: Math.min(...ms.map(anchorOfMissing)),
-      text: g.ask ? fill(g.ask, vars) : first.ask,
+      text: mergeAsk,
       note: ms.find((m) => m.note)?.note ?? kb.rungNotes[first.rank],
       missing: ms.map((m) => m.id),
       source: "missing",

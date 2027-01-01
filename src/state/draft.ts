@@ -19,7 +19,7 @@
 import { z } from "zod";
 import { outcomeFromModel, outcomeFromRules, type FallbackReason, type ReviewOutcome } from "../core/ai/assemble";
 import { reviseReview, ReviewEditsSchema, type ReviewEdits, type RevisedReview } from "../core/brief/revise";
-import { LIMITS, PROJECT_TYPES, TOPICS, VAGUE_CATEGORIES, type ModelReview } from "../core";
+import { GAP_RANKS, LIMITS, PROJECT_TYPES, TOPICS, VAGUE_CATEGORIES, type ModelReview } from "../core";
 import { fingerprint, validateRequestText } from "../core/intake/intake";
 import { reviewWithRules } from "../core/rules/review";
 import { analyseSource, type SourceAnalysis } from "../core/verify/verify";
@@ -54,6 +54,18 @@ const StoredModelReview = z.object({
     )
     .max(LIMITS.maxItems),
   vagueTerms: z.array(z.object({ term: z.string().min(1).max(240), category: z.enum(VAGUE_CATEGORIES), unit: z.string().max(16) })).max(LIMITS.maxVagueTerms),
+  featureGaps: z
+    .array(
+      z.object({
+        label: z.string().min(3).max(160),
+        unit: z.string().max(16),
+        why: z.string().min(5).max(320),
+        ask: z.string().min(10).max(440),
+        rank: z.enum(GAP_RANKS),
+      }),
+    )
+    .max(LIMITS.maxFeatureGaps)
+    .optional(),
 });
 
 export const DraftSchema = z.object({

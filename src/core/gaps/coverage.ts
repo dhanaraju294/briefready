@@ -23,6 +23,7 @@ import type { ProjectType } from "../contracts";
 import type { Span, Topic } from "../model";
 import { coverageKnowledge, RANKS, type CompiledDecision, type CompiledKnowledge, type CompiledRule, type PackType, type Rank } from "./knowledge";
 import { coveringCues } from "../verify/guard";
+import { stem } from "../verify/support";
 import type { SourceAnalysis } from "../verify/verify";
 
 /* ------------------------------------------------------------------ inputs */
@@ -37,6 +38,15 @@ export interface CoveragePoint {
   readonly evidence?: { readonly quote: string; readonly precision: "phrase" | "unit" };
   /** An answer to one sent question (Module 12): it covers only what `answers` assigns to it. */
   readonly answerOnly?: boolean;
+}
+
+export interface AiFeatureGap {
+  readonly id: string;
+  readonly label: string;
+  readonly why: string;
+  readonly ask: string;
+  readonly rank: Rank;
+  readonly parentPointIds: readonly string[];
 }
 
 export interface CoverageInput {
@@ -55,6 +65,8 @@ export interface CoverageInput {
    * entry, whatever words it uses (“Phone and map” answers “What should the Contact page show?”).
    */
   readonly answers?: ReadonlyMap<string, readonly string[]>;
+  /** Grounded feature/domain gaps proposed by the AI (Module 7+), anchored to confirmed units. */
+  readonly aiGaps?: readonly AiFeatureGap[];
 }
 
 /* ------------------------------------------------------------------ outputs */
@@ -203,6 +215,33 @@ function judge(rules: readonly CompiledRule[], points: readonly CoveragePoint[],
 
 const COVERED = new Set<CoverageStatus>(["confirmed", "unclear"]);
 const FEATURE_TOPICS = new Set<Topic>(["page", "feature", "deliverable", "content"]);
+const WEB_APP_RE = /\b(?:web\s+app(?:lication)?|portal|dashboard|inventory|saas|crm|erp|internal\s+(?:tool|system|app|portal|dashboard|software))\b/iu;
+const GAP_STOP = new Set(["and", "the", "for", "with", "how", "who", "what", "when", "which", "your", "their", "into", "from", "details", "detail", "setup", "system", "support", "rules", "range", "overall", "general"]);
+
+function gapStems(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const w of text.toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, " ").split(/\s+/u)) {
+    if (w.length < 3 || GAP_STOP.has(w)) continue;
+    out.add(stem(w));
+  }
+  return out;
+}
+
+function overlapsExistingGap(gap: AiFeatureGap, entries: readonly CoverageEntry[]): boolean {
+  const gs = gapStems(gap.label);
+  if (gs.size === 0) return false;
+  if (gap.rank === "constraints" && [...gs].every((s) => ["budget", "host", "domain", "server", "cost", "price"].includes(s))) return true;
+  if (gap.rank === "style" && [...gs].every((s) => ["logo", "brand", "colour", "color", "theme"].includes(s))) return true;
+  if (gap.rank === "done" && [...gs].every((s) => ["approv", "finish", "sign", "done", "accept"].includes(s))) return true;
+  for (const e of entries) {
+    if (e.kind === "core") continue;
+    const es = gapStems(e.label);
+    if (es.size === 0) continue;
+    const shared = [...gs].filter((s) => es.has(s)).length;
+    if (shared >= 2 || (shared >= 1 && shared === Math.min(gs.size, es.size))) return true;
+  }
+  return false;
+}
 
 function fill(template: string, noun: string): string {
   return template.replaceAll("{thing}", noun);
@@ -212,12 +251,13 @@ function fill(template: string, noun: string): string {
 
 export function computeCoverage(input: CoverageInput, kb: CompiledKnowledge = coverageKnowledge()): CoverageReport {
   const projectType = detectProjectType(input.analysis, input, kb);
-  const noun = kb.nouns[projectType.type];
   const dismissed = new Set(input.dismissed ?? []);
   const answers = input.answers ?? new Map<string, readonly string[]>();
   const points = input.points;
   const texts = new Map(points.map((p) => [p.id, pointText(p)]));
   const relevanceText = [input.analysis?.source.text ?? "", ...points.filter((p) => !p.answerOnly).map((p) => p.value)].join("\n");
+  const isWebApp = projectType.type === "website" && WEB_APP_RE.test(relevanceText);
+  const noun = isWebApp ? "web app" : kb.nouns[projectType.type];
 
   const entries: CoverageEntry[] = [];
   const missing: MissingItem[] = [];
@@ -239,19 +279,25 @@ export function computeCoverage(input: CoverageInput, kb: CompiledKnowledge = co
     entries.push({ id: c.id, kind: "core", label: c.label, rank: c.rank, status, pointIds, parentPointIds: [], parts });
 
     if (status === "missing" || status === "partial") {
-      const missingParts: MissingPart[] = uncovered.map((p) => ({
-        id: p.id,
-        label: p.label,
-        why: p.why,
-        ask: fill(p.askByType[projectType.type] ?? p.ask, noun),
-      }));
+      const missingParts: MissingPart[] = uncovered.map((p) => {
+        let ask = fill(p.askByType[projectType.type] ?? p.ask, noun);
+        if (isWebApp && c.id === "constraints" && p.id === "hosting") {
+          ask = "Do you already have hosting or a cloud server, or should we arrange it?";
+        }
+        return { id: p.id, label: p.label, why: p.why, ask };
+      });
       const onePart = status === "partial" && missingParts.length === 1 ? missingParts[0] : undefined;
+      let coreAsk = onePart ? onePart.ask : fill(c.askByType[projectType.type] ?? c.ask, noun);
+      if (isWebApp && !onePart) {
+        if (c.id === "content") coreAsk = "Who will provide any existing data, text or assets, and when can we have them?";
+        else if (c.id === "constraints") coreAsk = "Do you have a budget range in mind, and do you already have hosting or a cloud server?";
+      }
       missing.push({
         id: c.id,
         kind: "core",
         label: status === "partial" ? `${c.label}: ${missingParts.map((p) => p.label.toLowerCase()).join(", ")}` : c.label,
         why: onePart ? onePart.why : status === "partial" ? missingParts.map((p) => p.why).join(" ") : c.why,
-        ask: onePart ? onePart.ask : fill(c.askByType[projectType.type] ?? c.ask, noun),
+        ask: coreAsk,
         rank: c.rank,
         parentPointIds: [],
         parts: missingParts,
@@ -307,6 +353,30 @@ export function computeCoverage(input: CoverageInput, kb: CompiledKnowledge = co
         dismissible: true,
         field: d.label,
         ...(pack ? { pack } : {}),
+      });
+    }
+  }
+
+  /* 4. AI-reasoned feature/domain gaps, grounded in confirmed units and deduplicated */
+  for (const gap of input.aiGaps ?? []) {
+    if (overlapsExistingGap(gap, entries)) continue;
+    let status: CoverageStatus;
+    let pointIds: string[] = [];
+    if (dismissed.has(gap.id)) status = "not_needed";
+    else ({ status, pointIds } = judge([], points, texts, answers.get(gap.id)));
+    entries.push({ id: gap.id, kind: "detail", label: gap.label, rank: gap.rank, status, pointIds, parentPointIds: gap.parentPointIds, parts: [] });
+    if (status === "missing") {
+      missing.push({
+        id: gap.id,
+        kind: "detail",
+        label: gap.label,
+        why: gap.why,
+        ask: gap.ask,
+        rank: gap.rank,
+        parentPointIds: gap.parentPointIds,
+        parts: [],
+        dismissible: true,
+        field: gap.label,
       });
     }
   }

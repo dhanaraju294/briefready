@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "basis": "Core topics: the problem statement's own list (deliverables, pages and features, content and who supplies it, deadline and dates, other responsibilities, constraints, definition of done). Feature key details: Rule 4 of the plan. Context packs: plan improvement I2 and strategy 5.6 (website, e-commerce, mobile app), written by our team as discovery prompts, never requirements. v1.4.1 (Module 13, post-hoc after the first frozen scoring, see docs/EVALUATION.md): \"selling my paintings online\" and marketplace names as shop signals. Content is settled by who supplies it, so a deliverable that names a kind of site (\"brochure website\") no longer counts as content. v1.5.0 (Module 13): content has detail parts (text, photos and images) so a brief that settles only the photos still shows the text as To be confirmed; they do not add Missing items.",
   "nouns": {
     "website": "site",
@@ -752,6 +752,9 @@
         "member area",
         "members area",
         "customer account",
+        "authentication",
+        "auth",
+        "sso",
         "!sign up form",
         "!signup form",
         "!sign up for"
@@ -1135,6 +1138,194 @@
           ]
         }
       ]
+    },
+    {
+      "id": "barcode_scanning",
+      "label": "Barcode scanning",
+      "terms": [
+        "barcode",
+        "barcode scanning",
+        "barcode scanner",
+        "qr code",
+        "qr scanner",
+        "qr scanning",
+        "scan barcode"
+      ],
+      "details": [
+        {
+          "id": "barcode_hardware",
+          "label": "Scanner type and barcode formats",
+          "rank": "what",
+          "why": "Camera scanning and hardware scanners need different setup and testing.",
+          "ask": "Will staff scan barcodes with a device camera or a USB or Bluetooth scanner, and which barcode formats are needed?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "camera",
+                "webcam",
+                "usb scanner",
+                "bluetooth scanner",
+                "handheld scanner",
+                "qr",
+                "ean",
+                "upc",
+                "code 128",
+                "code128"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data_export",
+      "label": "File export and reports",
+      "terms": [
+        "csv",
+        "csv export",
+        "export csv",
+        "excel export",
+        "pdf export",
+        "export report",
+        "export reports",
+        "download report",
+        "generate pdf",
+        "pdf report",
+        "export data",
+        "data export"
+      ],
+      "details": [
+        {
+          "id": "export_columns",
+          "label": "Export fields and filters",
+          "rank": "what",
+          "why": "Export confirmed; which columns, filters and layout are needed is not.",
+          "ask": "Which fields and filters should the exported file include, and does it need a fixed layout?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "column",
+                "columns",
+                "field",
+                "fields",
+                "filter by",
+                "date range",
+                "template",
+                "format"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inventory",
+      "label": "Inventory tracking",
+      "terms": [
+        "inventory",
+        "stock tracking",
+        "warehouse",
+        "sku",
+        "stock management"
+      ],
+      "details": [
+        {
+          "id": "inventory_data",
+          "label": "Existing inventory data and stock rules",
+          "rank": "who",
+          "why": "Inventory confirmed; whether existing stock lists need importing and how counts update is not.",
+          "ask": "Do you already have an inventory spreadsheet or existing list to import, and what should trigger stock changes?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "import",
+                "existing data",
+                "spreadsheet",
+                "excel",
+                "tally",
+                "erp",
+                "pull data",
+                "low stock",
+                "reorder"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "user_roles",
+      "label": "User roles and permissions",
+      "terms": [
+        "role",
+        "roles",
+        "permission",
+        "permissions",
+        "multi user",
+        "access control",
+        "staff login",
+        "team access"
+      ],
+      "details": [
+        {
+          "id": "role_permissions",
+          "label": "User roles and access rules",
+          "rank": "what",
+          "why": "Multiple users confirmed; what each role can view or change is not.",
+          "ask": "Which user roles do you need, and what should each role be allowed to view or change?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "read only",
+                "view only",
+                "admin and staff",
+                "manager",
+                "permission",
+                "can edit",
+                "can view"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "integrations",
+      "label": "External system integrations",
+      "terms": [
+        "webhook",
+        "webhooks",
+        "integration",
+        "integrations",
+        "api integration",
+        "sync",
+        "quickbooks",
+        "crm",
+        "third party"
+      ],
+      "details": [
+        {
+          "id": "integration_sync",
+          "label": "Connected systems and sync timing",
+          "rank": "what",
+          "why": "Integration confirmed; which system connects and how often data syncs is not.",
+          "ask": "Which existing systems need to connect, and should data sync automatically or on a schedule?",
+          "satisfiedBy": [
+            {
+              "terms": [
+                "real time",
+                "hourly",
+                "daily",
+                "schedule",
+                "automatically",
+                "two way",
+                "one way",
+                "manual sync"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "packs": {
@@ -1185,6 +1376,18 @@
                 "brand kit"
               ]
             }
+          ],
+          "notRelevantIf": [
+            "internal tool",
+            "internal app",
+            "internal inventory",
+            "internal portal",
+            "internal system",
+            "internal dashboard",
+            "internal use",
+            "back office",
+            "for our staff",
+            "for employees"
           ]
         }
       ]
